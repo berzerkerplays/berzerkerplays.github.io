@@ -79,11 +79,6 @@ export default function App() {
     return computeRoster(data.rosters[rosterKey], data.season, clock)
   }, [data, clock, rosterKey])
 
-  const chozenRoster = useMemo(() => {
-    if (!data || !clock) return []
-    return computeRoster(data.rosters.champions, data.season, clock)
-  }, [data, clock])
-
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
     let rows = computed.filter((member) => {
@@ -194,7 +189,7 @@ export default function App() {
           />
 
           <Leaderboards members={computed} lookupMembers={lookupMembers} />
-          {rosterKey === 'champions' && <ThoriumLegends data={data} members={chozenRoster} archives={archives} />}
+          <ThoriumLegends data={data} members={computed} archives={archives} />
           <BirthdaysPanel data={data} />
 
           <section className="panel rounded-2xl p-4">
@@ -238,7 +233,7 @@ export default function App() {
             members={visible}
             lookupMembers={lookupMembers}
             seasonThoriumTarget={data.season.seasonThoriumTarget}
-            prestigeTiers={data.prestigeTiers}
+            archives={archives}
             emptyMessage={
               rosterKey === 'academy' && data.rosters.academy.length === 0
                 ? 'CHOZEN ACADEMY is ready for overflow members.'
@@ -278,7 +273,6 @@ export default function App() {
           lookupMembers={lookupMembers}
           archives={archives}
           seasonTarget={data.season.seasonThoriumTarget}
-          prestigeTiers={data.prestigeTiers}
           adminMode={adminMode}
           onOpenMember={(id) => {
             const next = [...computeRoster(data.rosters.champions, data.season, clock), ...computeRoster(data.rosters.academy, data.season, clock)].find((member) => member.id === id)

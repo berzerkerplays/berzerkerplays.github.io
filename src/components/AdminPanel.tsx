@@ -870,34 +870,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               </span>{' '}
               and {draft.season.trophiesPerDay} trophies over {seasonLengthDays(draft.season)} days.
             </p>
-            <details className="md:col-span-2 rounded-xl border border-slate-700 p-3">
-              <summary className="cursor-pointer text-lg text-cyan-100">Advanced</summary>
-              <div className="mt-3 grid gap-3 md:grid-cols-2">
-                {(['done', 'bronze', 'silver', 'gold', 'diamond'] as const).map((tier) => (
-                  <label key={tier} className="text-sm text-slate-300">
-                    Prestige {tier} %
-                    <HelpTip text="The percent of the season Thorium goal needed for this badge." />
-                    <input
-                      className="mt-1 w-full"
-                      type="number"
-                      value={draft.prestigeTiers?.[tier] ?? { done: 100, bronze: 125, silver: 150, gold: 200, diamond: 300 }[tier]}
-                      onChange={(event) =>
-                        updateDraft((next) => {
-                          next.prestigeTiers = {
-                            done: next.prestigeTiers?.done ?? 100,
-                            bronze: next.prestigeTiers?.bronze ?? 125,
-                            silver: next.prestigeTiers?.silver ?? 150,
-                            gold: next.prestigeTiers?.gold ?? 200,
-                            diamond: next.prestigeTiers?.diamond ?? 300,
-                            [tier]: Number(event.target.value),
-                          }
-                        })
-                      }
-                    />
-                  </label>
-                ))}
-              </div>
-            </details>
             <div className="md:col-span-2 space-y-2">
               <p className="text-sm text-slate-400">
                 End Season saves this season’s scores and starts a new season with trophies and Thorium reset.

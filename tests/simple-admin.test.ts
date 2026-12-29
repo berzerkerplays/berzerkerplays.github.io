@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
 import { memberDisplayName, seasonLengthDays, tenureBadge, withDerivedDailyRates } from '../src/lib/calculations'
-import { overRequirementStreak, streakLabel } from '../src/lib/streaks'
+import { streakLabel, thoriumStreak } from '../src/lib/streaks'
 import { formatUpdatedAtPt } from '../src/lib/time'
 
 describe('season daily rates', () => {
@@ -46,10 +46,11 @@ describe('tenure badges', () => {
   })
 })
 
-describe('over requirement streak', () => {
-  it('shows 1 season when there is no archive yet', () => {
-    expect(overRequirementStreak({ id: 'a', pilotId: 'ABC123', thoriumContributed: 5000 }, 4500, [])).toBe(1)
-    expect(streakLabel(1, 1)).toBe('1 season')
-    expect(streakLabel(3, 3)).toBe('🔥 3 seasons')
+describe('thorium streak', () => {
+  it('counts the current season only after the minimum is met', () => {
+    expect(thoriumStreak({ id: 'a', pilotId: 'ABC123', thoriumContributed: 4500 }, 4500, [])).toBe(1)
+    expect(thoriumStreak({ id: 'a', pilotId: 'ABC123', thoriumContributed: 100 }, 4500, [])).toBe(0)
+    expect(streakLabel(3)).toBe('🔥 3')
+    expect(streakLabel(0)).toBe('')
   })
 })

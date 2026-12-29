@@ -1,6 +1,6 @@
 import { collectBirthdays, formatBirthday } from './birthdays'
 import { displayDiscord, formatNumber, lowContributors, resolveDiscordId } from './calculations'
-import { prestigeBadge, topGivers } from './prestige'
+import { topBy } from './calculations'
 import type { ComputedMember, TrackerData } from './types'
 
 export function mentionFor(member: ComputedMember, userMap: Record<string, string>): string {
@@ -25,9 +25,8 @@ export function buildDiscordReminder(data: TrackerData, roster: ComputedMember[]
     `Free daily Thorium (code BERZERKER): ${data.webshopUrl}`,
     '',
     '**THORIUM LEGENDS**',
-    ...topGivers(roster, 5).map((member, index) => {
-      const badge = prestigeBadge(member, data.season.seasonThoriumTarget, data.prestigeTiers)
-      return `${index + 1}. ${displayDiscord(member)} — ${formatNumber(member.thoriumContributed)}${badge && badge.id !== 'done' ? ` · ${badge.label}` : ''}`
+    ...topBy(roster, 'thoriumContributed', 5).map((member, index) => {
+      return `${index + 1}. ${displayDiscord(member)} ${formatNumber(member.thoriumContributed)}`
     }),
     '',
     '**TODAY\'S BIRTHDAYS**',
