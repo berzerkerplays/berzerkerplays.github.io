@@ -301,6 +301,59 @@ table.roster tbody tr.pinned-row {
   gap: 0.4rem;
 }
 
+.thorium-streak {
+  font-weight: 800;
+}
+
+.birthday-strip {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.birthday-chip {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.16);
+  color: #fbcfe8;
+  padding: 0.4rem 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.birthday-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.birthday-dow {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.birthday-day {
+  min-height: 2.4rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: #0b1118;
+  color: #e8eef7;
+  font-weight: 700;
+}
+
+.birthday-day-marked {
+  background: rgba(236, 72, 153, 0.28);
+  color: #fce7f3;
+}
+
+.birthday-day-on {
+  outline: 2px solid #f5b942;
+}
+
 .thorium-pill {
   border-radius: 999px;
   padding: 0.1rem 0.5rem;
@@ -400,7 +453,7 @@ table.roster tbody tr.pinned-row {
 
 .player-card {
   width: min(100%, 26rem);
-  margin: 2.5rem auto 0;
+  margin: 0 auto;
   overflow: hidden;
   border: 3px solid #f5b942;
   border-radius: 1.25rem;
@@ -635,6 +688,68 @@ label.btn {
 
 .officer-page {
   padding-bottom: 6.5rem;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  padding: 1rem;
+}
+
+.modal-sheet {
+  position: relative;
+  width: min(100%, 42rem);
+  max-height: min(88vh, 52rem);
+  overflow: auto;
+  border: 1px solid #334155;
+  border-radius: 1.1rem;
+  background: #10151d;
+  padding: 1.1rem 1.1rem 1.25rem;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.modal-title {
+  margin: 0 3rem 0.8rem 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.modal-body .panel {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 1.1rem 1.1rem 0 0;
+  }
 }
 
 @media (max-width: 640px) {

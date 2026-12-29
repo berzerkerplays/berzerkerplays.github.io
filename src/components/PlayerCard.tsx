@@ -7,6 +7,7 @@ import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { saveCardPhoto } from '../lib/cardPhoto'
 import { BirthdayField } from './BirthdayField'
 import { CardPhoto } from './CardPhoto'
+import { Modal } from './Modal'
 import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
@@ -61,8 +62,8 @@ export function PlayerCard({
   }
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-auto bg-black/75 p-4" onClick={onClose}>
-      <article className="player-card" onClick={(event) => event.stopPropagation()}>
+    <Modal title={member.discordName || memberDisplayName(member)} onClose={onClose}>
+      <article className="player-card">
         <div className="player-card-top">
           <img className="player-card-logo" src="/img/berzerker-logo.jpg" alt="BERZERKER" />
           <div className={`player-card-streak ${streak > 0 ? 'player-card-streak-on' : ''}`} title="Season Thorium streak">
@@ -207,6 +208,6 @@ export function PlayerCard({
           </>
         )}
       </article>
-    </div>
+    </Modal>
   )
 }
