@@ -39,6 +39,7 @@ export interface Member {
   discordDisplayName?: string
   discordUserId: string
   discordAvatarUrl?: string
+  cardPhoto?: string
   pendingDiscord?: boolean
   joinDate: string
   trophies: number
@@ -56,13 +57,6 @@ export interface Member {
   voteYes?: number
   voteNo?: number
   prospectStatus?: 'Voting' | 'Approved'
-}
-
-export interface PromotionCriteria {
-  minDaysInClan: number
-  requireSeasonThoriumGoal: boolean
-  requireSeasonTrophyGoal: boolean
-  consecutiveGreenSeasons: number
 }
 
 export type PrestigeTier = 'done' | 'bronze' | 'silver' | 'gold' | 'diamond'
@@ -128,7 +122,6 @@ export interface TrackerData {
   discordInvite?: string
   clanRules?: string
   seasonId?: string
-  promotionCriteria?: PromotionCriteria
   prestigeTiers?: PrestigeTiers
   updatedAt: string
   season: SeasonSettings

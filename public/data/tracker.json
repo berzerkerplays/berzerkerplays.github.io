@@ -800,12 +800,6 @@
   "youtubeUrl": "https://youtube.com/@berzerkerplayswr",
   "creatorPilotId": "1PNBLE",
   "seasonId": "2026-11",
-  "promotionCriteria": {
-    "minDaysInClan": 30,
-    "requireSeasonThoriumGoal": true,
-    "requireSeasonTrophyGoal": true,
-    "consecutiveGreenSeasons": 1
-  },
   "clanRules": "# CHOZEN Clan Rules\n\n- 150 Thorium per day\n- 4,500 Thorium per season\n- 60 trophies per day\n- 1,800 trophies per season\n- Stay current so Thorium Owed stays under 50\n- Members owing 50+ Thorium must catch up\n- Claim free prizes in the webshop: https://wr.my.games/BERZERKERPLAYSWR (code BERZERKER)\n",
   "pendingInvites": [
     {

@@ -1,23 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AdminPanel } from './components/AdminPanel'
+import { AddMemberForm } from './components/AddMemberForm'
 import { BirthdaysPanel } from './components/BirthdaysPanel'
 import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
 import { HeaderSeasonChips, RosterSummary } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
+import { OfficerBar } from './components/OfficerBar'
 import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
 import { RosterTable } from './components/RosterTable'
+import { SeasonPanel } from './components/SeasonPanel'
 import { ThoriumLegends } from './components/ThoriumLegends'
-import { computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant } from './lib/calculations'
-import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
-import { DRAFT_STORAGE_KEY, TOKEN_STORAGE_KEY } from './lib/github'
-import { trackerToJson } from './lib/io'
-import { parseTrackerJson } from './lib/io'
+import { UpdateWizard } from './components/UpdateWizard'
+import { createBackendPublisher, fetchOfficerSession, loadWorkerUrl, type OfficerSession } from './lib/backendPublisher'
+import { cloneTracker, computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant, seasonEndWindowOpen } from './lib/calculations'
+import { buildDiscordPayload } from './lib/discordMessages'
+import { DRAFT_STORAGE_KEY } from './lib/github'
+import { parseTrackerJson, trackerToJson } from './lib/io'
+import { appendChangeLog, denyPendingInvite, restorePendingInvite, retireMember } from './lib/members'
 import { readPinnedMemberId, writePinnedMemberId } from './lib/pins'
+import { buildSeasonArchive, resetSeasonStats } from './lib/seasons'
+import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
+import { todayIso } from './lib/calculations'
+import { fetchPreviousTrackerJson } from './lib/undo'
 import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from './lib/types'
 
 type PublicTab = 'roster' | 'history'
+type OfficerPanel = 'add' | 'season' | 'update' | ''
 
 async function loadTracker(): Promise<TrackerData> {
   const response = await fetch(`/data/tracker.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -46,19 +55,32 @@ export default function App() {
   const [rosterKey, setRosterKey] = useState<RosterKey>('champions')
   const [filter, setFilter] = useState<FilterKey>('all')
   const [now, setNow] = useState(() => new Date())
-  const [adminOpen, setAdminOpen] = useState(false)
   const [usingDraft, setUsingDraft] = useState(false)
   const [tab, setTab] = useState<PublicTab>('roster')
   const [pinnedId, setPinnedId] = useState(() => readPinnedMemberId())
   const [selected, setSelected] = useState<ComputedMember | null>(null)
-  const [adminMode, setAdminMode] = useState(() => Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)))
+  const [workerUrl, setWorkerUrl] = useState('')
+  const [session, setSession] = useState<OfficerSession>({ signedIn: false })
+  const [officerMode, setOfficerMode] = useState(false)
+  const [panel, setPanel] = useState<OfficerPanel>('')
+  const [changeCount, setChangeCount] = useState(0)
+  const [undoStack, setUndoStack] = useState<TrackerData[]>([])
+  const [savedReady, setSavedReady] = useState(false)
+  const [toast, setToast] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [pendingArchive, setPendingArchive] = useState<SeasonArchive | null>(null)
+  const [confirmEnd, setConfirmEnd] = useState(false)
+  const [status, setStatus] = useState('')
 
   useEffect(() => {
     loadTracker()
       .then((tracker) => {
         const draft = localStorage.getItem(DRAFT_STORAGE_KEY)
         const next = draft ? parseTrackerJson(draft) : tracker
-        if (draft) setUsingDraft(true)
+        if (draft) {
+          setUsingDraft(true)
+          setChangeCount(1)
+        }
         setData(next)
         if (!readPinnedMemberId() && next.creatorPilotId) {
           const main = next.rosters.champions.find((member) => member.pilotId === next.creatorPilotId)
@@ -70,12 +92,34 @@ export default function App() {
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Failed to load tracker'))
     loadArchives().then(setArchives).catch(() => setArchives([]))
+    loadWorkerUrl()
+      .then(async (url) => {
+        setWorkerUrl(url)
+        setSession(await fetchOfficerSession(url))
+      })
+      .catch(() => setSession({ signedIn: false }))
   }, [])
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 15_000)
     return () => window.clearInterval(timer)
   }, [])
+
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (changeCount <= 0) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [changeCount])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(''), 2500)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
   const clock = useMemo(() => (data ? seasonClock(data.season, now) : null), [data, now])
   const birthdayMonth = clock ? Number(clock.todayIso.slice(5, 7)) : 1
@@ -100,6 +144,129 @@ export default function App() {
 
   const totals = rosterTotals(computed)
 
+  function officerName() {
+    return session.officer?.globalName || session.officer?.username || 'officer'
+  }
+
+  function commit(next: TrackerData) {
+    if (data) setUndoStack((stack) => [...stack, cloneTracker(data)])
+    next.updatedAt = new Date().toISOString()
+    localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
+    setData(next)
+    setUsingDraft(true)
+    setChangeCount((count) => count + 1)
+    setSavedReady(false)
+  }
+
+  async function saveSite() {
+    if (!data || !workerUrl || !session.signedIn) {
+      setStatus('Sign in first.')
+      return false
+    }
+    setBusy(true)
+    setStatus('')
+    try {
+      const stamped = appendChangeLog(cloneTracker(data), officerName(), 'publish', 'Saved the clan list')
+      const extraFiles = []
+      if (pendingArchive) {
+        extraFiles.push({
+          path: `public/data/seasons/${pendingArchive.seasonId}.json`,
+          contents: `${JSON.stringify(pendingArchive, null, 2)}\n`,
+          message: `Archive season ${pendingArchive.seasonId}`,
+        })
+        let index: SeasonIndex = { seasons: [] }
+        try {
+          const response = await fetch(`/data/seasons/index.json?t=${Date.now()}`, { cache: 'no-store' })
+          if (response.ok) index = (await response.json()) as SeasonIndex
+        } catch {
+          index = { seasons: [] }
+        }
+        index.seasons = [
+          ...index.seasons.filter((entry) => entry.seasonId !== pendingArchive.seasonId),
+          { seasonId: pendingArchive.seasonId, seasonStart: pendingArchive.seasonStart, archivedAt: pendingArchive.archivedAt },
+        ]
+        extraFiles.push({
+          path: 'public/data/seasons/index.json',
+          contents: `${JSON.stringify(index, null, 2)}\n`,
+          message: 'Update season index',
+        })
+        setPendingArchive(null)
+      }
+      await createBackendPublisher(workerUrl).publish({
+        trackerJson: trackerToJson(stamped),
+        extraFiles,
+        updatedBy: officerName(),
+      })
+      localStorage.removeItem(DRAFT_STORAGE_KEY)
+      setData(stamped)
+      setUsingDraft(false)
+      setChangeCount(0)
+      setUndoStack([])
+      setSavedReady(true)
+      setToast('Saved')
+      return true
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'Save failed')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function postDiscord() {
+    if (!data || !workerUrl || !session.signedIn) {
+      setStatus('Sign in first.')
+      return
+    }
+    setBusy(true)
+    try {
+      const payload = buildDiscordPayload('roster', data)
+      await createBackendPublisher(workerUrl).postDiscord({
+        channel: payload.channel,
+        messageType: 'roster',
+        message: payload.message,
+        updatedBy: officerName(),
+      })
+      setToast('Posted')
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'Post failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function undoLast() {
+    if (undoStack.length && data) {
+      const previous = undoStack[undoStack.length - 1]
+      setUndoStack((stack) => stack.slice(0, -1))
+      localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(previous))
+      setData(previous)
+      setChangeCount((count) => Math.max(0, count - 1))
+      setUsingDraft(true)
+      return
+    }
+    if (!savedReady || !workerUrl || !session.signedIn) {
+      setStatus('Nothing to undo.')
+      return
+    }
+    setBusy(true)
+    try {
+      const restored = parseTrackerJson(await fetchPreviousTrackerJson())
+      const stamped = appendChangeLog(restored, officerName(), 'undo', 'Undid the last save')
+      await createBackendPublisher(workerUrl).publish({
+        trackerJson: trackerToJson(stamped),
+        updatedBy: officerName(),
+      })
+      setData(stamped)
+      setSavedReady(false)
+      setToast('Undone')
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'Undo failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (error) {
     return <main className="p-8 text-red-300">{error}</main>
   }
@@ -108,9 +275,10 @@ export default function App() {
   }
 
   const lookupMembers = [...data.rosters.champions, ...data.rosters.academy]
+  const editing = session.signedIn && officerMode
 
   return (
-    <div className="relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6">
+    <div className={`relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6 ${editing ? 'officer-page' : ''}`}>
       <header className="panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
         <div className="min-w-0 flex-1">
           <p className="font-display text-xs tracking-[0.28em] text-amber-300">CHOZEN · WAR ROBOTS</p>
@@ -120,7 +288,7 @@ export default function App() {
           </p>
           <p className="text-xs text-slate-500">
             {formatSeasonEndPt(resolvedSeasonEnd(data.season))}
-            {usingDraft ? ' · local draft preview' : ''}
+            {usingDraft ? ' · not saved yet' : ''}
           </p>
           <HeaderSeasonChips season={data.season} clock={clock} />
         </div>
@@ -131,19 +299,48 @@ export default function App() {
               className="btn btn-ghost"
               type="button"
               onClick={() => {
+                if (changeCount > 0 && !window.confirm('You have unsaved changes. Refresh anyway?')) return
                 localStorage.removeItem(DRAFT_STORAGE_KEY)
                 setUsingDraft(false)
+                setChangeCount(0)
+                setUndoStack([])
                 loadTracker().then(setData).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Reload failed'))
               }}
             >
               Refresh
             </button>
-            <button className="btn btn-gold" type="button" onClick={() => setAdminOpen(true)}>
-              Admin
-            </button>
+            {session.signedIn ? (
+              <button
+                className={`officer-switch ${officerMode ? 'officer-switch-on' : ''}`}
+                type="button"
+                onClick={() => {
+                  if (officerMode && changeCount > 0 && !window.confirm('You have unsaved changes. Turn Officer Mode off?')) return
+                  setOfficerMode((value) => !value)
+                  setPanel('')
+                }}
+              >
+                Officer Mode {officerMode ? 'On' : 'Off'}
+              </button>
+            ) : (
+              <button
+                className="btn btn-gold btn-big"
+                type="button"
+                onClick={() => {
+                  if (!workerUrl) {
+                    setStatus('Sign in is not ready yet.')
+                    return
+                  }
+                  window.location.href = `${workerUrl.replace(/\/$/, '')}/auth/login`
+                }}
+              >
+                Sign in
+              </button>
+            )}
           </div>
         </div>
       </header>
+
+      {status ? <p className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-amber-100">{status}</p> : null}
 
       <div className="flex flex-wrap gap-2">
         <button className={`btn ${tab === 'roster' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('roster')}>
@@ -153,6 +350,77 @@ export default function App() {
           CLAN HISTORY
         </button>
       </div>
+
+      {editing && panel === 'update' ? (
+        <UpdateWizard
+          data={data}
+          busy={busy}
+          onApply={(next) => commit(next)}
+          onPublish={async () => {
+            const ok = await saveSite()
+            if (ok) setPanel('')
+          }}
+          onClose={() => setPanel('')}
+          onStatus={setStatus}
+        />
+      ) : null}
+
+      {editing && panel === 'add' ? (
+        <section className="panel rounded-2xl p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="font-display text-2xl text-cyan-100">➕ Add</h2>
+            <button className="btn btn-ghost" type="button" onClick={() => setPanel('')}>
+              Close
+            </button>
+          </div>
+          <AddMemberForm
+            data={data}
+            roster={rosterKey}
+            onStatus={setStatus}
+            onAdd={(member, roster) => {
+              const next = cloneTracker(data)
+              next.rosters[roster].push(member)
+              commit(next)
+              setPanel('')
+            }}
+            onApprovePending={(id, patch, roster) => {
+              const next = restorePendingInvite(cloneTracker(data), id, roster, patch.joinDate || todayIso())
+              const index = next.rosters[roster].findIndex((member) => member.id === id)
+              if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+              commit(next)
+              setPanel('')
+            }}
+            onDenyPending={(id) => {
+              commit(denyPendingInvite(cloneTracker(data), id))
+            }}
+          />
+        </section>
+      ) : null}
+
+      {editing && panel === 'season' ? <SeasonPanel data={data} onChange={commit} /> : null}
+
+      {confirmEnd ? (
+        <section className="panel space-y-3 rounded-2xl p-4">
+          <p className="text-xl">End this season? Scores are saved and trophies and Thorium reset.</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="btn btn-danger btn-big"
+              type="button"
+              onClick={() => {
+                const archive = buildSeasonArchive(data)
+                setPendingArchive(archive)
+                commit(resetSeasonStats(data, todayIso()))
+                setConfirmEnd(false)
+              }}
+            >
+              Yes, end
+            </button>
+            <button className="btn btn-ghost btn-big" type="button" onClick={() => setConfirmEnd(false)}>
+              No
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {tab === 'roster' && (
         <>
@@ -212,18 +480,6 @@ export default function App() {
               writePinnedMemberId(id)
             }}
             onOpen={setSelected}
-            notesEditable={adminMode}
-            onNotesChange={(id, notes) => {
-              const next = structuredClone(data)
-              for (const roster of ['champions', 'academy'] as const) {
-                const index = next.rosters[roster].findIndex((member) => member.id === id)
-                if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], notes }
-              }
-              next.updatedAt = new Date().toISOString()
-              localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
-              setData(next)
-              setUsingDraft(true)
-            }}
           />
         </>
       )}
@@ -240,39 +496,55 @@ export default function App() {
           lookupMembers={lookupMembers}
           archives={archives}
           seasonTarget={data.season.seasonThoriumTarget}
-          adminMode={adminMode}
-          onOpenMember={(id) => {
-            const next = [...computeRoster(data.rosters.champions, data.season, clock), ...computeRoster(data.rosters.academy, data.season, clock)].find((member) => member.id === id)
-            if (next) setSelected(next)
-          }}
-          onSave={(patch) => {
-            const next = structuredClone(data)
+          editRoster={editing}
+          onPhotoChange={(cardPhoto) => {
+            const next = cloneTracker(data)
             for (const roster of ['champions', 'academy'] as const) {
               const index = next.rosters[roster].findIndex((member) => member.id === selected.id)
-              if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+              if (index >= 0) {
+                if (cardPhoto) next.rosters[roster][index].cardPhoto = cardPhoto
+                else delete next.rosters[roster][index].cardPhoto
+              }
             }
-            next.updatedAt = new Date().toISOString()
-            localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
-            setData(next)
-            setUsingDraft(true)
-            const refreshed = [...computeRoster(next.rosters.champions, next.season, clock), ...computeRoster(next.rosters.academy, next.season, clock)].find((member) => member.id === selected.id)
-            if (refreshed) setSelected(refreshed)
+            commit(next)
+            setSelected((current) => (current ? { ...current, cardPhoto: cardPhoto || undefined } : current))
+          }}
+          onSave={(patch) => {
+            const next = cloneTracker(data)
+            for (const roster of ['champions', 'academy'] as const) {
+              const index = next.rosters[roster].findIndex((member) => member.id === selected.id)
+              if (index >= 0) {
+                next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+                const member = next.rosters[roster][index]
+                if (member.discordName && member.discordUserId) next.discordUserMap[member.discordName] = member.discordUserId
+              }
+            }
+            commit(next)
+          }}
+          onRemove={() => {
+            commit(retireMember(cloneTracker(data), selected.id, 'left'))
+            setSelected(null)
           }}
           onClose={() => setSelected(null)}
         />
       )}
 
-      {adminOpen && (
-        <AdminPanel
-          data={data}
-          onClose={() => setAdminOpen(false)}
-          onUnlocked={() => setAdminMode(true)}
-          onApply={(next) => {
-            setData(next)
-            setUsingDraft(true)
-          }}
+      {editing ? (
+        <OfficerBar
+          changeCount={changeCount}
+          busy={busy}
+          showEndSeason={seasonEndWindowOpen(data.season, now)}
+          onUpdateClan={() => setPanel('update')}
+          onAddMember={() => setPanel('add')}
+          onSeason={() => setPanel('season')}
+          onSave={() => void saveSite()}
+          onPost={() => void postDiscord()}
+          onUndo={() => void undoLast()}
+          onEndSeason={() => setConfirmEnd(true)}
         />
-      )}
+      ) : null}
+
+      {toast ? <div className="officer-toast">{toast}</div> : null}
     </div>
   )
 }

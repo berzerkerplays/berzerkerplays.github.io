@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { altLabel, altsOf, mainMember } from '../lib/alts'
+import { altLabel, mainMember } from '../lib/alts'
 import { formatBirthday } from '../lib/birthdays'
 import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
-import { streakLabel, thoriumStreak } from '../lib/streaks'
+import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
+import { saveCardPhoto } from '../lib/cardPhoto'
 import { BirthdayField } from './BirthdayField'
+import { CardPhoto } from './CardPhoto'
 import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
@@ -12,10 +14,17 @@ interface Props {
   lookupMembers: Member[]
   archives: SeasonArchive[]
   seasonTarget: number
-  adminMode?: boolean
+  editRoster?: boolean
   onSave?: (patch: Partial<Member>) => void
-  onOpenMember?: (id: string) => void
+  onPhotoChange?: (cardPhoto: string) => void
+  onRemove?: () => void
   onClose: () => void
+}
+
+function statusLabel(tone: ComputedMember['thoriumTone']): string {
+  if (tone === 'green') return 'Season done'
+  if (tone === 'yellow') return 'On pace'
+  return 'Behind'
 }
 
 export function PlayerCard({
@@ -23,219 +32,181 @@ export function PlayerCard({
   lookupMembers,
   archives,
   seasonTarget,
-  adminMode = false,
+  editRoster = false,
   onSave,
-  onOpenMember,
+  onPhotoChange,
+  onRemove,
   onClose,
 }: Props) {
-  const streak = streakLabel(thoriumStreak(member, seasonTarget, archives))
-  const history = archives
-    .map((archive) => ({
-      seasonId: archive.seasonId,
-      row: archive.standings.find((entry) => entry.id === member.id || entry.name === member.name),
-    }))
-    .filter((entry) => entry.row)
-
-  const maxThorium = Math.max(1, ...history.map((entry) => entry.row?.thoriumContributed ?? 0), member.thoriumContributed)
+  const streak = thoriumStreak(member, seasonTarget, archives)
   const altTag = altLabel(lookupMembers, member)
   const main = mainMember(lookupMembers, member)
-  const alts = altsOf(lookupMembers, member.id)
-  const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<Member>(member)
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const [photoStatus, setPhotoStatus] = useState('')
+  const birthday = member.birthday ?? main?.birthday
+
+  async function changePhoto(file?: File, remove = false) {
+    setPhotoBusy(true)
+    setPhotoStatus('')
+    try {
+      const cardPhoto = await saveCardPhoto({ memberId: member.id, pilotId: member.pilotId, file, remove })
+      onPhotoChange?.(cardPhoto)
+      setPhotoStatus(remove ? 'Photo removed.' : 'Photo saved.')
+    } catch (error) {
+      setPhotoStatus(error instanceof Error ? error.message : 'Could not save the photo.')
+    } finally {
+      setPhotoBusy(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-[60] overflow-auto bg-black/75 p-4" onClick={onClose}>
-      <div className="panel mx-auto mt-10 max-w-2xl rounded-2xl p-5" onClick={(event) => event.stopPropagation()}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl">{memberDisplayName(member)}</h2>
-            {member.ingameName && member.ingameName !== member.name ? (
-              <p className="text-sm text-slate-400">In game: {member.ingameName}</p>
-            ) : null}
-            {member.aliases?.length ? <p className="text-sm text-slate-400">aka {member.aliases.join(', ')}</p> : null}
-            {altTag ? <p className="mt-1 text-amber-200">{altTag}{main ? ` · ${main.name}` : ''}</p> : null}
-            {streak ? <p className="mt-1">{streak}</p> : null}
+      <article className="player-card" onClick={(event) => event.stopPropagation()}>
+        <div className="player-card-top">
+          <img className="player-card-logo" src="/img/berzerker-logo.jpg" alt="BERZERKER" />
+          <div className={`player-card-streak ${streak > 0 ? 'player-card-streak-on' : ''}`} title="Season Thorium streak">
+            🔥 {streak}
           </div>
-          <div className="flex gap-2">
-            {adminMode ? (
-              <button className="btn btn-gold" type="button" onClick={() => { setDraft(member); setEditing((value) => !value) }}>
-                {editing ? 'Cancel edit' : 'Edit'}
-              </button>
-            ) : null}
-            <button className="btn btn-ghost" type="button" onClick={onClose}>
-              Close
-            </button>
+          <div className="player-card-avatar">
+            <CardPhoto member={member} size={104} />
           </div>
+          <p className="font-display text-xs tracking-[0.18em] text-amber-300">{member.rank || 'Member'}</p>
+          <h2 className="font-display text-2xl text-cyan-100">{member.discordName || memberDisplayName(member)}</h2>
+          {altTag ? <p className="text-sm text-amber-200">{altTag}</p> : null}
         </div>
-        {editing ? (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+
+        {editRoster ? (
+          <div className="grid gap-3 p-4 sm:grid-cols-2">
+            <div className="flex flex-wrap gap-2 sm:col-span-2">
+              <label className="btn btn-gold">
+                {member.cardPhoto ? 'Replace photo' : 'Upload photo'}
+                <input
+                  className="hidden"
+                  type="file"
+                  accept="image/*"
+                  disabled={photoBusy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (file) void changePhoto(file)
+                  }}
+                />
+              </label>
+              {member.cardPhoto ? (
+                <button className="btn btn-ghost" type="button" disabled={photoBusy} onClick={() => void changePhoto(undefined, true)}>
+                  Remove photo
+                </button>
+              ) : null}
+            </div>
+            {photoStatus ? <p className="text-sm text-amber-200 sm:col-span-2">{photoStatus}</p> : null}
             <label className="text-sm text-slate-300">
-              💬 Discord Username
-              <input className="mt-1 w-full text-lg" value={draft.discordName} onChange={(event) => setDraft({ ...draft, discordName: event.target.value, name: draft.name || event.target.value })} />
+              Discord name
+              <input className="mt-1 w-full" value={draft.discordName} onChange={(event) => setDraft({ ...draft, discordName: event.target.value })} />
             </label>
             <label className="text-sm text-slate-300">
-              🆔 Discord User ID
-              <input className="mt-1 w-full text-lg" value={draft.discordUserId} onChange={(event) => setDraft({ ...draft, discordUserId: event.target.value })} />
+              Discord User ID
+              <input className="mt-1 w-full" value={draft.discordUserId} onChange={(event) => setDraft({ ...draft, discordUserId: event.target.value })} />
             </label>
             <label className="text-sm text-slate-300">
-              🎮 Pilot ID
-              <input className="mt-1 w-full text-lg" value={draft.pilotId} onChange={(event) => setDraft({ ...draft, pilotId: event.target.value })} />
+              Pilot ID
+              <input className="mt-1 w-full" value={draft.pilotId} onChange={(event) => setDraft({ ...draft, pilotId: event.target.value })} />
             </label>
             <label className="text-sm text-slate-300">
-              📅 Join Date
-              <input className="mt-1 w-full text-lg" type="date" value={draft.joinDate} onChange={(event) => setDraft({ ...draft, joinDate: event.target.value })} />
+              Rank
+              <input className="mt-1 w-full" value={draft.rank ?? ''} onChange={(event) => setDraft({ ...draft, rank: event.target.value })} />
             </label>
-            <BirthdayField value={draft.birthday} onChange={(birthday) => setDraft({ ...draft, birthday })} />
-            <details className="sm:col-span-2 rounded-xl border border-slate-700 p-3">
-              <summary className="cursor-pointer text-lg text-cyan-100">More details</summary>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <label className="text-sm text-slate-300">
-                  In-game name
-                  <input className="mt-1 w-full" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-                </label>
-                <label className="text-sm text-slate-300">
-                  Discord display name
-                  <input className="mt-1 w-full" value={draft.discordDisplayName ?? ''} onChange={(event) => setDraft({ ...draft, discordDisplayName: event.target.value })} />
-                </label>
-                <label className="text-sm text-slate-300">
-                  Trophies
-                  <input className="mt-1 w-full" type="number" value={draft.trophies} onChange={(event) => setDraft({ ...draft, trophies: Number(event.target.value) })} />
-                </label>
-                <label className="text-sm text-slate-300">
-                  <span className="thorium-amount">Thorium <ThoriumIcon /></span>
-                  <input className="mt-1 w-full" type="number" value={draft.thoriumContributed} onChange={(event) => setDraft({ ...draft, thoriumContributed: Number(event.target.value) })} />
-                </label>
-                <label className="text-sm text-slate-300">
-                  Alt of
-                  <select className="mt-1 w-full" value={draft.altOf ?? ''} onChange={(event) => setDraft({ ...draft, altOf: event.target.value || undefined })}>
-                    <option value="">Main account</option>
-                    {lookupMembers.filter((entry) => entry.id !== member.id).map((entry) => (
-                      <option key={entry.id} value={entry.id}>{entry.discordName || entry.name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-sm text-slate-300 sm:col-span-2">
-                  Aliases
-                  <input
-                    className="mt-1 w-full"
-                    value={(draft.aliases ?? []).join(', ')}
-                    onChange={(event) => setDraft({ ...draft, aliases: event.target.value.split(',').map((item) => item.trim()).filter(Boolean) })}
-                  />
-                </label>
-                <label className="text-sm text-slate-300 sm:col-span-2">
-                  Notes
-                  <input className="mt-1 w-full" value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} />
-                </label>
-                <label className="flex items-center gap-2 text-sm text-slate-300 sm:col-span-2">
-                  <input type="checkbox" checked={Boolean(draft.pendingDiscord)} onChange={(event) => setDraft({ ...draft, pendingDiscord: event.target.checked })} />
-                  Pending Discord invite
-                </label>
-              </div>
-            </details>
-            <div className="sm:col-span-2">
+            <label className="text-sm text-slate-300">
+              Join date
+              <input className="mt-1 w-full" type="date" value={draft.joinDate} onChange={(event) => setDraft({ ...draft, joinDate: event.target.value })} />
+            </label>
+            <BirthdayField value={draft.birthday} onChange={(birthdayValue) => setDraft({ ...draft, birthday: birthdayValue })} />
+            <label className="text-sm text-slate-300">
+              Trophies
+              <input className="mt-1 w-full" type="number" value={draft.trophies} onChange={(event) => setDraft({ ...draft, trophies: Number(event.target.value) })} />
+            </label>
+            <label className="text-sm text-slate-300">
+              <span className="thorium-amount">Thorium <ThoriumIcon /></span>
+              <input className="mt-1 w-full" type="number" value={draft.thoriumContributed} onChange={(event) => setDraft({ ...draft, thoriumContributed: Number(event.target.value) })} />
+            </label>
+            <label className="text-sm text-slate-300 sm:col-span-2">
+              Notes
+              <input className="mt-1 w-full" value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} />
+            </label>
+            <div className="flex flex-wrap gap-2 sm:col-span-2">
               <button
-                className="btn btn-cyan btn-big"
+                className="btn btn-cyan"
                 type="button"
                 onClick={() => {
-                  const next = { ...draft, name: draft.name.trim() || draft.discordName.trim() }
-                  onSave?.(next)
-                  setEditing(false)
+                  onSave?.({ ...draft, name: draft.name.trim() || draft.discordName.trim() })
+                  onClose()
                 }}
               >
-                Save player
+                Save
+              </button>
+              <button className="btn btn-ghost" type="button" onClick={onClose}>
+                Cancel
+              </button>
+              <button
+                className="btn btn-danger"
+                type="button"
+                onClick={() => {
+                  if (window.confirm(`Remove ${member.discordName || member.name} from the roster?`)) onRemove?.()
+                }}
+              >
+                Remove
               </button>
             </div>
           </div>
         ) : (
           <>
-            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Pilot ID</dt>
-                <dd className="mt-1 flex items-center gap-2 font-mono-num">
-                  {member.pilotId || 'none'}
-                  {member.pilotId ? (
-                    <button
-                      className="btn btn-ghost"
-                      type="button"
-                      onClick={() => navigator.clipboard.writeText(member.pilotId)}
-                    >
-                      Copy
-                    </button>
-                  ) : null}
+            <dl className="player-card-stats">
+              <div className="player-card-stat">
+                <dt>Pilot ID</dt>
+                <dd className="font-mono-num">{member.pilotId || 'none'}</dd>
+              </div>
+              <div className="player-card-stat">
+                <dt>Join date</dt>
+                <dd className="font-mono-num">{formatJoinDate(member.joinDate)}</dd>
+              </div>
+              <div className="player-card-stat">
+                <dt>Days in clan</dt>
+                <dd title={TENURE_LEGEND}>
+                  {member.daysInClan} {member.tenureBadge}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Discord</dt>
-                <dd>{member.discordDisplayName || member.discordName || 'none'}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Join Date</dt>
+              <div className="player-card-stat">
+                <dt>Birthday</dt>
                 <dd>
-                  <span title={TENURE_LEGEND}>
-                    {formatJoinDate(member.joinDate)} · {member.daysInClan} {member.tenureBadge}
-                  </span>
+                  {birthday
+                    ? `${formatBirthday(birthday)}${member.birthday?.unconfirmed ? ' (confirm date)' : ''}`
+                    : 'none'}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Birthday</dt>
-                <dd>
-                  {member.birthday
-                    ? `${formatBirthday(member.birthday)}${member.birthday.unconfirmed ? ' (confirm date)' : ''}`
-                    : main?.birthday
-                      ? `${formatBirthday(main.birthday)} · main account`
-                      : 'none'}
+              <div className="player-card-stat">
+                <dt>Trophies</dt>
+                <dd className="font-mono-num">{formatNumber(member.trophies)} 🏆</dd>
+              </div>
+              <div className="player-card-stat">
+                <dt>Thorium</dt>
+                <dd className={`thorium-amount font-mono-num tone-${member.thoriumTone}`}>
+                  {formatNumber(member.thoriumContributed)} <ThoriumIcon />
                 </dd>
+                <p className={`text-xs uppercase tracking-[0.08em] tone-${member.thoriumTone}`}>{statusLabel(member.thoriumTone)}</p>
+              </div>
+              <div className="player-card-stat" style={{ gridColumn: '1 / -1' }}>
+                <dt>Notes</dt>
+                <dd>{member.notes || 'none'}</dd>
               </div>
             </dl>
-            {alts.length > 0 ? (
-              <div className="mt-4">
-                <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Alt accounts</p>
-                <ul className="mt-2 space-y-1">
-                  {alts.map((alt) => (
-                    <li key={alt.id}>
-                      <button className="text-cyan-200" type="button" onClick={() => onOpenMember?.(alt.id)}>
-                        {alt.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-black/20 p-3">
-                <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Trophies vs target</p>
-                <p className="font-mono-num text-lg">
-                  {formatNumber(member.trophies)} / {formatNumber(member.rowTrophyTarget)}
-                </p>
-              </div>
-              <div className="rounded-xl bg-black/20 p-3">
-                <p className="thorium-amount text-xs uppercase tracking-[0.14em] text-slate-400">
-                  Thorium vs target <ThoriumIcon />
-                </p>
-                <p className="thorium-amount font-mono-num text-lg">
-                  {formatNumber(member.thoriumContributed)} / {formatNumber(member.rowThoriumTarget)} <ThoriumIcon />
-                </p>
-              </div>
-            </div>
-            <div className="mt-5">
-              <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Season history</p>
-              {history.length === 0 && <p className="mt-2 text-slate-500">No archived seasons yet.</p>}
-              <div className="mt-3 flex items-end gap-2">
-                {history.map((entry) => (
-                  <div key={entry.seasonId} className="flex w-12 flex-col items-center gap-1">
-                    <div
-                      className="w-8 rounded-t bg-cyan-400/80"
-                      style={{ height: `${Math.max(8, ((entry.row?.thoriumContributed ?? 0) / maxThorium) * 96)}px` }}
-                      title={`${entry.seasonId}: ${entry.row?.thoriumContributed ?? 0} Thorium`}
-                    />
-                    <span className="text-[10px] text-slate-400">{entry.seasonId}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="px-4 pb-4">
+              <button className="btn btn-ghost w-full" type="button" onClick={onClose}>
+                Close
+              </button>
             </div>
           </>
         )}
-      </div>
+      </article>
     </div>
   )
 }
