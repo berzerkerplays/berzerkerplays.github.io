@@ -800,6 +800,36 @@ table.roster tbody tr.pinned-row {
   object-fit: cover;
 }
 
+.card-photo-pilot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.4rem;
+  text-align: center;
+}
+
+.card-photo-pilot small {
+  color: #ff8a8a;
+  font-family: Rajdhani, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.card-photo-pilot strong {
+  color: #fff;
+  font-family: Rajdhani, sans-serif;
+  font-size: 2.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: 0 0 16px rgba(224, 16, 42, 0.55);
+}
+
 .player-card-floor {
   position: absolute;
   left: 8%;

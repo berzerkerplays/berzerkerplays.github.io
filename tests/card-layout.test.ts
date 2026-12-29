@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatBirthday } from '../src/lib/birthdays'
-import { cardBirthdayText, cardDiscordLine, cardDiscordName, cardIngameName, cardPilotLine, cardStreakBadge, cardTagName } from '../src/lib/cardLayout'
+import { cardBirthdayText, cardDiscordLine, cardDiscordName, cardIngameName, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName } from '../src/lib/cardLayout'
 import { findTitle, PLAYER_TITLES } from '../src/lib/titles'
 
 describe('player card layout labels', () => {
@@ -8,6 +8,9 @@ describe('player card layout labels', () => {
     expect(cardDiscordName({ discordName: 'berzerkerplayswr', name: 'berzerkerplaysbr' })).toBe('berzerkerplayswr')
     expect(cardDiscordLine({ discordName: 'berzerkerplayswr', name: 'berzerkerplaysbr', rank: 'Main' })).toBe('berzerkerplayswr · Main')
     expect(cardPilotLine({ pilotId: '1PNBLE' })).toBe('1PNBLE')
+    expect(cardPilotPlaceholder({ pilotId: 'g348xd' })).toBe('G348XD')
+    expect(cardPilotPlaceholder({ cardPhoto: '/img/cards/1PNBLE.webp', pilotId: '1PNBLE' })).toBe('')
+    expect(cardPilotPlaceholder({ pilotId: '' })).toBe('')
     expect(cardIngameName({ name: 'berzerkerplaysbr' })).toBe('BERZERKERPLAYSBR')
     expect(cardTagName({ name: 'berzerkerplaysbr' })).toBe('[BERZ] BERZERKERPLAYSBR')
     expect(formatBirthday({ month: 7, day: 7 })).toBe('Jul 7')

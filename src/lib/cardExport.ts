@@ -2,7 +2,7 @@ import { applyPalette, GIFEncoder, quantize } from 'gifenc'
 import { loadWorkerUrl } from './backendPublisher'
 import { isBirthdayToday } from './birthdays'
 import { formatNumber } from './calculations'
-import { cardBirthdayText, cardDiscordLine, cardPilotLine, cardStreakBadge, cardTagName } from './cardLayout'
+import { cardBirthdayText, cardDiscordLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName } from './cardLayout'
 import { mainMember } from './alts'
 import { prospectInitials, resolveDiscordAvatar } from './discordAvatar'
 import { thoriumStreak } from './streaks'
@@ -205,10 +205,20 @@ function drawCardFrame(input: {
   context.restore()
   if (photo) drawCover(context, photo, photoX, photoY, photoW, photoH)
   else {
-    context.fillStyle = '#ffffff'
-    context.font = '800 42px Rajdhani, sans-serif'
+    const pilotPlaceholder = cardPilotPlaceholder(member)
     context.textAlign = 'center'
-    context.fillText(prospectInitials(member), photoX + photoW / 2, photoY + photoH / 2 + 12)
+    if (pilotPlaceholder) {
+      context.fillStyle = '#ff8a8a'
+      context.font = '800 14px Rajdhani, sans-serif'
+      context.fillText('PILOT ID', photoX + photoW / 2, photoY + photoH / 2 - 10)
+      context.fillStyle = '#ffffff'
+      context.font = '800 42px Rajdhani, sans-serif'
+      context.fillText(pilotPlaceholder, photoX + photoW / 2, photoY + photoH / 2 + 28)
+    } else {
+      context.fillStyle = '#ffffff'
+      context.font = '800 42px Rajdhani, sans-serif'
+      context.fillText(prospectInitials(member), photoX + photoW / 2, photoY + photoH / 2 + 12)
+    }
     context.textAlign = 'left'
   }
   context.restore()
@@ -329,7 +339,7 @@ async function prepareCardAssets(member: ComputedMember) {
     document.fonts.load('800 20px Rajdhani'),
     document.fonts.load('800 15px Rajdhani'),
   ])
-  const photoSrc = member.cardPhoto || (await resolveDiscordAvatar(member))
+  const photoSrc = member.cardPhoto || (cardPilotPlaceholder(member) ? '' : await resolveDiscordAvatar(member))
   const title = findTitle(member.title)
   const [photo, logo, coin, titleIcon] = await Promise.all([
     loadExportImage(photoSrc),
