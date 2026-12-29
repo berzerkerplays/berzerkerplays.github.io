@@ -647,11 +647,11 @@ table.roster tbody tr.pinned-row {
   margin: 0;
   min-width: 0;
   color: #fff;
-  font-family: Orbitron, Rajdhani, sans-serif;
-  font-size: 1.12rem;
+  font-family: Rajdhani, sans-serif;
+  font-size: 1.22rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.15;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
   text-transform: uppercase;
 }
 

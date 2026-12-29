@@ -138,7 +138,7 @@ function drawCardFrame(input: {
   const topY = 26
   const name = cardHeaderName(member)
   context.fillStyle = '#ffffff'
-  context.font = '800 20px Orbitron, Rajdhani, sans-serif'
+  context.font = '800 24px Rajdhani, sans-serif'
   const shownName = isBirthdayToday(birthday) ? `${name} 🥳🎂` : name
   context.fillText(fitText(context, shownName, width - 168), 28, topY + 24)
   context.fillStyle = '#ff6b6b'
