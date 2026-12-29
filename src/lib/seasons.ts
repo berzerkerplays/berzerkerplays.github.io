@@ -1,4 +1,4 @@
-import { computeRoster, seasonClock, topBy } from './calculations'
+import { computeRoster, defaultSeasonEnd, seasonClock, topBy, withDerivedDailyRates } from './calculations'
 import type { SeasonArchive, SeasonArchiveMember, TrackerData } from './types'
 
 function toArchiveMember(
@@ -64,6 +64,8 @@ export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonA
 export function resetSeasonStats(data: TrackerData, nextStart: string): TrackerData {
   const next = structuredClone(data)
   next.season.seasonStart = nextStart
+  next.season.seasonEnd = defaultSeasonEnd(nextStart)
+  next.season = withDerivedDailyRates(next.season)
   next.seasonId = nextStart.slice(0, 7)
   const resetMember = (member: (typeof next.rosters.champions)[number]) => {
     const carryover = Math.max(0, member.thoriumContributed - data.season.seasonThoriumTarget)

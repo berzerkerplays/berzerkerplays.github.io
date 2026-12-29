@@ -9,10 +9,10 @@ Live site: [https://berzerkerplays.github.io/](https://berzerkerplays.github.io/
 A GitHub Pages static app. Clan data lives in `public/data/tracker.json` and is fetched at runtime with cache-busting.
 
 - **CHAMPIONS** roster for CHOZEN, plus a separate **CHOZEN ACADEMY** reserve tab
-- Clan History, Clan Rules, birthdays, promotion flags, and player cards
-- Trophy / Thorium targets, Thorium Owed, tenure badges, and low-contributor lists
+- Clan History of past season archives, birthdays, and player cards
+- Trophy / Thorium targets from the real season end instant, Thorium Owed, tenure badges, and a Thorium list
 - Officer **Admin** editor that can publish `tracker.json` with Discord sign-in or a fine-grained GitHub token
-- Alt-account tags, former members, and pending Discord invite badges
+- Alt-account tags and a simple pending invites prospect list
 
 ## Local development
 

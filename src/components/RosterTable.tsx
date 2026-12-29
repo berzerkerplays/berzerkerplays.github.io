@@ -3,7 +3,6 @@ import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
 import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
 import { streakLabel, thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
-import { HelpTip } from './HelpTip'
 import { ThoriumCell } from './ThoriumCell'
 import { ThoriumIcon } from './ThoriumIcon'
 
@@ -43,10 +42,7 @@ export function RosterTable({
             <th>Discord Name</th>
             <th>Pilot ID</th>
             <th>Join Date</th>
-            <th>
-              Days in Clan
-              <HelpTip text={TENURE_LEGEND} />
-            </th>
+            <th>Days in Clan</th>
             <th>Trophies</th>
             <th>
               <span className="thorium-amount">
@@ -124,7 +120,9 @@ export function RosterTable({
                   {member.daysInClan} {member.tenureBadge}
                 </td>
                 <td className={`font-mono-num bg-tone-${member.trophyTone} tone-${member.trophyTone}`}>
-                  {formatNumber(member.trophies)}
+                  <span className="thorium-amount">
+                    {formatNumber(member.trophies)} <span aria-hidden="true">🏆</span>
+                  </span>
                 </td>
                 <td>
                   <ThoriumCell member={member} seasonTarget={seasonThoriumTarget} />

@@ -158,8 +158,9 @@ if (epsilon.thoriumContributed !== 4500 || epsilon.thoriumAdjustment !== 900 || 
 const season = tracker.season
 if (
   season.seasonStart !== '2026-11-30' ||
-  season.trophiesPerDay !== 60 ||
-  season.thoriumPerDay !== 150 ||
+  season.seasonEnd !== '2027-01-01' ||
+  season.trophiesPerDay !== 58 ||
+  season.thoriumPerDay !== 145 ||
   season.seasonTrophyTarget !== 1800 ||
   season.seasonThoriumTarget !== 4500
 ) {
@@ -179,8 +180,15 @@ function daysInclusive(from, to) {
 }
 
 const today = todayIso()
-const seasonDaysPassed = Math.max(0, daysInclusive(season.seasonStart, today))
-const totalSeasonDays = Math.ceil(season.seasonThoriumTarget / season.thoriumPerDay)
+const [startYear, startMonth, startDay] = season.seasonStart.split('-').map(Number)
+const [endYear, endMonth, endDay] = season.seasonEnd.split('-').map(Number)
+const seasonStartMs = Date.UTC(startYear, startMonth - 1, startDay + 1)
+const seasonEndMs = Date.UTC(endYear, endMonth - 1, endDay)
+const totalSeasonDays = Math.max(1, Math.round((seasonEndMs - seasonStartMs) / DAY_MS))
+const nowMs = Date.now()
+let seasonDaysPassed = 0
+if (nowMs >= seasonEndMs) seasonDaysPassed = totalSeasonDays
+else if (nowMs > seasonStartMs) seasonDaysPassed = Math.min(totalSeasonDays, Math.floor((nowMs - seasonStartMs) / DAY_MS) + 1)
 const seasonDaysLeft = Math.max(0, totalSeasonDays - seasonDaysPassed)
 
 console.log(`Today ${today} | season day ${seasonDaysPassed} | days left ${seasonDaysLeft}`)

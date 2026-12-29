@@ -9,8 +9,8 @@ import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
 import { RosterTable } from './components/RosterTable'
 import { ThoriumLegends } from './components/ThoriumLegends'
-import { computeRoster, rosterTotals, seasonClock } from './lib/calculations'
-import { formatUpdatedAtPt } from './lib/time'
+import { computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant } from './lib/calculations'
+import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
 import { DRAFT_STORAGE_KEY, TOKEN_STORAGE_KEY } from './lib/github'
 import { trackerToJson } from './lib/io'
 import { parseTrackerJson } from './lib/io'
@@ -44,8 +44,8 @@ export default function App() {
   const [archives, setArchives] = useState<SeasonArchive[]>([])
   const [error, setError] = useState('')
   const [rosterKey, setRosterKey] = useState<RosterKey>('champions')
-  const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<FilterKey>('all')
+  const [now, setNow] = useState(() => new Date())
   const [adminOpen, setAdminOpen] = useState(false)
   const [usingDraft, setUsingDraft] = useState(false)
   const [tab, setTab] = useState<PublicTab>('roster')
@@ -72,7 +72,12 @@ export default function App() {
     loadArchives().then(setArchives).catch(() => setArchives([]))
   }, [])
 
-  const clock = useMemo(() => (data ? seasonClock(data.season) : null), [data])
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 15_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const clock = useMemo(() => (data ? seasonClock(data.season, now) : null), [data, now])
   const birthdayMonth = clock ? Number(clock.todayIso.slice(5, 7)) : 1
   const computed = useMemo(() => {
     if (!data || !clock) return []
@@ -80,13 +85,7 @@ export default function App() {
   }, [data, clock, rosterKey])
 
   const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    let rows = computed.filter((member) => {
-      if (!needle) return true
-      return [member.name, member.ingameName ?? '', member.discordName, member.pilotId, ...(member.aliases ?? [])].some((value) =>
-        value.toLowerCase().includes(needle),
-      )
-    })
+    let rows = [...computed]
     if (filter === 'owes') rows = rows.filter((member) => member.thoriumOwed > 0)
     if (filter === 'over') rows = rows.filter((member) => data && member.thoriumContributed > data.season.seasonThoriumTarget)
     if (filter === 'birthdays') {
@@ -98,12 +97,7 @@ export default function App() {
       sorted.sort((a, b) => Number(b.id === pinnedId) - Number(a.id === pinnedId))
     }
     return sorted
-  }, [computed, query, filter, pinnedId, data, birthdayMonth])
-
-  useEffect(() => {
-    if (!query.trim() || visible.length !== 1) return
-    document.getElementById(`member-${visible[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [query, visible])
+  }, [computed, filter, pinnedId, data, birthdayMonth])
 
   const totals = rosterTotals(computed)
 
@@ -118,24 +112,15 @@ export default function App() {
 
   return (
     <div className="relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6">
-      <section className="panel rounded-2xl p-4">
-        <label className="block text-lg text-slate-200">
-          🔎 Find a player
-          <input
-            className="mt-2 w-full text-lg"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Type a name, Discord, or Pilot ID"
-          />
-        </label>
-      </section>
-
       <header className="panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
         <div>
           <p className="font-display text-xs tracking-[0.28em] text-amber-300">CHOZEN · WAR ROBOTS</p>
           <h1 className="font-display text-3xl text-cyan-200 md:text-4xl">BERZ GANG TRACKER</h1>
-          <p className="text-slate-400">
-            Season day {clock.seasonDaysPassed} · {clock.seasonDaysLeft} days left · updated {formatUpdatedAtPt(data.updatedAt)}
+          <p className="text-lg text-slate-200">
+            {formatSeasonCountdown(seasonEndInstant(resolvedSeasonEnd(data.season)) - now.getTime())}
+          </p>
+          <p className="text-xs text-slate-500">
+            {formatSeasonEndPt(resolvedSeasonEnd(data.season))}
             {usingDraft ? ' · local draft preview' : ''}
           </p>
         </div>

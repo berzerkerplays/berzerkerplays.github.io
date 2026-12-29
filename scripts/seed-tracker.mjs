@@ -112,8 +112,9 @@ const tracker = {
   updatedAt: new Date().toISOString(),
   season: {
     seasonStart: '2026-11-30',
-    trophiesPerDay: 60,
-    thoriumPerDay: 150,
+    seasonEnd: '2027-01-01',
+    trophiesPerDay: 58,
+    thoriumPerDay: 145,
     seasonTrophyTarget: 1800,
     seasonThoriumTarget: 4500,
   },

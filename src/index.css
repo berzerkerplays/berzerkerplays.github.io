@@ -169,62 +169,35 @@ button {
 }
 
 .btn-cyan {
-  background: linear-gradient(180deg, #22d3ee, #0891b2);
-  color: #041016;
+  background: #0891b2;
+  color: #f0fdff;
 }
 
 .btn-gold {
-  background: linear-gradient(180deg, #f5b942, #d97706);
+  background: #f5b942;
   color: #1a1204;
 }
 
+.btn-green {
+  background: #16a34a;
+  color: #f0fdf4;
+}
+
 .btn-ghost {
-  background: transparent;
-  border-color: #334155;
-  color: var(--text);
+  background: #1e293b;
+  border-color: #475569;
+  color: #f8fafc;
 }
 
 .btn-danger {
-  background: #7f1d1d;
-  color: #fecaca;
+  background: #dc2626;
+  color: #fff7f7;
 }
 
 .btn-big {
   min-height: 3.25rem;
   padding: 0.85rem 1.1rem;
   font-size: 1.05rem;
-}
-
-.help-tip {
-  position: relative;
-  display: inline-flex;
-  margin-left: 0.35rem;
-  vertical-align: middle;
-}
-
-.help-tip-btn {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-.help-tip-text {
-  position: absolute;
-  z-index: 20;
-  top: 1.4rem;
-  left: 0;
-  width: 16rem;
-  border-radius: 0.6rem;
-  background: #0f172a;
-  padding: 0.5rem 0.65rem;
-  color: #e2e8f0;
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .status-chip {
