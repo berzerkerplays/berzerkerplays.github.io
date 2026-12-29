@@ -1,4 +1,4 @@
-import { parseOcrRows } from './ocrParse'
+import { parseOcrRows, parseProfileOcr } from './ocrParse'
 import type { OcrWord, ParsedOcrRow } from './types'
 
 export interface ScreenshotInput {
@@ -134,7 +134,9 @@ export async function ocrScreenshots(files: ScreenshotInput[], onProgress?: (mes
         ...word,
         y: word.y + region.y,
       }))
-      rows.push(...parseOcrRows(nameWords, numberWords, image.width))
+      const listRows = parseOcrRows(nameWords, numberWords, image.width)
+      const profileRows = parseProfileOcr(nameResult.data.text || '')
+      rows.push(...(profileRows.length && !listRows.some((row) => row.trophies !== null || row.thorium !== null) ? profileRows : listRows))
     }
   } finally {
     await worker.terminate()
