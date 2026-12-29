@@ -1,0 +1,55 @@
+name: Post to Discord
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: update or history
+        required: true
+        type: choice
+        options:
+          - update
+          - history
+      message:
+        description: Discord message body
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post webhook
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          MESSAGE: ${{ inputs.message }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_HISTORY_WEBHOOK_URL: ${{ secrets.DISCORD_HISTORY_WEBHOOK_URL }}
+        run: |
+          if [ "$CHANNEL" = "history" ]; then
+            WEBHOOK="$DISCORD_HISTORY_WEBHOOK_URL"
+            SECRET_NAME="DISCORD_HISTORY_WEBHOOK_URL"
+          else
+            WEBHOOK="$DISCORD_WEBHOOK_URL"
+            SECRET_NAME="DISCORD_WEBHOOK_URL"
+          fi
+          if [ -z "$WEBHOOK" ]; then
+            echo "Missing repo secret $SECRET_NAME"
+            exit 1
+          fi
+          export WEBHOOK
+          python3 - <<'PY'
+          import json, os, urllib.request
+          payload = json.dumps({"content": os.environ["MESSAGE"][:1900]}).encode()
+          req = urllib.request.Request(
+              os.environ["WEBHOOK"],
+              data=payload,
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req) as response:
+              print(f"Discord responded with {response.status}")
+          PY

@@ -1,9 +1,19 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { cloneTracker, computeRoster, emptyMember, seasonClock } from '../lib/calculations'
 import { buildDiscordReminder } from '../lib/discord'
-import { DRAFT_STORAGE_KEY, TOKEN_STORAGE_KEY, publishTrackerJson, validateGithubToken } from '../lib/github'
+import {
+  DRAFT_STORAGE_KEY,
+  TOKEN_STORAGE_KEY,
+  dispatchDiscordWorkflow,
+  publishRepoFile,
+  publishTrackerJson,
+  validateGithubToken,
+} from '../lib/github'
 import { csvToRosters, downloadFile, parseTrackerJson, trackerToCsv, trackerToJson } from '../lib/io'
-import type { Member, RosterKey, SeasonSettings, TrackerData } from '../lib/types'
+import { buildSeasonArchive, buildSeasonRecap, resetSeasonStats } from '../lib/seasons'
+import { todayIso } from '../lib/calculations'
+import { ScreenshotUpdater } from './ScreenshotUpdater'
+import type { Member, MemberStatus, RosterKey, SeasonArchive, SeasonIndex, SeasonSettings, TrackerData } from '../lib/types'
 
 interface Props {
   data: TrackerData
@@ -11,11 +21,11 @@ interface Props {
   onApply: (next: TrackerData) => void
 }
 
-type AdminTab = 'roster' | 'bulk' | 'season' | 'discord' | 'reminder' | 'backup'
+type AdminTab = 'roster' | 'bulk' | 'screenshots' | 'season' | 'discord' | 'reminder' | 'hub' | 'backup'
 
 const TOKEN_GUIDE = [
   'Open GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Direct link: https://github.com/settings/personal-access-tokens/new',
-  'Set Resource owner to berzerkerplays, Repository access to Only select repositories, and choose berzerkerplays/berzerkerplays.github.io. Under Permissions, set Contents to Read and write.',
+  'Set Resource owner to berzerkerplays, Repository access to Only select repositories, and choose berzerkerplays/berzerkerplays.github.io. Under Permissions, set Contents to Read and write, and Actions to Read and write.',
   'Generate the token, paste it below, and keep it only in this browser. It is stored in localStorage and is never committed to the repository.',
 ]
 
@@ -31,6 +41,9 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
   const [mapName, setMapName] = useState('')
   const [mapId, setMapId] = useState('')
   const [dragIndex, setDragIndex] = useState<number | null>(null)
+  const [pendingArchive, setPendingArchive] = useState<SeasonArchive | null>(null)
+  const [discordPreview, setDiscordPreview] = useState('')
+  const [historyPreview, setHistoryPreview] = useState('')
 
   const clock = useMemo(() => seasonClock(draft.season), [draft.season])
   const computed = useMemo(
@@ -117,6 +130,27 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
       const next = cloneTracker(draft)
       next.updatedAt = new Date().toISOString()
       const url = await publishTrackerJson(saved, trackerToJson(next))
+      if (pendingArchive) {
+        await publishRepoFile(
+          saved,
+          `public/data/seasons/${pendingArchive.seasonId}.json`,
+          `${JSON.stringify(pendingArchive, null, 2)}\n`,
+          `Archive season ${pendingArchive.seasonId}`,
+        )
+        let index: SeasonIndex = { seasons: [] }
+        try {
+          const response = await fetch(`/data/seasons/index.json?t=${Date.now()}`, { cache: 'no-store' })
+          if (response.ok) index = (await response.json()) as SeasonIndex
+        } catch {
+          index = { seasons: [] }
+        }
+        index.seasons = [
+          ...index.seasons.filter((entry) => entry.seasonId !== pendingArchive.seasonId),
+          { seasonId: pendingArchive.seasonId, seasonStart: pendingArchive.seasonStart, archivedAt: pendingArchive.archivedAt },
+        ]
+        await publishRepoFile(saved, 'public/data/seasons/index.json', `${JSON.stringify(index, null, 2)}\n`, 'Update season index')
+        setPendingArchive(null)
+      }
       localStorage.removeItem(DRAFT_STORAGE_KEY)
       onApply(next)
       setDraft(next)
@@ -214,9 +248,11 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
             [
               ['roster', 'Roster'],
               ['bulk', 'Bulk Update'],
+              ['screenshots', 'Update from Screenshots'],
               ['season', 'Season'],
               ['discord', 'Discord IDs'],
               ['reminder', 'Discord Reminder'],
+              ['hub', 'Hub / Rules'],
               ['backup', 'Backup'],
             ] as [AdminTab, string][]
           ).map(([key, label]) => (
@@ -262,8 +298,12 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                     <th>Discord Name</th>
                     <th>Discord User ID</th>
                     <th>Join Date</th>
+                    <th>Birthday</th>
                     <th>Trophies</th>
                     <th>Thorium</th>
+                    <th>Adj</th>
+                    <th>Rank</th>
+                    <th>Status</th>
                     <th>Notes</th>
                     <th>Actions</th>
                   </tr>
@@ -297,6 +337,52 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                       <td>
                         <input type="date" value={member.joinDate} onChange={(event) => updateMember(index, { joinDate: event.target.value })} />
                       </td>
+                      <td className="space-x-1">
+                        <input
+                          className="w-16"
+                          type="number"
+                          min={1}
+                          max={12}
+                          placeholder="M"
+                          value={member.birthday?.month ?? ''}
+                          onChange={(event) =>
+                            updateMember(index, {
+                              birthday: event.target.value
+                                ? { month: Number(event.target.value), day: member.birthday?.day ?? 1, unconfirmed: member.birthday?.unconfirmed, note: member.birthday?.note }
+                                : undefined,
+                            })
+                          }
+                        />
+                        <input
+                          className="w-16"
+                          type="number"
+                          min={1}
+                          max={31}
+                          placeholder="D"
+                          value={member.birthday?.day ?? ''}
+                          onChange={(event) =>
+                            updateMember(index, {
+                              birthday: event.target.value
+                                ? { month: member.birthday?.month ?? 1, day: Number(event.target.value), unconfirmed: member.birthday?.unconfirmed, note: member.birthday?.note }
+                                : undefined,
+                            })
+                          }
+                        />
+                        <label className="text-xs text-slate-400">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(member.birthday?.unconfirmed)}
+                            onChange={(event) =>
+                              updateMember(index, {
+                                birthday: member.birthday
+                                  ? { ...member.birthday, unconfirmed: event.target.checked }
+                                  : { month: 1, day: 1, unconfirmed: event.target.checked },
+                              })
+                            }
+                          />
+                          ?
+                        </label>
+                      </td>
                       <td>
                         <input
                           className="w-24"
@@ -312,6 +398,31 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                           value={member.thoriumContributed}
                           onChange={(event) => updateMember(index, { thoriumContributed: Number(event.target.value) })}
                         />
+                      </td>
+                      <td>
+                        <input
+                          className="w-20"
+                          type="number"
+                          value={member.thoriumAdjustment ?? 0}
+                          onChange={(event) => updateMember(index, { thoriumAdjustment: Number(event.target.value) })}
+                        />
+                      </td>
+                      <td>
+                        <input value={member.rank ?? ''} onChange={(event) => updateMember(index, { rank: event.target.value })} />
+                      </td>
+                      <td className="space-y-1">
+                        <select
+                          value={member.status ?? 'Active'}
+                          onChange={(event) => updateMember(index, { status: event.target.value as MemberStatus })}
+                        >
+                          <option>Active</option>
+                          <option>Vacation</option>
+                          <option>Excused</option>
+                          <option>Probation</option>
+                        </select>
+                        <input type="date" value={member.statusStart ?? ''} onChange={(event) => updateMember(index, { statusStart: event.target.value })} />
+                        <input type="date" value={member.statusEnd ?? ''} onChange={(event) => updateMember(index, { statusEnd: event.target.value })} />
+                        <input placeholder="Reason" value={member.statusReason ?? ''} onChange={(event) => updateMember(index, { statusReason: event.target.value })} />
                       </td>
                       <td>
                         <input value={member.notes} onChange={(event) => updateMember(index, { notes: event.target.value })} />
@@ -354,6 +465,10 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
               </table>
             </div>
           </section>
+        )}
+
+        {tab === 'screenshots' && (
+          <ScreenshotUpdater data={draft} onApply={setDraft} onStatus={setStatus} />
         )}
 
         {tab === 'bulk' && (
@@ -432,6 +547,71 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                 />
               </label>
             ))}
+            {(['done', 'bronze', 'silver', 'gold', 'diamond'] as const).map((tier) => (
+              <label key={tier} className="text-sm uppercase tracking-[0.12em] text-slate-400">
+                Prestige {tier} %
+                <input
+                  className="mt-1 w-full"
+                  type="number"
+                  value={draft.prestigeTiers?.[tier] ?? { done: 100, bronze: 125, silver: 150, gold: 200, diamond: 300 }[tier]}
+                  onChange={(event) =>
+                    updateDraft((next) => {
+                      next.prestigeTiers = {
+                        done: next.prestigeTiers?.done ?? 100,
+                        bronze: next.prestigeTiers?.bronze ?? 125,
+                        silver: next.prestigeTiers?.silver ?? 150,
+                        gold: next.prestigeTiers?.gold ?? 200,
+                        diamond: next.prestigeTiers?.diamond ?? 300,
+                        [tier]: Number(event.target.value),
+                      }
+                    })
+                  }
+                />
+              </label>
+            ))}
+            <div className="md:col-span-2 space-y-2">
+              <p className="text-sm text-slate-400">
+                End Season snapshots the leaderboard, carries leftover Thorium into thoriumAdjustment, and resets trophies / in-game Thorium.
+              </p>
+              <button
+                className="btn btn-gold"
+                type="button"
+                onClick={() => {
+                  const archive = buildSeasonArchive(draft)
+                  setPendingArchive(archive)
+                  setHistoryPreview(buildSeasonRecap(archive, draft.siteUrl))
+                  setDraft(resetSeasonStats(draft, todayIso()))
+                  setStatus('Season archived in the editor. Preview the recap, then Save & Publish.')
+                }}
+              >
+                End Season
+              </button>
+              {historyPreview && (
+                <>
+                  <textarea className="min-h-48 w-full font-mono-num text-sm" readOnly value={historyPreview} />
+                  <button
+                    className="btn btn-cyan"
+                    type="button"
+                    disabled={!unlocked}
+                    onClick={async () => {
+                      const saved = localStorage.getItem(TOKEN_STORAGE_KEY)
+                      if (!saved) {
+                        setStatus('Unlock with a token that has Actions write before posting.')
+                        return
+                      }
+                      try {
+                        await dispatchDiscordWorkflow(saved, 'history', historyPreview)
+                        setStatus('Season recap workflow started. Check GitHub Actions for the Discord result.')
+                      } catch (error) {
+                        setStatus(error instanceof Error ? error.message : 'History post failed')
+                      }
+                    }}
+                  >
+                    Post Season Recap to Discord
+                  </button>
+                </>
+              )}
+            </div>
           </section>
         )}
 
@@ -510,6 +690,76 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
             <button className="btn btn-gold" onClick={copyReminder} type="button">
               Copy Discord Reminder
             </button>
+            <button className="btn btn-cyan" type="button" onClick={() => setDiscordPreview(reminder)}>
+              Preview Update
+            </button>
+            {discordPreview && (
+              <>
+                <textarea className="min-h-56 w-full font-mono-num text-sm" value={discordPreview} onChange={(event) => setDiscordPreview(event.target.value)} />
+                <button
+                  className="btn btn-gold"
+                  type="button"
+                  disabled={!unlocked}
+                  onClick={async () => {
+                    const saved = localStorage.getItem(TOKEN_STORAGE_KEY)
+                    if (!saved) {
+                      setStatus('Unlock with a token that has Actions write before posting.')
+                      return
+                    }
+                    try {
+                      await dispatchDiscordWorkflow(saved, 'update', discordPreview)
+                      setStatus('Discord update workflow started. Check GitHub Actions for success or failure.')
+                    } catch (error) {
+                      setStatus(error instanceof Error ? error.message : 'Discord post failed')
+                    }
+                  }}
+                >
+                  Post Update to Discord
+                </button>
+              </>
+            )}
+          </section>
+        )}
+
+        {tab === 'hub' && (
+          <section className="panel space-y-3 rounded-2xl p-4">
+            <label className="block text-sm uppercase tracking-[0.12em] text-slate-400">
+              Discord invite
+              <input
+                className="mt-1 w-full"
+                value={draft.discordInvite ?? ''}
+                onChange={(event) => updateDraft((next) => { next.discordInvite = event.target.value })}
+                placeholder="Leave blank if unknown"
+              />
+            </label>
+            <label className="block text-sm uppercase tracking-[0.12em] text-slate-400">
+              Clan rules markdown
+              <textarea
+                className="mt-1 min-h-56 w-full"
+                value={draft.clanRules ?? ''}
+                onChange={(event) => updateDraft((next) => { next.clanRules = event.target.value })}
+              />
+            </label>
+            <div className="grid gap-3 md:grid-cols-2">
+              <label className="text-sm uppercase tracking-[0.12em] text-slate-400">
+                Min days for promotion
+                <input
+                  className="mt-1 w-full"
+                  type="number"
+                  value={draft.promotionCriteria?.minDaysInClan ?? 30}
+                  onChange={(event) =>
+                    updateDraft((next) => {
+                      next.promotionCriteria = {
+                        minDaysInClan: Number(event.target.value),
+                        requireSeasonThoriumGoal: next.promotionCriteria?.requireSeasonThoriumGoal ?? true,
+                        requireSeasonTrophyGoal: next.promotionCriteria?.requireSeasonTrophyGoal ?? true,
+                        consecutiveGreenSeasons: next.promotionCriteria?.consecutiveGreenSeasons ?? 1,
+                      }
+                    })
+                  }
+                />
+              </label>
+            </div>
           </section>
         )}
 

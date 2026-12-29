@@ -8,8 +8,8 @@ Live site: [https://berzerkerplays.github.io/](https://berzerkerplays.github.io/
 
 A GitHub Pages static app. Clan data lives in `public/data/tracker.json` and is fetched at runtime with cache-busting.
 
-- **CHAMPIONS** roster in War Robots display order
-- **CHOZEN ACADEMY** tab for academy members
+- **CHAMPIONS** roster for CHOZEN, plus a separate **CHOZEN ACADEMY** reserve tab
+- Clan History, Clan Rules, birthdays, promotion flags, and player cards
 - Trophy / Thorium targets, Thorium Owed, tenure badges, and low-contributor lists
 - Officer **Admin** editor that can publish `tracker.json` with a fine-grained GitHub token
 

@@ -39,24 +39,49 @@ async function githubFetch(token: string, path: string, init?: RequestInit) {
   return body
 }
 
-export async function publishTrackerJson(token: string, jsonText: string): Promise<string> {
-  const current = (await githubFetch(
-    token,
-    `/repos/${OWNER}/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}`,
-  )) as GithubContentResponse
+export async function publishRepoFile(token: string, path: string, jsonText: string, message: string): Promise<string> {
+  let sha: string | undefined
+  try {
+    const current = (await githubFetch(
+      token,
+      `/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}`,
+    )) as GithubContentResponse
+    sha = current.sha
+  } catch {
+    sha = undefined
+  }
 
-  const result = (await githubFetch(token, `/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
+  const result = (await githubFetch(token, `/repos/${OWNER}/${REPO}/contents/${path}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      message: 'Update clan tracker data',
+      message,
       content: utf8ToBase64(jsonText),
-      sha: current.sha,
+      sha,
       branch: BRANCH,
     }),
   })) as { commit?: { html_url?: string } }
 
   return result.commit?.html_url ?? `https://github.com/${OWNER}/${REPO}`
+}
+
+export async function publishTrackerJson(token: string, jsonText: string): Promise<string> {
+  return publishRepoFile(token, FILE_PATH, jsonText, 'Update clan tracker data')
+}
+
+export async function dispatchDiscordWorkflow(
+  token: string,
+  channel: 'update' | 'history',
+  message: string,
+): Promise<void> {
+  await githubFetch(token, `/repos/${OWNER}/${REPO}/actions/workflows/discord-post.yml/dispatches`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ref: BRANCH,
+      inputs: { channel, message },
+    }),
+  })
 }
 
 export async function validateGithubToken(token: string): Promise<void> {

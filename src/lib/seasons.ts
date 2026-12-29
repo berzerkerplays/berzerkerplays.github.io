@@ -1,0 +1,103 @@
+import { computeRoster, seasonClock, topBy } from './calculations'
+import type { SeasonArchive, SeasonArchiveMember, TrackerData } from './types'
+
+function toArchiveMember(
+  member: ReturnType<typeof computeRoster>[number],
+  thoriumTarget: number,
+): SeasonArchiveMember {
+  return {
+    id: member.id,
+    name: member.name,
+    pilotId: member.pilotId,
+    trophies: member.trophies,
+    thoriumContributed: member.thoriumContributed,
+    thoriumOwed: member.thoriumOwed,
+    rank: member.rank,
+    completedThoriumGoal: member.thoriumContributed >= thoriumTarget,
+  }
+}
+
+export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonArchive {
+  const clock = seasonClock(data.season, now)
+  const computed = computeRoster(data.rosters.champions, data.season, clock)
+  const standings = [...computed]
+    .sort((a, b) => b.thoriumContributed - a.thoriumContributed || b.trophies - a.trophies)
+    .map((member) => toArchiveMember(member, data.season.seasonThoriumTarget))
+  const topTrophies = topBy(computed, 'trophies').map((member) => toArchiveMember(member, data.season.seasonThoriumTarget))
+  const topThorium = topBy(computed, 'thoriumContributed').map((member) =>
+    toArchiveMember(member, data.season.seasonThoriumTarget),
+  )
+  const topGivers = topBy(computed, 'thoriumContributed', 5).map((member) =>
+    toArchiveMember(member, data.season.seasonThoriumTarget),
+  )
+  const completedThoriumGoal = standings.filter((member) => member.completedThoriumGoal)
+  const mvpIds = new Set([
+    ...topTrophies.map((member) => member.id),
+    ...topThorium.map((member) => member.id),
+    ...computed
+      .filter(
+        (member) =>
+          member.trophies >= data.season.seasonTrophyTarget &&
+          member.thoriumContributed >= data.season.seasonThoriumTarget,
+      )
+      .map((member) => member.id),
+  ])
+  return {
+    seasonId: data.seasonId || data.season.seasonStart,
+    seasonStart: data.season.seasonStart,
+    archivedAt: now.toISOString(),
+    topTrophies,
+    topThorium,
+    topGivers,
+    mvps: standings.filter((member) => mvpIds.has(member.id)),
+    completedThoriumGoal,
+    standings,
+  }
+}
+
+export function resetSeasonStats(data: TrackerData, nextStart: string): TrackerData {
+  const next = structuredClone(data)
+  next.season.seasonStart = nextStart
+  next.seasonId = nextStart.slice(0, 7)
+  const resetMember = (member: (typeof next.rosters.champions)[number]) => {
+    const carryover = Math.max(0, member.thoriumContributed - data.season.seasonThoriumTarget)
+    const green =
+      member.trophies >= data.season.seasonTrophyTarget &&
+      member.thoriumContributed >= data.season.seasonThoriumTarget
+    return {
+      ...member,
+      trophies: 0,
+      inGameThorium: 0,
+      thoriumAdjustment: carryover,
+      thoriumContributed: carryover,
+      consecutiveGreenSeasons: green ? (member.consecutiveGreenSeasons ?? 0) + 1 : 0,
+    }
+  }
+  next.rosters.champions = next.rosters.champions.map(resetMember)
+  next.rosters.academy = next.rosters.academy.map(resetMember)
+  next.updatedAt = new Date().toISOString()
+  return next
+}
+
+export function buildSeasonRecap(archive: SeasonArchive, siteUrl: string): string {
+  return [
+    `🏆 **CHOZEN SEASON RECAP · ${archive.seasonId}** 🏆`,
+    '',
+    '**Top Trophies**',
+    ...archive.topTrophies.map((member, index) => `${index + 1}. ${member.name} — ${member.trophies}`),
+    '',
+    '**Top Thorium**',
+    ...archive.topThorium.map((member, index) => `${index + 1}. ${member.name} — ${member.thoriumContributed}`),
+    '',
+    '**Thorium Legends**',
+    ...(archive.topGivers ?? archive.topThorium).map((member, index) => `${index + 1}. ${member.name} — ${member.thoriumContributed}`),
+    '',
+    '**MVPs**',
+    ...(archive.mvps.length ? archive.mvps.map((member) => `• ${member.name}`) : ['• None listed']),
+    '',
+    `**Completed 4,500 Thorium:** ${archive.completedThoriumGoal.length}`,
+    ...archive.completedThoriumGoal.map((member) => `• ${member.name}`),
+    '',
+    `History: ${siteUrl}`,
+  ].join('\n')
+}
