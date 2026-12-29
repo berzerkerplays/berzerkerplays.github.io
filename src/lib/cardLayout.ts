@@ -25,6 +25,11 @@ export function cardPilotLine(member: Pick<Member, 'pilotId'>): string {
   return member.pilotId?.trim() || 'none'
 }
 
+export function cardPilotPlaceholder(member: Pick<Member, 'cardPhoto' | 'pilotId'>): string {
+  if (member.cardPhoto?.trim()) return ''
+  return member.pilotId?.trim().toUpperCase() || ''
+}
+
 export function cardStreakBadge(streak: number): string {
   return `🔥 ${streak} SEASON STREAK`
 }
