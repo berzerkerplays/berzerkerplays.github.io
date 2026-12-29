@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2026-12-29T05:26:43.573Z",
+  "updatedAt": "2026-12-29T05:28:41.223Z",
   "season": {
     "seasonStart": "2026-11-30",
     "seasonEnd": "2027-01-01",
@@ -173,7 +173,8 @@
         "notes": "BERZ mentor account",
         "status": "Active",
         "rank": "Main",
-        "consecutiveGreenSeasons": 0
+        "consecutiveGreenSeasons": 0,
+        "cardPhoto": "/img/cards/1PNBLE.webp?v=1798522121223"
       },
       {
         "id": "d-k-m-tt",
