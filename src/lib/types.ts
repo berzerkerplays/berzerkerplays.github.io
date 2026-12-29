@@ -4,7 +4,7 @@ export type Tone = 'green' | 'yellow' | 'orange' | 'red' | 'neutral'
 
 export type SortKey = 'order' | 'trophies' | 'thorium' | 'owed' | 'days'
 
-export type FilterKey = 'all' | 'owes' | 'over' | 'birthdays' | 'rank'
+export type FilterKey = 'all' | 'owes' | 'over' | 'birthdays'
 
 export type MemberStatus = 'Active' | 'Vacation' | 'Excused' | 'Probation' | 'Pending invite'
 
@@ -38,6 +38,7 @@ export interface Member {
   discordName: string
   discordDisplayName?: string
   discordUserId: string
+  discordAvatarUrl?: string
   pendingDiscord?: boolean
   joinDate: string
   trophies: number

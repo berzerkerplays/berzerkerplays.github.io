@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
-import { cloneTracker, computeRoster, seasonClock, seasonLengthDays, withDerivedDailyRates } from '../lib/calculations'
+import { cloneTracker, computeRoster, seasonClock, seasonEndWindowOpen, seasonLengthDays, withDerivedDailyRates } from '../lib/calculations'
 import { buildDiscordReminder } from '../lib/discord'
 import { buildDiscordPayload, type DiscordMessageType } from '../lib/discordMessages'
 import {
@@ -8,7 +8,7 @@ import {
   validateGithubToken,
 } from '../lib/github'
 import { parseTrackerJson, trackerToJson } from '../lib/io'
-import { appendChangeLog, restorePendingInvite, retireMember } from '../lib/members'
+import { appendChangeLog, denyPendingInvite, restorePendingInvite, retireMember } from '../lib/members'
 import {
   createBackendPublisher,
   fetchOfficerSession,
@@ -443,6 +443,40 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           <button className="btn btn-ghost btn-big" type="button" onClick={() => setSimpleAction(simpleAction === 'season' ? '' : 'season')}>
             📅 Season
           </button>
+          {seasonEndWindowOpen(draft.season) ? (
+            <div className="space-y-2">
+              <p className="text-sm text-slate-400">
+                End Season saves this season’s scores and starts a new season with trophies and Thorium reset.
+              </p>
+              <button className="btn btn-gold btn-big" type="button" onClick={() => setConfirmEndSeason(true)}>
+                End Season
+              </button>
+              {confirmEndSeason ? (
+                <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
+                  <p className="text-lg">End this season? This saves the leaderboard and resets trophies and Thorium for the next season.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      className="btn btn-gold btn-big"
+                      type="button"
+                      onClick={() => {
+                        const archive = buildSeasonArchive(draft)
+                        setPendingArchive(archive)
+                        setHistoryPreview(buildSeasonRecap(archive, draft.siteUrl))
+                        setDraft(resetSeasonStats(draft, todayIso()))
+                        setConfirmEndSeason(false)
+                        setStatus('Season ended in the editor. Tap Update Site to keep it.')
+                      }}
+                    >
+                      Yes, end the season
+                    </button>
+                    <button className="btn btn-ghost btn-big" type="button" onClick={() => setConfirmEndSeason(false)}>
+                      No, keep this season
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           {simpleAction === 'add' ? (
             <AddMemberForm
               data={draft}
@@ -454,7 +488,21 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 })
                 setStatus(`Added ${member.discordName || member.name}. Tap Update Site to keep it.`)
               }}
+              onApprovePending={(id, patch, roster) => {
+                setDraft((current) => {
+                  const next = restorePendingInvite(current, id, roster, patch.joinDate || todayIso())
+                  const index = next.rosters[roster].findIndex((member) => member.id === id)
+                  if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+                  return next
+                })
+                setStatus('Prospect approved. Tap Update Site to keep it.')
+              }}
+              onDenyPending={(id) => {
+                setDraft((current) => denyPendingInvite(current, id))
+                setStatus('Prospect removed from pending invites. Tap Update Site to keep it.')
+              }}
             />
+           
           ) : null}
           {simpleAction === 'edit' || simpleAction === 'remove' ? (
             <div className="space-y-3 rounded-xl bg-black/20 p-3">
@@ -554,17 +602,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 CHOZEN ACADEMY
               </button>
             </div>
-            <PendingInvites
-              members={draft.pendingInvites ?? []}
-              admin
-              onChange={(id, patch) =>
-                setDraft((current) => ({
-                  ...current,
-                  pendingInvites: (current.pendingInvites ?? []).map((member) => (member.id === id ? { ...member, ...patch } : member)),
-                }))
-              }
-              onRestore={(id) => setDraft((current) => restorePendingInvite(current, id, rosterKey))}
-            />
+            <PendingInvites members={draft.pendingInvites ?? []} />
             <AddMemberForm
               data={draft}
               roster={rosterKey}
@@ -573,6 +611,19 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 updateDraft((next) => {
                   next.rosters[roster].push(member)
                 })
+              }}
+              onApprovePending={(id, patch, roster) => {
+                setDraft((current) => {
+                  const next = restorePendingInvite(current, id, roster, patch.joinDate || todayIso())
+                  const index = next.rosters[roster].findIndex((member) => member.id === id)
+                  if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+                  return next
+                })
+                setStatus('Prospect approved. Tap Update Site to keep it.')
+              }}
+              onDenyPending={(id) => {
+                setDraft((current) => denyPendingInvite(current, id))
+                setStatus('Prospect removed from pending invites. Tap Update Site to keep it.')
               }}
             />
             <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
@@ -858,36 +909,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               and {draft.season.trophiesPerDay} trophies over {seasonLengthDays(draft.season)} days.
             </p>
             <div className="md:col-span-2 space-y-2">
-              <p className="text-sm text-slate-400">
-                End Season saves this season’s scores and starts a new season with trophies and Thorium reset.
-              </p>
-              <button className="btn btn-gold btn-big" type="button" onClick={() => setConfirmEndSeason(true)}>
-                End Season
-              </button>
-              {confirmEndSeason ? (
-                <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
-                  <p className="text-lg">End this season? This saves the leaderboard and resets trophies and Thorium for the next season.</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <button
-                      className="btn btn-gold btn-big"
-                      type="button"
-                      onClick={() => {
-                        const archive = buildSeasonArchive(draft)
-                        setPendingArchive(archive)
-                        setHistoryPreview(buildSeasonRecap(archive, draft.siteUrl))
-                        setDraft(resetSeasonStats(draft, todayIso()))
-                        setConfirmEndSeason(false)
-                        setStatus('Season ended in the editor. Tap Update Site to keep it.')
-                      }}
-                    >
-                      Yes, end the season
-                    </button>
-                    <button className="btn btn-ghost btn-big" type="button" onClick={() => setConfirmEndSeason(false)}>
-                      No, keep this season
-                    </button>
-                  </div>
-                </div>
-              ) : null}
               {historyPreview && (
                 <>
                   <textarea className="min-h-48 w-full font-mono-num text-sm" readOnly value={historyPreview} />

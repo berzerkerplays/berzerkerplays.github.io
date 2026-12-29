@@ -60,17 +60,47 @@ export function retireMember(
   throw new Error('Member not found')
 }
 
-export function restorePendingInvite(data: TrackerData, memberId: string, roster: RosterKey = 'champions'): TrackerData {
+export function restorePendingInvite(
+  data: TrackerData,
+  memberId: string,
+  roster: RosterKey = 'champions',
+  joinDate = todayIso(),
+): TrackerData {
   const next = structuredClone(data)
   const index = (next.pendingInvites ?? []).findIndex((member) => member.id === memberId)
   if (index < 0) throw new Error('Pending invite not found')
   const [member] = next.pendingInvites!.splice(index, 1)
   next.rosters[roster].push({
     ...member,
+    joinDate,
     status: 'Active',
     statusReason: undefined,
+    pendingDiscord: false,
   })
   return next
+}
+
+export function denyPendingInvite(data: TrackerData, memberId: string): TrackerData {
+  const next = structuredClone(data)
+  const index = (next.pendingInvites ?? []).findIndex((member) => member.id === memberId)
+  if (index < 0) throw new Error('Pending invite not found')
+  next.pendingInvites!.splice(index, 1)
+  return next
+}
+
+export function findPendingProspect(data: TrackerData, query: { name?: string; pilotId?: string }): Member | null {
+  const pending = data.pendingInvites ?? []
+  const pilot = query.pilotId?.trim().toUpperCase()
+  const name = query.name?.trim().toLowerCase()
+  return (
+    pending.find((member) => {
+      if (pilot && member.pilotId.trim().toUpperCase() === pilot) return true
+      if (name && member.name.trim().toLowerCase() === name) return true
+      if (name && member.discordName.trim().toLowerCase() === name) return true
+      if (name && member.pilotId.trim().toLowerCase() === name) return true
+      return false
+    }) ?? null
+  )
 }
 
 export function restoreFormerMember(data: TrackerData, memberId: string): TrackerData {
