@@ -1,0 +1,580 @@
+import { useMemo, useState, type DragEvent } from 'react'
+import { cloneTracker, computeRoster, emptyMember, seasonClock } from '../lib/calculations'
+import { buildDiscordReminder } from '../lib/discord'
+import { DRAFT_STORAGE_KEY, TOKEN_STORAGE_KEY, publishTrackerJson, validateGithubToken } from '../lib/github'
+import { csvToRosters, downloadFile, parseTrackerJson, trackerToCsv, trackerToJson } from '../lib/io'
+import type { Member, RosterKey, SeasonSettings, TrackerData } from '../lib/types'
+
+interface Props {
+  data: TrackerData
+  onClose: () => void
+  onApply: (next: TrackerData) => void
+}
+
+type AdminTab = 'roster' | 'bulk' | 'season' | 'discord' | 'reminder' | 'backup'
+
+const TOKEN_GUIDE = [
+  'Open GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Direct link: https://github.com/settings/personal-access-tokens/new',
+  'Set Resource owner to berzerkerplays, Repository access to Only select repositories, and choose berzerkerplays/berzerkerplays.github.io. Under Permissions, set Contents to Read and write.',
+  'Generate the token, paste it below, and keep it only in this browser. It is stored in localStorage and is never committed to the repository.',
+]
+
+export function AdminPanel({ data, onClose, onApply }: Props) {
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY) ?? '')
+  const [unlocked, setUnlocked] = useState(() => Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)))
+  const [localMode, setLocalMode] = useState(false)
+  const [draft, setDraft] = useState<TrackerData>(() => cloneTracker(data))
+  const [tab, setTab] = useState<AdminTab>('roster')
+  const [rosterKey, setRosterKey] = useState<RosterKey>('champions')
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [mapName, setMapName] = useState('')
+  const [mapId, setMapId] = useState('')
+  const [dragIndex, setDragIndex] = useState<number | null>(null)
+
+  const clock = useMemo(() => seasonClock(draft.season), [draft.season])
+  const computed = useMemo(
+    () => computeRoster(draft.rosters[rosterKey], draft.season, clock),
+    [draft, rosterKey, clock],
+  )
+  const reminder = useMemo(
+    () => buildDiscordReminder(draft, computeRoster(draft.rosters.champions, draft.season, clock)),
+    [draft, clock],
+  )
+
+  function updateDraft(mutator: (next: TrackerData) => void) {
+    setDraft((current) => {
+      const next = cloneTracker(current)
+      mutator(next)
+      return next
+    })
+  }
+
+  function updateMember(index: number, patch: Partial<Member>) {
+    updateDraft((next) => {
+      next.rosters[rosterKey][index] = { ...next.rosters[rosterKey][index], ...patch }
+      const member = next.rosters[rosterKey][index]
+      if (patch.discordName !== undefined && !patch.discordUserId) {
+        member.discordUserId = next.discordUserMap[member.discordName] ?? member.discordUserId
+      }
+      if (member.discordName && member.discordUserId) {
+        next.discordUserMap[member.discordName] = member.discordUserId
+      }
+    })
+  }
+
+  function moveMember(index: number, direction: -1 | 1) {
+    updateDraft((next) => {
+      const list = next.rosters[rosterKey]
+      const target = index + direction
+      if (target < 0 || target >= list.length) return
+      ;[list[index], list[target]] = [list[target], list[index]]
+    })
+  }
+
+  function reorder(from: number, to: number) {
+    if (from === to) return
+    updateDraft((next) => {
+      const list = next.rosters[rosterKey]
+      const [moved] = list.splice(from, 1)
+      list.splice(to, 0, moved)
+    })
+  }
+
+  async function unlock() {
+    setBusy(true)
+    setStatus('')
+    try {
+      await validateGithubToken(token.trim())
+      localStorage.setItem(TOKEN_STORAGE_KEY, token.trim())
+      setUnlocked(true)
+      setLocalMode(false)
+      setStatus('Token saved in this browser. You can edit and publish.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Token validation failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function applyLocally() {
+    const next = cloneTracker(draft)
+    next.updatedAt = new Date().toISOString()
+    localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
+    onApply(next)
+    setStatus('Local preview updated. Export JSON or publish when ready.')
+  }
+
+  async function saveAndPublish() {
+    const saved = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (!saved) {
+      setStatus('Add a GitHub token before publishing.')
+      return
+    }
+    setBusy(true)
+    setStatus('Publishing tracker.json to GitHub…')
+    try {
+      const next = cloneTracker(draft)
+      next.updatedAt = new Date().toISOString()
+      const url = await publishTrackerJson(saved, trackerToJson(next))
+      localStorage.removeItem(DRAFT_STORAGE_KEY)
+      onApply(next)
+      setDraft(next)
+      setStatus(`Published. GitHub Pages will refresh shortly. ${url}`)
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Publish failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function copyReminder() {
+    await navigator.clipboard.writeText(reminder)
+    setStatus('Discord reminder copied.')
+  }
+
+  if (!unlocked && !localMode) {
+    return (
+      <div className="fixed inset-0 z-50 overflow-auto bg-black/75 p-4">
+        <div className="panel mx-auto mt-10 max-w-2xl rounded-2xl p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="font-display text-xs tracking-[0.2em] text-cyan-300">OFFICER ACCESS</p>
+              <h2 className="font-display mt-1 text-2xl">Admin Editor</h2>
+            </div>
+            <button className="btn btn-ghost" onClick={onClose} type="button">
+              Close
+            </button>
+          </div>
+          <ol className="mt-5 list-decimal space-y-3 pl-5 text-slate-300">
+            {TOKEN_GUIDE.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <label className="mt-5 block text-sm uppercase tracking-[0.14em] text-slate-400">
+            Fine-grained GitHub token
+            <input
+              className="mt-2 w-full"
+              type="password"
+              value={token}
+              onChange={(event) => setToken(event.target.value)}
+              placeholder="github_pat_..."
+              autoComplete="off"
+            />
+          </label>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button className="btn btn-cyan" disabled={busy || !token.trim()} onClick={unlock} type="button">
+              Unlock with token
+            </button>
+            <button
+              className="btn btn-gold"
+              onClick={() => {
+                setLocalMode(true)
+                setStatus('Local edit mode: export JSON or CSV. Publishing still needs a token.')
+              }}
+              type="button"
+            >
+              Test edits locally
+            </button>
+          </div>
+          {status && <p className="mt-3 text-amber-200">{status}</p>}
+        </div>
+      </div>
+    )
+  }
+
+  const roster = draft.rosters[rosterKey]
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-auto bg-[#07090d]/95 p-3 md:p-6">
+      <div className="mx-auto max-w-7xl space-y-4">
+        <header className="panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+          <div>
+            <p className="font-display text-xs tracking-[0.2em] text-cyan-300">ADMIN EDITOR</p>
+            <h2 className="font-display text-2xl">BERZ GANG TRACKER</h2>
+            <p className="text-sm text-slate-400">
+              {unlocked ? 'Token unlocked · publishes to GitHub main' : 'Local testing mode · export JSON without a token'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn btn-ghost" onClick={applyLocally} type="button">
+              Apply locally
+            </button>
+            <button className="btn btn-cyan" disabled={busy || !unlocked} onClick={saveAndPublish} type="button">
+              Save & Publish to GitHub
+            </button>
+            <button className="btn btn-ghost" onClick={onClose} type="button">
+              Close
+            </button>
+          </div>
+        </header>
+
+        <nav className="flex flex-wrap gap-2">
+          {(
+            [
+              ['roster', 'Roster'],
+              ['bulk', 'Bulk Update'],
+              ['season', 'Season'],
+              ['discord', 'Discord IDs'],
+              ['reminder', 'Discord Reminder'],
+              ['backup', 'Backup'],
+            ] as [AdminTab, string][]
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              className={`btn ${tab === key ? 'btn-gold' : 'btn-ghost'}`}
+              onClick={() => setTab(key)}
+              type="button"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {tab === 'roster' && (
+          <section className="panel space-y-3 rounded-2xl p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <button className={`btn ${rosterKey === 'champions' ? 'btn-cyan' : 'btn-ghost'}`} onClick={() => setRosterKey('champions')} type="button">
+                CHAMPIONS
+              </button>
+              <button className={`btn ${rosterKey === 'academy' ? 'btn-cyan' : 'btn-ghost'}`} onClick={() => setRosterKey('academy')} type="button">
+                CHOZEN ACADEMY
+              </button>
+              <button
+                className="btn btn-gold"
+                onClick={() =>
+                  updateDraft((next) => {
+                    next.rosters[rosterKey].push(emptyMember())
+                  })
+                }
+                type="button"
+              >
+                Add member
+              </button>
+            </div>
+            <div className="table-wrap">
+              <table className="roster">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Name</th>
+                    <th>Pilot ID</th>
+                    <th>Discord Name</th>
+                    <th>Discord User ID</th>
+                    <th>Join Date</th>
+                    <th>Trophies</th>
+                    <th>Thorium</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {roster.map((member, index) => (
+                    <tr
+                      key={member.id}
+                      draggable
+                      onDragStart={() => setDragIndex(index)}
+                      onDragOver={(event: DragEvent) => event.preventDefault()}
+                      onDrop={() => {
+                        if (dragIndex !== null) reorder(dragIndex, index)
+                        setDragIndex(null)
+                      }}
+                      className={dragIndex === index ? 'drag-over' : ''}
+                    >
+                      <td className="font-mono-num">{index + 1}</td>
+                      <td>
+                        <input value={member.name} onChange={(event) => updateMember(index, { name: event.target.value })} />
+                      </td>
+                      <td>
+                        <input value={member.pilotId} onChange={(event) => updateMember(index, { pilotId: event.target.value })} />
+                      </td>
+                      <td>
+                        <input value={member.discordName} onChange={(event) => updateMember(index, { discordName: event.target.value })} />
+                      </td>
+                      <td>
+                        <input value={member.discordUserId} onChange={(event) => updateMember(index, { discordUserId: event.target.value })} />
+                      </td>
+                      <td>
+                        <input type="date" value={member.joinDate} onChange={(event) => updateMember(index, { joinDate: event.target.value })} />
+                      </td>
+                      <td>
+                        <input
+                          className="w-24"
+                          type="number"
+                          value={member.trophies}
+                          onChange={(event) => updateMember(index, { trophies: Number(event.target.value) })}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          className="w-28"
+                          type="number"
+                          value={member.thoriumContributed}
+                          onChange={(event) => updateMember(index, { thoriumContributed: Number(event.target.value) })}
+                        />
+                      </td>
+                      <td>
+                        <input value={member.notes} onChange={(event) => updateMember(index, { notes: event.target.value })} />
+                      </td>
+                      <td className="space-x-1">
+                        <button className="btn btn-ghost" onClick={() => moveMember(index, -1)} type="button">
+                          Up
+                        </button>
+                        <button className="btn btn-ghost" onClick={() => moveMember(index, 1)} type="button">
+                          Down
+                        </button>
+                        <button
+                          className="btn btn-ghost"
+                          onClick={() =>
+                            updateDraft((next) => {
+                              const other: RosterKey = rosterKey === 'champions' ? 'academy' : 'champions'
+                              const [moved] = next.rosters[rosterKey].splice(index, 1)
+                              next.rosters[other].push(moved)
+                            })
+                          }
+                          type="button"
+                        >
+                          Move
+                        </button>
+                        <button
+                          className="btn btn-danger"
+                          onClick={() =>
+                            updateDraft((next) => {
+                              next.rosters[rosterKey].splice(index, 1)
+                            })
+                          }
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {tab === 'bulk' && (
+          <section className="panel rounded-2xl p-4">
+            <div className="mb-3 flex gap-2">
+              <button className={`btn ${rosterKey === 'champions' ? 'btn-cyan' : 'btn-ghost'}`} onClick={() => setRosterKey('champions')} type="button">
+                CHAMPIONS
+              </button>
+              <button className={`btn ${rosterKey === 'academy' ? 'btn-cyan' : 'btn-ghost'}`} onClick={() => setRosterKey('academy')} type="button">
+                CHOZEN ACADEMY
+              </button>
+            </div>
+            <p className="mb-3 text-slate-400">Fast Bulk Update Mode: edit trophies and Thorium for the whole roster, then Apply locally or Publish.</p>
+            <div className="table-wrap">
+              <table className="roster">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Trophies</th>
+                    <th>Thorium Contributed</th>
+                    <th>Thorium Owed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {computed.map((member, index) => (
+                    <tr key={member.id}>
+                      <td className="font-mono-num">{member.order}</td>
+                      <td>{member.name}</td>
+                      <td>
+                        <input
+                          type="number"
+                          value={roster[index].trophies}
+                          onChange={(event) => updateMember(index, { trophies: Number(event.target.value) })}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          value={roster[index].thoriumContributed}
+                          onChange={(event) => updateMember(index, { thoriumContributed: Number(event.target.value) })}
+                        />
+                      </td>
+                      <td className="font-mono-num">{member.thoriumOwed}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {tab === 'season' && (
+          <section className="panel grid gap-3 rounded-2xl p-4 md:grid-cols-2">
+            {(
+              [
+                ['seasonStart', 'Season Start', 'date'],
+                ['trophiesPerDay', 'Trophies Per Day', 'number'],
+                ['thoriumPerDay', 'Thorium Per Day', 'number'],
+                ['seasonTrophyTarget', 'Season Trophy Target', 'number'],
+                ['seasonThoriumTarget', 'Season Thorium Target', 'number'],
+              ] as [keyof SeasonSettings, string, string][]
+            ).map(([key, label, type]) => (
+              <label key={key} className="text-sm uppercase tracking-[0.12em] text-slate-400">
+                {label}
+                <input
+                  className="mt-1 w-full"
+                  type={type}
+                  value={draft.season[key]}
+                  onChange={(event) =>
+                    updateDraft((next) => {
+                      const value = type === 'number' ? Number(event.target.value) : event.target.value
+                      next.season[key] = value as never
+                    })
+                  }
+                />
+              </label>
+            ))}
+          </section>
+        )}
+
+        {tab === 'discord' && (
+          <section className="panel space-y-3 rounded-2xl p-4">
+            <div className="flex flex-wrap gap-2">
+              <input placeholder="Discord username" value={mapName} onChange={(event) => setMapName(event.target.value)} />
+              <input placeholder="Discord User ID" value={mapId} onChange={(event) => setMapId(event.target.value)} />
+              <button
+                className="btn btn-cyan"
+                onClick={() => {
+                  if (!mapName.trim() || !mapId.trim()) return
+                  updateDraft((next) => {
+                    next.discordUserMap[mapName.trim()] = mapId.trim()
+                  })
+                  setMapName('')
+                  setMapId('')
+                }}
+                type="button"
+              >
+                Save mapping
+              </button>
+            </div>
+            <div className="table-wrap">
+              <table className="roster">
+                <thead>
+                  <tr>
+                    <th>Discord Name</th>
+                    <th>Discord User ID</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(draft.discordUserMap)
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([name, id]) => (
+                      <tr key={name}>
+                        <td>{name}</td>
+                        <td>
+                          <input
+                            value={id}
+                            onChange={(event) =>
+                              updateDraft((next) => {
+                                next.discordUserMap[name] = event.target.value
+                              })
+                            }
+                          />
+                        </td>
+                        <td>
+                          <button
+                            className="btn btn-danger"
+                            onClick={() =>
+                              updateDraft((next) => {
+                                delete next.discordUserMap[name]
+                              })
+                            }
+                            type="button"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {tab === 'reminder' && (
+          <section className="panel space-y-3 rounded-2xl p-4">
+            <p className="text-slate-400">
+              Copies a Discord update with &lt;@id&gt; mentions for every Champions member owing 50+ Thorium, plus the tracker link, webshop link, and Thorium Rules.
+            </p>
+            <textarea className="min-h-72 w-full font-mono-num text-sm" readOnly value={reminder} />
+            <button className="btn btn-gold" onClick={copyReminder} type="button">
+              Copy Discord Reminder
+            </button>
+          </section>
+        )}
+
+        {tab === 'backup' && (
+          <section className="panel space-y-3 rounded-2xl p-4">
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="btn btn-cyan"
+                onClick={() => downloadFile('berz-gang-tracker.json', trackerToJson(draft), 'application/json')}
+                type="button"
+              >
+                Export JSON
+              </button>
+              <button
+                className="btn btn-cyan"
+                onClick={() => downloadFile('berz-gang-tracker.csv', trackerToCsv(draft), 'text/csv')}
+                type="button"
+              >
+                Export CSV
+              </button>
+            </div>
+            <label className="block text-sm uppercase tracking-[0.12em] text-slate-400">
+              Import JSON
+              <input
+                className="mt-1 block w-full"
+                type="file"
+                accept="application/json"
+                onChange={async (event) => {
+                  const file = event.target.files?.[0]
+                  if (!file) return
+                  try {
+                    setDraft(parseTrackerJson(await file.text()))
+                    setStatus('JSON imported into the editor.')
+                  } catch (error) {
+                    setStatus(error instanceof Error ? error.message : 'JSON import failed')
+                  }
+                }}
+              />
+            </label>
+            <label className="block text-sm uppercase tracking-[0.12em] text-slate-400">
+              Import CSV
+              <input
+                className="mt-1 block w-full"
+                type="file"
+                accept=".csv,text/csv"
+                onChange={async (event) => {
+                  const file = event.target.files?.[0]
+                  if (!file) return
+                  try {
+                    const rosters = csvToRosters(await file.text())
+                    updateDraft((next) => {
+                      next.rosters = rosters
+                    })
+                    setStatus('CSV imported into the editor.')
+                  } catch (error) {
+                    setStatus(error instanceof Error ? error.message : 'CSV import failed')
+                  }
+                }}
+              />
+            </label>
+          </section>
+        )}
+
+        {status && <p className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 text-cyan-100">{status}</p>}
+      </div>
+    </div>
+  )
+}

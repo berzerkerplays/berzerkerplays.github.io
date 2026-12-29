@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #07090d;
+  --panel: #10151d;
+  --panel-2: #161d28;
+  --line: #243041;
+  --cyan: #22d3ee;
+  --gold: #f5b942;
+  --text: #e8eef7;
+  --muted: #8ea0b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(34, 211, 238, 0.12), transparent 50%),
+    radial-gradient(900px 400px at 100% 0%, rgba(245, 185, 66, 0.1), transparent 45%),
+    linear-gradient(180deg, #07090d 0%, #0b1017 100%);
+  color: var(--text);
+  font-family: Rajdhani, "Segoe UI", sans-serif;
+  font-size: 18px;
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 90%);
+}
+
+.font-display {
+  font-family: Orbitron, Rajdhani, sans-serif;
+}
+
+.font-mono-num {
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(22, 29, 40, 0.96), rgba(16, 21, 29, 0.96));
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.04), 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.tone-green { color: #4ade80; }
+.tone-yellow { color: #facc15; }
+.tone-orange { color: #fb923c; }
+.tone-red { color: #f87171; }
+.tone-neutral { color: var(--text); }
+
+.bg-tone-green { background: rgba(74, 222, 128, 0.12); }
+.bg-tone-yellow { background: rgba(250, 204, 21, 0.12); }
+.bg-tone-orange { background: rgba(251, 146, 60, 0.14); }
+.bg-tone-red { background: rgba(248, 113, 113, 0.14); }
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  background: #0b1118;
+  color: var(--text);
+  border: 1px solid #2b3a4e;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid rgba(34, 211, 238, 0.45);
+  border-color: var(--cyan);
+}
+
+button {
+  cursor: pointer;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.5rem 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.btn-cyan {
+  background: linear-gradient(180deg, #22d3ee, #0891b2);
+  color: #041016;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #f5b942, #d97706);
+  color: #1a1204;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: #334155;
+  color: var(--text);
+}
+
+.btn-danger {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.table-wrap {
+  overflow: auto;
+  max-height: min(70vh, 920px);
+}
+
+table.roster {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1180px;
+}
+
+table.roster th,
+table.roster td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid #1e2937;
+  text-align: left;
+  white-space: nowrap;
+}
+
+table.roster th {
+  position: sticky;
+  top: 0;
+  background: #121925;
+  color: #9fb3c9;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  z-index: 1;
+}
+
+table.roster tbody tr:hover {
+  background: rgba(34, 211, 238, 0.05);
+}
+
+.drag-over {
+  outline: 1px dashed var(--cyan);
+}
