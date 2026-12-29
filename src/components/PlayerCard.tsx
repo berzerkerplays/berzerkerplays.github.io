@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { altLabel, mainMember } from '../lib/alts'
 import { isBirthdayToday } from '../lib/birthdays'
 import { formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
-import { cardBirthdayText, cardDiscordName, cardStreakBadge, cardTagName } from '../lib/cardLayout'
+import { cardBirthdayText, cardDiscordLine, cardPilotLine, cardStreakBadge, cardTagName } from '../lib/cardLayout'
 import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { beginCardFileExport, cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
@@ -49,10 +49,6 @@ function CardHeader({
             <span>{findTitle(member.title)?.name}</span>
           </p>
         ) : null}
-        <p className="player-card-rank">
-          {cardDiscordName(member)} · {member.rank || 'Member'}
-        </p>
-        <p className="player-card-pilot">Pilot ID {member.pilotId || 'none'}</p>
         {altTag ? <p className="player-card-alt">{altTag}</p> : null}
       </div>
     </div>
@@ -293,14 +289,18 @@ export function PlayerCard({
 
             <div className="player-card-ability">
               <p>
+                <span>PILOT ID:</span> {cardPilotLine(member)}
+              </p>
+              <p>
+                <span>DISCORD:</span> {cardDiscordLine(member)}
+              </p>
+              <p>
                 <span>BIRTHDAY:</span> {cardBirthdayText(birthday)}
                 {birthday?.unconfirmed ? ' (confirm date)' : ''}
               </p>
-              {member.notes ? (
-                <p>
-                  <span>NOTES:</span> {member.notes}
-                </p>
-              ) : null}
+              <p>
+                <span>NOTES:</span> {member.notes?.trim() || 'none'}
+              </p>
               {(member.thoriumCarryOver ?? 0) > 0 ? (
                 <p>
                   <span>OWES:</span> {formatNumber(member.thoriumCarryOver ?? 0)} from last season

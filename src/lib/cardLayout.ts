@@ -17,6 +17,14 @@ export function cardBirthdayText(birthday: Birthday | undefined): string {
   return birthday ? formatBirthday(birthday) : 'none'
 }
 
+export function cardDiscordLine(member: Pick<Member, 'discordName' | 'name' | 'ingameName' | 'rank'>): string {
+  return `${cardDiscordName(member)} · ${member.rank || 'Member'}`
+}
+
+export function cardPilotLine(member: Pick<Member, 'pilotId'>): string {
+  return member.pilotId?.trim() || 'none'
+}
+
 export function cardStreakBadge(streak: number): string {
   return `🔥 ${streak} SEASON STREAK`
 }
