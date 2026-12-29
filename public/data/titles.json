@@ -191,8 +191,8 @@
     {
       "id": "detective",
       "name": "DETECTIVE",
-      "icon": "",
-      "description": "Exclusive title. The wiki estimates about 400 exist. Badge image is not on the wiki yet."
+      "icon": "/img/titles/detective.webp",
+      "description": "Exclusive title. The wiki estimates about 400 exist."
     },
     {
       "id": "mentor",
