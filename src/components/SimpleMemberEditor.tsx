@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Member, MemberStatus } from '../lib/types'
+import type { Member } from '../lib/types'
 import { BirthdayField } from './BirthdayField'
 import { HelpTip } from './HelpTip'
 
@@ -37,17 +37,6 @@ export function SimpleMemberEditor({
         <input className="mt-1 w-full text-lg" type="date" value={draft.joinDate} onChange={(event) => setDraft({ ...draft, joinDate: event.target.value })} />
       </label>
       <BirthdayField value={draft.birthday} onChange={(birthday) => setDraft({ ...draft, birthday })} />
-      <label className="text-sm text-slate-300">
-        ✅ Status
-        <HelpTip text="Active is the normal status for a current member." />
-        <select className="mt-1 w-full text-lg" value={draft.status ?? 'Active'} onChange={(event) => setDraft({ ...draft, status: event.target.value as MemberStatus })}>
-          <option>Active</option>
-          <option>Vacation</option>
-          <option>Excused</option>
-          <option>Probation</option>
-          <option>Pending invite</option>
-        </select>
-      </label>
       <details className="sm:col-span-2 rounded-xl border border-slate-700 p-3">
         <summary className="cursor-pointer text-lg text-cyan-100">More details</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">

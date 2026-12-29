@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { todayIso } from '../lib/calculations'
 import { createMember, findDuplicate, isValidPilotId } from '../lib/members'
-import type { Birthday, Member, MemberStatus, RosterKey, TrackerData } from '../lib/types'
+import type { Birthday, Member, RosterKey, TrackerData } from '../lib/types'
 import { BirthdayField } from './BirthdayField'
 import { HelpTip } from './HelpTip'
 
@@ -24,7 +24,6 @@ const emptyForm = {
   trophies: 0,
   inGameThorium: 0,
   birthday: undefined as Birthday | undefined,
-  status: 'Active' as MemberStatus,
   rank: 'Member',
   notes: '',
   altOf: '',
@@ -63,7 +62,7 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
       joinDate: form.joinDate || todayIso(),
       trophies: Number(form.trophies) || 0,
       inGameThorium: Number(form.inGameThorium) || 0,
-      status: form.status,
+      status: 'Active',
       rank: form.rank.trim() || 'Member',
       notes: form.notes.trim(),
       altOf: form.altOf || undefined,
@@ -103,17 +102,6 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
         <select className="mt-1 w-full text-lg" value={form.clan} onChange={(event) => setForm({ ...form, clan: event.target.value as RosterKey })}>
           <option value="champions">CHOZEN</option>
           <option value="academy">CHOZEN ACADEMY</option>
-        </select>
-      </label>
-      <label className="text-sm text-slate-300">
-        ✅ Status
-        <HelpTip text="Active is the normal status for a current member." />
-        <select className="mt-1 w-full text-lg" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as MemberStatus })}>
-          <option>Active</option>
-          <option>Vacation</option>
-          <option>Excused</option>
-          <option>Probation</option>
-          <option>Pending invite</option>
         </select>
       </label>
       <details className="md:col-span-2 rounded-xl border border-slate-700 p-3">

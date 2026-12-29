@@ -27,7 +27,8 @@ function normalize(name) {
 
 const seeds = [
   { name: 'Captain Cone', month: 12, day: 4 },
-  { name: 'Doge_Jab', month: 12, day: 1, unconfirmed: true, note: 'early Dec' },
+  { name: 'Doge_Jab', month: 12, day: 8 },
+  { name: 'VALCOR 2.0', month: 5, day: 15 },
   { name: 'ARDEX', month: 12, day: 22 },
   { name: 'Unkn0wn_Us3r', month: 12, day: 23, unconfirmed: true },
   { name: 'Destroyer2373', month: 12, day: 28 },

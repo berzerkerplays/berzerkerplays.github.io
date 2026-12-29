@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
-import { memberDisplayName, seasonLengthDays, withDerivedDailyRates } from '../src/lib/calculations'
+import { memberDisplayName, seasonLengthDays, tenureBadge, withDerivedDailyRates } from '../src/lib/calculations'
 import { formatUpdatedAtPt } from '../src/lib/time'
 
 describe('season daily rates', () => {
@@ -33,5 +33,14 @@ describe('birthday and display helpers', () => {
     expect(parseBirthdayInput('Jan 15')).toEqual({ month: 1, day: 15 })
     expect(parseBirthdayInput('1/15')).toEqual({ month: 1, day: 15 })
     expect(memberDisplayName({ name: '', discordName: 'Nova', ingameName: undefined })).toBe('Nova')
+  })
+})
+
+describe('tenure badges', () => {
+  it('shows a star under one year and year medals after that', () => {
+    expect(tenureBadge(200)).toBe('⭐')
+    expect(tenureBadge(469)).toBe('🔥 1Y')
+    expect(tenureBadge(949)).toBe('💎 2Y')
+    expect(tenureBadge(1100)).toBe('👑 3Y')
   })
 })

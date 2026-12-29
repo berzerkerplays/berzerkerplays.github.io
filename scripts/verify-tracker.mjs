@@ -62,6 +62,18 @@ if (!Array.isArray(tracker.rosters.academy)) {
 if (tracker.creatorPilotId !== '1PNBLE') {
   throw new Error('Creator Pilot ID should be 1PNBLE')
 }
+const trackerText = JSON.stringify(tracker)
+if (/giovani/i.test(trackerText)) {
+  throw new Error('Tracker data must not contain a personal name')
+}
+const yt = tracker.rosters.champions.find((entry) => entry.pilotId === 'G348XD')
+const br = tracker.rosters.champions.find((entry) => entry.pilotId === '1PNBLE')
+if (!yt || yt.notes !== 'BERZ personal account') {
+  throw new Error('G348XD notes should be BERZ personal account')
+}
+if (!br || br.notes !== 'BERZ mentor account') {
+  throw new Error('1PNBLE notes should be BERZ mentor account')
+}
 const omega = tracker.rosters.champions.find((entry) => entry.pilotId === 'VDUYZ1')
 if (!omega || omega.name !== '\u03a9IM OK:<' || omega.trophies !== 5013 || omega.rank !== 'Rookie') {
   throw new Error('Omega member seed is wrong')
@@ -177,7 +189,8 @@ for (const [index, member] of tracker.rosters.champions.entries()) {
   const owedDaysTotal = Math.min(daysInClan + seasonDaysLeft, totalSeasonDays)
   const totalRequired = Math.min(owedDaysTotal * season.thoriumPerDay, season.seasonThoriumTarget)
   const owed = Math.max(0, totalRequired - member.thoriumContributed)
-  const badge = daysInClan > 730 ? '🔥' : daysInClan > 365 ? '🚀' : daysInClan > 100 ? '⭐️' : ''
+  const years = Math.floor(daysInClan / 365)
+  const badge = years <= 0 ? '⭐' : years === 1 ? '🔥 1Y' : years === 2 ? '💎 2Y' : `👑 ${years}Y`
   console.log(
     `${String(index + 1).padStart(2, '0')} ${member.name} | days ${daysInClan}${badge} | trophies ${member.trophies} | thorium ${member.thoriumContributed} | owed ${owed} | pilot ${member.pilotId || '-'}`,
   )
