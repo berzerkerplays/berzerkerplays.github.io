@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { altLabel, mainMember } from '../lib/alts'
 import { isBirthdayToday } from '../lib/birthdays'
 import { formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
-import { cardBirthdayText, cardHeaderName, cardIngameName, cardNumber } from '../lib/cardLayout'
+import { cardBirthdayText, cardDiscordName, cardStreakBadge, cardTagName } from '../lib/cardLayout'
 import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { beginCardFileExport, cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
@@ -27,28 +27,26 @@ interface Props {
 function CardHeader({
   member,
   birthdayToday,
-  streak,
   altTag,
 }: {
   member: ComputedMember
   birthdayToday: boolean
-  streak: number
   altTag: string | null
 }) {
   return (
     <div className="player-card-top">
+      <img className="player-card-logo" src="/img/berzerker-logo.jpg" alt="BERZERKER" />
       <div className="player-card-identity">
         <h2 className="player-card-name">
-          <span>{cardHeaderName(member)}</span>
+          <span>{cardTagName(member)}</span>
           {birthdayToday ? <span className="birthday-today-badge">🥳🎂</span> : null}
         </h2>
-        <p className="player-card-rank">{member.rank || 'Member'}</p>
+        <p className="player-card-rank">
+          {cardDiscordName(member)} · {member.rank || 'Member'}
+        </p>
+        <p className="player-card-pilot">Pilot ID {member.pilotId || 'none'}</p>
         {altTag ? <p className="player-card-alt">{altTag}</p> : null}
       </div>
-      <div className={`player-card-streak ${streak > 0 ? 'player-card-streak-on' : ''}`} title="Season Thorium streak">
-        🔥 {streak}
-      </div>
-      <img className="player-card-logo" src="/img/berzerker-logo.jpg" alt="BERZERKER" />
     </div>
   )
 }
@@ -68,15 +66,12 @@ function CardPhotoWindow({ member }: { member: ComputedMember }) {
   )
 }
 
-function CardFooter({ member }: { member: ComputedMember }) {
+function CardFooter({ streak }: { streak: number }) {
   return (
     <div className="player-card-footer">
-      <img className="player-card-footer-logo" src="/img/berzerker-logo.jpg" alt="" />
-      <div className="player-card-footer-id">
-        <p className="player-card-footer-name">[BERZ] {cardIngameName(member)}</p>
-        <p className="player-card-footer-pilot">Pilot ID {member.pilotId || 'none'}</p>
-      </div>
-      <p className="player-card-footer-number">{cardNumber(member.order)}</p>
+      <span className="player-card-footer-line" aria-hidden="true" />
+      <p className={`player-card-streak-badge ${streak > 0 ? 'player-card-streak-badge-on' : ''}`}>{cardStreakBadge(streak)}</p>
+      <span className="player-card-footer-line" aria-hidden="true" />
     </div>
   )
 }
@@ -140,7 +135,7 @@ export function PlayerCard({
   return (
     <Modal title={displayName} onClose={onClose} variant="card">
       <article className={`player-card ${editingCard ? 'player-card-editing' : ''}`}>
-        <CardHeader member={member} birthdayToday={isBirthdayToday(birthday)} streak={streak} altTag={altTag} />
+        <CardHeader member={member} birthdayToday={isBirthdayToday(birthday)} altTag={altTag} />
         <CardPhotoWindow member={member} />
 
         {editingCard ? (
@@ -281,9 +276,6 @@ export function PlayerCard({
 
             <div className="player-card-ability">
               <p>
-                <span>STREAK:</span> 🔥 {streak} {streak === 1 ? 'season' : 'seasons'} hitting the thorium minimum
-              </p>
-              <p>
                 <span>BIRTHDAY:</span> {cardBirthdayText(birthday)}
                 {birthday?.unconfirmed ? ' (confirm date)' : ''}
               </p>
@@ -301,7 +293,7 @@ export function PlayerCard({
           </>
         )}
 
-        <CardFooter member={member} />
+        <CardFooter streak={streak} />
 
         {editingCard ? null : (
           <>
