@@ -63,7 +63,7 @@ export function RosterTable({
                 <td className="font-mono-num" title={TENURE_LEGEND}>
                   {member.daysInClan} {member.tenureBadge}
                 </td>
-                <td className={`trophy-cell font-mono-num trophy-${member.trophyTone === 'green' ? 'met' : 'soft'}`}>
+                <td className={`trophy-cell thorium-block thorium-block-${member.trophyTone} font-mono-num`}>
                   <StatAmount icon={<span aria-hidden="true">🏆</span>} value={formatNumber(member.trophies)} />
                 </td>
                 <td className={`thorium-block thorium-block-${member.thoriumTone}`}>

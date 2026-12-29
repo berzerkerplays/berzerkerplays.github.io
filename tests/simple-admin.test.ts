@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
-import { ceilThorium, memberDisplayName, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, tenureBadge, thoriumOwed, thoriumTone, withDerivedDailyRates } from '../src/lib/calculations'
+import { ceilThorium, memberDisplayName, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, tenureBadge, thoriumOwed, thoriumTone, trophyTone, withDerivedDailyRates } from '../src/lib/calculations'
 import { applyReviewRows, buildReviewRows } from '../src/lib/screenshotApply'
 import { denyPendingInvite, restorePendingInvite } from '../src/lib/members'
 import { readFileSync } from 'node:fs'
@@ -57,6 +57,9 @@ describe('season daily rates', () => {
     expect(thoriumTone(3500, 3500, clock.todayThoriumTarget)).toBe('green')
     expect(thoriumTone(3300, 3500, clock.todayThoriumTarget)).toBe('yellow')
     expect(thoriumTone(3299, 3500, clock.todayThoriumTarget)).toBe('red')
+    expect(trophyTone(1800, 1800, clock.todayTrophyTarget)).toBe('green')
+    expect(trophyTone(clock.todayTrophyTarget, 1800, clock.todayTrophyTarget)).toBe('yellow')
+    expect(trophyTone(clock.todayTrophyTarget - 1, 1800, clock.todayTrophyTarget)).toBe('red')
   })
 })
 
