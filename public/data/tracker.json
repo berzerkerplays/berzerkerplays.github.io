@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2026-12-29T03:15:00.000Z",
+  "updatedAt": "2026-12-29T05:26:43.573Z",
   "season": {
     "seasonStart": "2026-11-30",
     "seasonEnd": "2027-01-01",
@@ -543,9 +543,12 @@
       },
       {
         "id": "dim-ok",
-        "name": "\u03a9IM OK:<",
-        "ingameName": "[BERZ] \u03a9IM OK:<",
-        "aliases": ["[BERZ] \u03a9IM OK:<", "DIM OK:<"],
+        "name": "ΩIM OK:<",
+        "ingameName": "[BERZ] ΩIM OK:<",
+        "aliases": [
+          "[BERZ] ΩIM OK:<",
+          "DIM OK:<"
+        ],
         "pilotId": "VDUYZ1",
         "discordName": "",
         "discordUserId": "",
@@ -821,5 +824,21 @@
       "consecutiveGreenSeasons": 0,
       "statusReason": "Clan invite withdrawn by accident; cannot be re-sent for 12 to 24 hours"
     }
-  ]
+  ],
+  "formerMembers": [],
+  "changeLog": [
+    {
+      "at": "2026-12-29T05:26:43.394Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2026-12-29T05:26:43.573Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Published by [BERZ] BERZERKER"
+    }
+  ],
+  "updatedBy": "[BERZ] BERZERKER"
 }
