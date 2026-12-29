@@ -1,9 +1,11 @@
 import { altLabel } from '../lib/alts'
 import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
-import { formatJoinDate, formatNumber } from '../lib/calculations'
+import { formatJoinDate, formatNumber, memberDisplayName } from '../lib/calculations'
 import { effectiveStatus } from '../lib/status'
 import type { ComputedMember, Member } from '../lib/types'
+import { StatusChip } from './StatusChip'
 import { ThoriumCell } from './ThoriumCell'
+import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
   members: ComputedMember[]
@@ -35,11 +37,16 @@ export function RosterTable({
             <th></th>
             <th>#</th>
             <th>Discord Name</th>
+            <th>Status</th>
             <th>Pilot ID</th>
             <th>Join Date</th>
             <th>Days in Clan</th>
             <th>Trophies</th>
-            <th>Thorium</th>
+            <th>
+              <span className="thorium-amount">
+                Thorium <ThoriumIcon />
+              </span>
+            </th>
             <th>Season Days</th>
             <th>Notes</th>
           </tr>
@@ -47,7 +54,7 @@ export function RosterTable({
         <tbody>
           {members.length === 0 && (
             <tr>
-              <td colSpan={10} className="py-10 text-center text-slate-500">
+              <td colSpan={11} className="py-10 text-center text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
@@ -58,6 +65,7 @@ export function RosterTable({
             return (
               <tr
                 key={member.id}
+                id={`member-${member.id}`}
                 className={`${isBirthdayToday(member.birthday) ? 'birthday-today' : ''} ${pinnedId === member.id ? 'pinned-row' : ''}`}
               >
                 <td>
@@ -76,9 +84,9 @@ export function RosterTable({
                     {member.discordName ? (
                       member.discordName
                     ) : (
-                      <span className="italic text-slate-400">{member.name}</span>
+                      <span className="italic text-slate-400">{memberDisplayName(member)}</span>
                     )}
-                    {member.discordName && member.discordName !== member.name ? (
+                    {member.discordName && member.name && member.discordName !== member.name ? (
                       <span className="ml-2 text-xs font-normal text-slate-400">{member.name}</span>
                     ) : null}
                     {member.ingameName && member.ingameName !== member.name ? (
@@ -103,6 +111,9 @@ export function RosterTable({
                       {member.thoriumOwed >= 50 ? `OWES ${member.thoriumOwed}` : 'GREEN'}
                     </span>
                   ) : null}
+                </td>
+                <td>
+                  <StatusChip member={member} seasonTarget={seasonThoriumTarget} tiers={prestigeTiers} />
                 </td>
                 <td className="font-mono-num text-cyan-200">{member.pilotId || '—'}</td>
                 <td className="font-mono-num">{formatJoinDate(member.joinDate)}</td>

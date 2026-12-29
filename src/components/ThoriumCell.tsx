@@ -3,6 +3,7 @@ import { formatNumber } from '../lib/calculations'
 import { prestigeBadge, type PrestigeBadge } from '../lib/prestige'
 import { currentAdjustment, currentInGameThorium } from '../lib/thorium'
 import type { ComputedMember, PrestigeTiers } from '../lib/types'
+import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
   member: ComputedMember
@@ -52,7 +53,9 @@ export function ThoriumCell({ member, seasonTarget, tiers }: Props) {
       tabIndex={0}
     >
       <div className="thorium-main">
-        <span className={`font-mono-num tone-${member.thoriumTone}`}>{formatNumber(member.thoriumContributed)}</span>
+        <span className={`thorium-amount font-mono-num tone-${member.thoriumTone}`}>
+          {formatNumber(member.thoriumContributed)} <ThoriumIcon />
+        </span>
         {badge ? (
           <PrestigePill badge={badge} />
         ) : (
@@ -63,7 +66,9 @@ export function ThoriumCell({ member, seasonTarget, tiers }: Props) {
         <span style={{ width: `${progress}%` }} />
       </div>
       <p className="thorium-progress font-mono-num">
-        {formatNumber(member.thoriumContributed)} / {formatNumber(seasonTarget)}
+        <span className="thorium-amount">
+          {formatNumber(member.thoriumContributed)} / {formatNumber(seasonTarget)} <ThoriumIcon />
+        </span>
       </p>
       {open && <pre className="thorium-breakdown">{breakdown}</pre>}
     </div>

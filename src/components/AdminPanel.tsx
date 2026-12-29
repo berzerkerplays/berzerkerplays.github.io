@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
-import { cloneTracker, computeRoster, seasonClock } from '../lib/calculations'
+import { cloneTracker, computeRoster, seasonClock, seasonLengthDays, withDerivedDailyRates } from '../lib/calculations'
 import { buildDiscordReminder } from '../lib/discord'
 import { buildDiscordPayload, type DiscordMessageType } from '../lib/discordMessages'
 import {
@@ -21,12 +21,17 @@ import type { Publisher } from '../lib/publisher'
 import type { DiscordRunStatus } from '../lib/github'
 import { buildSeasonArchive, buildSeasonRecap, resetSeasonStats } from '../lib/seasons'
 import { todayIso } from '../lib/calculations'
+import { fetchPreviousTrackerJson } from '../lib/undo'
 import { AddMemberForm } from './AddMemberForm'
+import { BirthdayField } from './BirthdayField'
+import { HelpTip } from './HelpTip'
+import { UpdateWizard } from './UpdateWizard'
 import { ChangeLog } from './ChangeLog'
 import { FormerMembers } from './FormerMembers'
 import { PendingInvites } from './PendingInvites'
 import { ScreenshotUpdater } from './ScreenshotUpdater'
-import type { FormerMember, LeaveReason, Member, MemberStatus, RosterKey, SeasonArchive, SeasonIndex, SeasonSettings, TrackerData } from '../lib/types'
+import { SimpleMemberEditor } from './SimpleMemberEditor'
+import type { FormerMember, LeaveReason, Member, MemberStatus, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from '../lib/types'
 
 interface Props {
   data: TrackerData
@@ -56,8 +61,15 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
   const [pendingArchive, setPendingArchive] = useState<SeasonArchive | null>(null)
   const [discordPreview, setDiscordPreview] = useState('')
   const [historyPreview, setHistoryPreview] = useState('')
-  const [postToDiscord, setPostToDiscord] = useState(true)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [wizardOpen, setWizardOpen] = useState(false)
+  const [undoReady, setUndoReady] = useState(false)
+  const [confirmEndSeason, setConfirmEndSeason] = useState(false)
+  const [simpleAction, setSimpleAction] = useState<'add' | 'edit' | 'remove' | 'birthday' | 'season' | ''>('')
+  const [pickedId, setPickedId] = useState('')
+  const [askDiscordPost, setAskDiscordPost] = useState(false)
   const [discordRunStatus, setDiscordRunStatus] = useState<DiscordRunStatus | ''>('')
+  const onApplyRef = useRef(onApply)
   const [discordRunUrl, setDiscordRunUrl] = useState('')
 
   const clock = useMemo(() => seasonClock(draft.season), [draft.season])
@@ -73,6 +85,16 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
   useEffect(() => {
     onUnlockedRef.current = onUnlocked
   }, [onUnlocked])
+
+  useEffect(() => {
+    onApplyRef.current = onApply
+  }, [onApply])
+
+  useEffect(() => {
+    if (trackerToJson(draft) === trackerToJson(data)) return
+    localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(draft))
+    onApplyRef.current(draft)
+  }, [draft, data])
 
   useEffect(() => {
     loadWorkerUrl()
@@ -188,19 +210,11 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
     }
   }
 
-  function applyLocally() {
-    const next = cloneTracker(draft)
-    next.updatedAt = new Date().toISOString()
-    localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
-    onApply(next)
-    setStatus('Local preview updated. Export JSON or publish when ready.')
-  }
-
   async function saveAndPublish() {
     const publisher = currentPublisher()
     if (!publisher) {
       setStatus('Sign in with Discord or add a GitHub token before publishing.')
-      return
+      return false
     }
     setBusy(true)
     setStatus('Publishing tracker.json…')
@@ -231,7 +245,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
         })
         setPendingArchive(null)
       }
-      const url = await publisher.publish({
+      await publisher.publish({
         trackerJson: trackerToJson(stamped),
         extraFiles,
         updatedBy: officerName(),
@@ -239,19 +253,53 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
       localStorage.removeItem(DRAFT_STORAGE_KEY)
       onApply(stamped)
       setDraft(stamped)
-      if (!postToDiscord) {
-        setStatus(`Published. GitHub Pages will refresh shortly. ${url}`)
-        return
-      }
-      try {
-        const result = await postDiscordUpdate('roster', undefined, stamped)
-        setStatus(`Published. Discord post ${result}. GitHub Pages will refresh shortly. ${url}`)
-      } catch (discordError) {
-        setDiscordRunStatus('failed')
-        setStatus(`Published. Discord post failed: ${discordError instanceof Error ? discordError.message : 'unknown error'}. ${url}`)
-      }
+      setUndoReady(true)
+      setAskDiscordPost(true)
+      setStatus('Site updated! Post it to Discord?')
+      return true
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Publish failed')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function postToDiscordNow() {
+    setBusy(true)
+    try {
+      const result = await postDiscordUpdate('roster', undefined, draft)
+      setAskDiscordPost(false)
+      setStatus(`Discord update ${result}.`)
+    } catch (error) {
+      setDiscordRunStatus('failed')
+      setStatus(error instanceof Error ? error.message : 'Discord post failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function undoLastChange() {
+    const publisher = currentPublisher()
+    if (!publisher) {
+      setStatus('Sign in before undoing.')
+      return
+    }
+    setBusy(true)
+    try {
+      const previous = await fetchPreviousTrackerJson()
+      const restored = parseTrackerJson(previous)
+      const stamped = appendChangeLog(restored, officerName(), 'undo', 'Undid the last tracker change')
+      await publisher.publish({
+        trackerJson: trackerToJson(stamped),
+        updatedBy: officerName(),
+      })
+      onApply(stamped)
+      setDraft(stamped)
+      setUndoReady(false)
+      setStatus('Undid the last change. The clan list is back to the previous save.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Undo failed')
     } finally {
       setBusy(false)
     }
@@ -304,6 +352,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               className="btn btn-gold"
               onClick={() => {
                 setLocalMode(true)
+                onUnlocked?.()
                 setStatus('Local edit mode: export JSON or CSV. Publishing still needs a token.')
               }}
               type="button"
@@ -322,7 +371,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
   return (
     <div className="fixed inset-0 z-50 overflow-auto bg-[#07090d]/95 p-3 md:p-6">
       <div className="mx-auto max-w-7xl space-y-4">
-        <header className="panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+        <header className="panel relative flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 pr-14">
           <div>
             <p className="font-display text-xs tracking-[0.2em] text-cyan-300">ADMIN EDITOR</p>
             <h2 className="font-display text-2xl">BERZ GANG TRACKER</h2>
@@ -341,48 +390,160 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 {officerName()}
               </div>
             ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button className="btn btn-ghost" onClick={applyLocally} type="button">
-              Apply locally
-            </button>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input type="checkbox" checked={postToDiscord} onChange={(event) => setPostToDiscord(event.target.checked)} />
-              Post to Discord
-            </label>
-            <button className="btn btn-cyan" disabled={busy || (!unlocked && !session.signedIn)} onClick={saveAndPublish} type="button">
-              Save & Publish to GitHub
-            </button>
-            <button
-              className="btn btn-gold"
-              disabled={busy || (!unlocked && !session.signedIn)}
-              type="button"
-              onClick={async () => {
-                setBusy(true)
-                try {
-                  const result = await postDiscordUpdate('roster')
-                  setStatus(`Discord update ${result}.`)
-                } catch (error) {
-                  setDiscordRunStatus('failed')
-                  setStatus(error instanceof Error ? error.message : 'Discord post failed')
-                } finally {
-                  setBusy(false)
-                }
-              }}
-            >
-              Post update to Discord now
-            </button>
             {session.signedIn ? (
-              <button className="btn btn-ghost" type="button" onClick={() => logoutOfficer()}>
+              <button className="mt-2 text-xs text-slate-400 underline" type="button" onClick={() => logoutOfficer()}>
                 Sign out
               </button>
             ) : null}
-            <button className="btn btn-ghost" onClick={onClose} type="button">
-              Close
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn btn-cyan btn-big" disabled={busy || (!unlocked && !session.signedIn)} onClick={saveAndPublish} type="button">
+              ✅ Update Site
+              <HelpTip text="Saves the clan list to the website. It does not post to Discord." />
+            </button>
+            <button
+              className="btn btn-gold btn-big"
+              disabled={busy || (!unlocked && !session.signedIn)}
+              type="button"
+              onClick={postToDiscordNow}
+            >
+              📣 Post to Discord
+              <HelpTip text="Sends the current clan update to Discord." />
             </button>
           </div>
+          <button className="admin-close" onClick={onClose} type="button" aria-label="Close">
+            ×
+          </button>
         </header>
+        {askDiscordPost ? (
+          <section className="panel flex flex-wrap items-center gap-3 rounded-2xl p-4">
+            <p className="text-lg">Site updated! Post it to Discord?</p>
+            <button className="btn btn-gold btn-big" disabled={busy} type="button" onClick={postToDiscordNow}>
+              Post
+            </button>
+          </section>
+        ) : null}
+        {undoReady ? (
+          <button className="btn btn-ghost btn-big" disabled={busy} type="button" onClick={undoLastChange}>
+            ↩️ Undo last change
+          </button>
+        ) : null}
 
+        <section className="panel space-y-4 rounded-2xl p-4">
+          <button className="btn btn-cyan btn-big w-full" type="button" onClick={() => setWizardOpen(true)}>
+            📸 Update Clan
+            <HelpTip text="Add screenshots, check the changes, then publish." />
+          </button>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <button className="btn btn-gold btn-big" type="button" onClick={() => setSimpleAction('add')}>
+              ➕ Add member
+            </button>
+            <button className="btn btn-gold btn-big" type="button" onClick={() => setSimpleAction('edit')}>
+              ✏️ Edit member
+            </button>
+            <button className="btn btn-danger btn-big" type="button" onClick={() => setSimpleAction('remove')}>
+              ➖ Remove member
+            </button>
+            <button className="btn btn-gold btn-big" type="button" onClick={() => setSimpleAction('birthday')}>
+              🎂 Birthdays
+            </button>
+          </div>
+          <button className="btn btn-ghost btn-big" type="button" onClick={() => setSimpleAction(simpleAction === 'season' ? '' : 'season')}>
+            📅 Season
+            <HelpTip text="Set the season start date and the Thorium and trophy goals." />
+          </button>
+          {simpleAction === 'add' ? (
+            <AddMemberForm
+              data={draft}
+              roster={rosterKey}
+              onStatus={setStatus}
+              onAdd={(member, roster) => {
+                updateDraft((next) => {
+                  next.rosters[roster].push(member)
+                })
+                setStatus(`Added ${member.discordName || member.name}. Tap Update Site to keep it.`)
+              }}
+            />
+          ) : null}
+          {simpleAction === 'edit' || simpleAction === 'remove' || simpleAction === 'birthday' ? (
+            <div className="space-y-3 rounded-xl bg-black/20 p-3">
+              <label className="block text-lg">
+                Pick a player
+                <HelpTip text="Choose the player you want to change." />
+                <select className="mt-2 w-full text-lg" value={pickedId} onChange={(event) => setPickedId(event.target.value)}>
+                  <option value="">Choose a player</option>
+                  {[...draft.rosters.champions, ...draft.rosters.academy].map((member) => (
+                    <option key={member.id} value={member.id}>{member.discordName || member.name}</option>
+                  ))}
+                </select>
+              </label>
+              {simpleAction === 'birthday' && pickedId ? (
+                <BirthdayField
+                  value={[...draft.rosters.champions, ...draft.rosters.academy].find((member) => member.id === pickedId)?.birthday}
+                  onChange={(birthday) => {
+                    updateDraft((next) => {
+                      for (const roster of ['champions', 'academy'] as RosterKey[]) {
+                        const member = next.rosters[roster].find((entry) => entry.id === pickedId)
+                        if (member) member.birthday = birthday
+                      }
+                    })
+                    setStatus('Birthday saved in the editor. Tap Update Site to keep it.')
+                  }}
+                />
+              ) : null}
+              {simpleAction === 'remove' && pickedId ? (
+                <button
+                  className="btn btn-danger btn-big"
+                  type="button"
+                  onClick={() => {
+                    setDraft((current) => retireMember(current, pickedId, leaveReason))
+                    setSimpleAction('')
+                    setPickedId('')
+                    setStatus('Player moved to Former members. Tap Update Site to keep it.')
+                  }}
+                >
+                  Remove this player
+                </button>
+              ) : null}
+              {simpleAction === 'edit' && pickedId ? (
+                <SimpleMemberEditor
+                  key={pickedId}
+                  member={[...draft.rosters.champions, ...draft.rosters.academy].find((member) => member.id === pickedId)!}
+                  members={[...draft.rosters.champions, ...draft.rosters.academy]}
+                  onSave={(patch) => {
+                    updateDraft((next) => {
+                      for (const roster of ['champions', 'academy'] as RosterKey[]) {
+                        const index = next.rosters[roster].findIndex((entry) => entry.id === pickedId)
+                        if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+                      }
+                    })
+                    setStatus('Player saved in the editor. Tap Update Site to keep it.')
+                  }}
+                />
+              ) : null}
+            </div>
+          ) : null}
+          <button className="btn btn-ghost btn-big" type="button" onClick={() => setMoreOpen((value) => !value)}>
+            {moreOpen ? 'Hide more tools' : 'More tools'}
+            <HelpTip text="Opens extra tools like backup, Discord IDs, and the full roster editor." />
+          </button>
+        </section>
+
+        {wizardOpen ? (
+          <UpdateWizard
+            data={draft}
+            busy={busy}
+            onApply={setDraft}
+            onPublish={async () => {
+              const ok = await saveAndPublish()
+              if (ok) setWizardOpen(false)
+            }}
+            onClose={() => setWizardOpen(false)}
+            onStatus={setStatus}
+          />
+        ) : null}
+
+        {moreOpen ? (
         <nav className="flex flex-wrap gap-2">
           {(
             [
@@ -408,8 +569,9 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
             </button>
           ))}
         </nav>
+        ) : null}
 
-        {tab === 'roster' && (
+        {moreOpen && tab === 'roster' && (
           <section className="panel space-y-3 rounded-2xl p-4">
             <div className="flex flex-wrap items-center gap-2">
               <button className={`btn ${rosterKey === 'champions' ? 'btn-cyan' : 'btn-ghost'}`} onClick={() => setRosterKey('champions')} type="button">
@@ -432,12 +594,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 updateDraft((next) => {
                   next.rosters[roster].push(member)
                 })
-                if (postToDiscord && currentPublisher()) {
-                  postDiscordUpdate('welcome', { member, roster }).catch((error: unknown) => {
-                    setDiscordRunStatus('failed')
-                    setStatus(error instanceof Error ? error.message : 'Welcome post failed')
-                  })
-                }
               }}
             />
             <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
@@ -454,14 +610,17 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                   <tr>
                     <th>Order</th>
                     <th>Name</th>
-                    <th>Alt of</th>
                     <th>Pilot ID</th>
                     <th>Discord Name</th>
                     <th>Discord User ID</th>
                     <th>Join Date</th>
                     <th>Birthday</th>
                     <th>Trophies</th>
-                    <th>Thorium</th>
+                    <th>
+                      <span className="thorium-amount">
+                        Thorium <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" />
+                      </span>
+                    </th>
                     <th>Adj</th>
                     <th>Rank</th>
                     <th>Status</th>
@@ -487,21 +646,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                         <input value={member.name} onChange={(event) => updateMember(index, { name: event.target.value })} />
                       </td>
                       <td>
-                        <select
-                          value={member.altOf ?? ''}
-                          onChange={(event) => updateMember(index, { altOf: event.target.value || undefined })}
-                        >
-                          <option value="">Main</option>
-                          {[...draft.rosters.champions, ...draft.rosters.academy]
-                            .filter((entry) => entry.id !== member.id)
-                            .map((entry) => (
-                              <option key={entry.id} value={entry.id}>
-                                {entry.name}
-                              </option>
-                            ))}
-                        </select>
-                      </td>
-                      <td>
                         <input value={member.pilotId} onChange={(event) => updateMember(index, { pilotId: event.target.value })} />
                       </td>
                       <td>
@@ -513,51 +657,8 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                       <td>
                         <input type="date" value={member.joinDate} onChange={(event) => updateMember(index, { joinDate: event.target.value })} />
                       </td>
-                      <td className="space-x-1">
-                        <input
-                          className="w-16"
-                          type="number"
-                          min={1}
-                          max={12}
-                          placeholder="M"
-                          value={member.birthday?.month ?? ''}
-                          onChange={(event) =>
-                            updateMember(index, {
-                              birthday: event.target.value
-                                ? { month: Number(event.target.value), day: member.birthday?.day ?? 1, unconfirmed: member.birthday?.unconfirmed, note: member.birthday?.note }
-                                : undefined,
-                            })
-                          }
-                        />
-                        <input
-                          className="w-16"
-                          type="number"
-                          min={1}
-                          max={31}
-                          placeholder="D"
-                          value={member.birthday?.day ?? ''}
-                          onChange={(event) =>
-                            updateMember(index, {
-                              birthday: event.target.value
-                                ? { month: member.birthday?.month ?? 1, day: Number(event.target.value), unconfirmed: member.birthday?.unconfirmed, note: member.birthday?.note }
-                                : undefined,
-                            })
-                          }
-                        />
-                        <label className="text-xs text-slate-400">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(member.birthday?.unconfirmed)}
-                            onChange={(event) =>
-                              updateMember(index, {
-                                birthday: member.birthday
-                                  ? { ...member.birthday, unconfirmed: event.target.checked }
-                                  : { month: 1, day: 1, unconfirmed: event.target.checked },
-                              })
-                            }
-                          />
-                          ?
-                        </label>
+                      <td>
+                        <BirthdayField value={member.birthday} onChange={(birthday) => updateMember(index, { birthday })} />
                       </td>
                       <td>
                         <input
@@ -627,15 +728,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                         <button
                           className="btn btn-danger"
                           onClick={() => {
-                            const next = retireMember(draft, member.id, leaveReason)
-                            setDraft(next)
-                            const former = next.formerMembers?.at(-1)
-                            if (postToDiscord && former && currentPublisher()) {
-                              postDiscordUpdate('left', { former }, next).catch((error: unknown) => {
-                                setDiscordRunStatus('failed')
-                                setStatus(error instanceof Error ? error.message : 'Leave post failed')
-                              })
-                            }
+                            setDraft(retireMember(draft, member.id, leaveReason))
                           }}
                           type="button"
                         >
@@ -650,17 +743,15 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           </section>
         )}
 
-        {tab === 'screenshots' && (
+        {moreOpen && tab === 'screenshots' && (
           <ScreenshotUpdater
             data={draft}
             onApply={setDraft}
             onStatus={setStatus}
-            postToDiscord={postToDiscord}
-            onPostToDiscordChange={setPostToDiscord}
           />
         )}
 
-        {tab === 'bulk' && (
+        {moreOpen && tab === 'bulk' && (
           <section className="panel rounded-2xl p-4">
             <div className="mb-3 flex gap-2">
               <button className={`btn ${rosterKey === 'champions' ? 'btn-cyan' : 'btn-ghost'}`} onClick={() => setRosterKey('champions')} type="button">
@@ -670,7 +761,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 CHOZEN ACADEMY
               </button>
             </div>
-            <p className="mb-3 text-slate-400">Fast Bulk Update Mode: edit trophies and Thorium for the whole roster, then Apply locally or Publish.</p>
+            <p className="mb-3 text-slate-400">Fast Bulk Update Mode: edit trophies and Thorium for the whole roster, then Update Site.</p>
             <div className="table-wrap">
               <table className="roster">
                 <thead>
@@ -678,8 +769,16 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                     <th>#</th>
                     <th>Name</th>
                     <th>Trophies</th>
-                    <th>Thorium Contributed</th>
-                    <th>Thorium Owed</th>
+                    <th>
+                      <span className="thorium-amount">
+                        Thorium Contributed <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" />
+                      </span>
+                    </th>
+                    <th>
+                      <span className="thorium-amount">
+                        Thorium Owed <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" />
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -710,71 +809,121 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           </section>
         )}
 
-        {tab === 'season' && (
+        {(simpleAction === 'season' || (moreOpen && tab === 'season')) && (
           <section className="panel grid gap-3 rounded-2xl p-4 md:grid-cols-2">
-            {(
-              [
-                ['seasonStart', 'Season Start', 'date'],
-                ['trophiesPerDay', 'Trophies Per Day', 'number'],
-                ['thoriumPerDay', 'Thorium Per Day', 'number'],
-                ['seasonTrophyTarget', 'Season Trophy Target', 'number'],
-                ['seasonThoriumTarget', 'Season Thorium Target', 'number'],
-              ] as [keyof SeasonSettings, string, string][]
-            ).map(([key, label, type]) => (
-              <label key={key} className="text-sm uppercase tracking-[0.12em] text-slate-400">
-                {label}
-                <input
-                  className="mt-1 w-full"
-                  type={type}
-                  value={draft.season[key]}
-                  onChange={(event) =>
-                    updateDraft((next) => {
-                      const value = type === 'number' ? Number(event.target.value) : event.target.value
-                      next.season[key] = value as never
-                    })
-                  }
-                />
-              </label>
-            ))}
-            {(['done', 'bronze', 'silver', 'gold', 'diamond'] as const).map((tier) => (
-              <label key={tier} className="text-sm uppercase tracking-[0.12em] text-slate-400">
-                Prestige {tier} %
-                <input
-                  className="mt-1 w-full"
-                  type="number"
-                  value={draft.prestigeTiers?.[tier] ?? { done: 100, bronze: 125, silver: 150, gold: 200, diamond: 300 }[tier]}
-                  onChange={(event) =>
-                    updateDraft((next) => {
-                      next.prestigeTiers = {
-                        done: next.prestigeTiers?.done ?? 100,
-                        bronze: next.prestigeTiers?.bronze ?? 125,
-                        silver: next.prestigeTiers?.silver ?? 150,
-                        gold: next.prestigeTiers?.gold ?? 200,
-                        diamond: next.prestigeTiers?.diamond ?? 300,
-                        [tier]: Number(event.target.value),
+            <label className="text-sm text-slate-300">
+              📅 Season Start
+              <HelpTip text="The first day of this season." />
+              <input
+                className="mt-1 w-full text-lg"
+                type="date"
+                value={draft.season.seasonStart}
+                onChange={(event) =>
+                  updateDraft((next) => {
+                    next.season.seasonStart = event.target.value
+                  })
+                }
+              />
+            </label>
+            <label className="text-sm text-slate-300">
+              <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /> Thorium per Season
+              <HelpTip text="The Thorium goal for the whole season. Daily Thorium is this number divided by the season length." />
+              <input
+                className="mt-1 w-full text-lg"
+                type="number"
+                value={draft.season.seasonThoriumTarget}
+                onChange={(event) =>
+                  updateDraft((next) => {
+                    const days = seasonLengthDays(next.season)
+                    next.season.seasonThoriumTarget = Number(event.target.value)
+                    next.season = withDerivedDailyRates(next.season, days)
+                  })
+                }
+              />
+            </label>
+            <label className="text-sm text-slate-300">
+              🏆 Trophies per Season
+              <HelpTip text="The trophy goal for the whole season. Daily trophies are this number divided by the season length." />
+              <input
+                className="mt-1 w-full text-lg"
+                type="number"
+                value={draft.season.seasonTrophyTarget}
+                onChange={(event) =>
+                  updateDraft((next) => {
+                    const days = seasonLengthDays(next.season)
+                    next.season.seasonTrophyTarget = Number(event.target.value)
+                    next.season = withDerivedDailyRates(next.season, days)
+                  })
+                }
+              />
+            </label>
+            <p className="text-slate-300 md:col-span-2">
+              Daily goals:{' '}
+              <span className="thorium-amount">
+                {draft.season.thoriumPerDay} <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" />
+              </span>{' '}
+              and {draft.season.trophiesPerDay} trophies over {seasonLengthDays(draft.season)} days.
+            </p>
+            <details className="md:col-span-2 rounded-xl border border-slate-700 p-3">
+              <summary className="cursor-pointer text-lg text-cyan-100">Advanced</summary>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                {(['done', 'bronze', 'silver', 'gold', 'diamond'] as const).map((tier) => (
+                  <label key={tier} className="text-sm text-slate-300">
+                    Prestige {tier} %
+                    <HelpTip text="The percent of the season Thorium goal needed for this badge." />
+                    <input
+                      className="mt-1 w-full"
+                      type="number"
+                      value={draft.prestigeTiers?.[tier] ?? { done: 100, bronze: 125, silver: 150, gold: 200, diamond: 300 }[tier]}
+                      onChange={(event) =>
+                        updateDraft((next) => {
+                          next.prestigeTiers = {
+                            done: next.prestigeTiers?.done ?? 100,
+                            bronze: next.prestigeTiers?.bronze ?? 125,
+                            silver: next.prestigeTiers?.silver ?? 150,
+                            gold: next.prestigeTiers?.gold ?? 200,
+                            diamond: next.prestigeTiers?.diamond ?? 300,
+                            [tier]: Number(event.target.value),
+                          }
+                        })
                       }
-                    })
-                  }
-                />
-              </label>
-            ))}
+                    />
+                  </label>
+                ))}
+              </div>
+            </details>
             <div className="md:col-span-2 space-y-2">
               <p className="text-sm text-slate-400">
-                End Season snapshots the leaderboard, carries leftover Thorium into thoriumAdjustment, and resets trophies / in-game Thorium.
+                End Season saves this season’s scores and starts a new season with trophies and Thorium reset.
               </p>
-              <button
-                className="btn btn-gold"
-                type="button"
-                onClick={() => {
-                  const archive = buildSeasonArchive(draft)
-                  setPendingArchive(archive)
-                  setHistoryPreview(buildSeasonRecap(archive, draft.siteUrl))
-                  setDraft(resetSeasonStats(draft, todayIso()))
-                  setStatus('Season archived in the editor. Preview the recap, then Save & Publish.')
-                }}
-              >
+              <button className="btn btn-gold btn-big" type="button" onClick={() => setConfirmEndSeason(true)}>
                 End Season
+                <HelpTip text="Use this only when the season is over." />
               </button>
+              {confirmEndSeason ? (
+                <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
+                  <p className="text-lg">End this season? This saves the leaderboard and resets trophies and Thorium for the next season.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      className="btn btn-gold btn-big"
+                      type="button"
+                      onClick={() => {
+                        const archive = buildSeasonArchive(draft)
+                        setPendingArchive(archive)
+                        setHistoryPreview(buildSeasonRecap(archive, draft.siteUrl))
+                        setDraft(resetSeasonStats(draft, todayIso()))
+                        setConfirmEndSeason(false)
+                        setStatus('Season ended in the editor. Tap Update Site to keep it.')
+                      }}
+                    >
+                      Yes, end the season
+                    </button>
+                    <button className="btn btn-ghost btn-big" type="button" onClick={() => setConfirmEndSeason(false)}>
+                      No, keep this season
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               {historyPreview && (
                 <>
                   <textarea className="min-h-48 w-full font-mono-num text-sm" readOnly value={historyPreview} />
@@ -804,7 +953,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           </section>
         )}
 
-        {tab === 'discord' && (
+        {moreOpen && tab === 'discord' && (
           <section className="panel space-y-3 rounded-2xl p-4">
             <div className="flex flex-wrap gap-2">
               <input placeholder="Discord username" value={mapName} onChange={(event) => setMapName(event.target.value)} />
@@ -870,7 +1019,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           </section>
         )}
 
-        {tab === 'reminder' && (
+        {moreOpen && tab === 'reminder' && (
           <section className="panel space-y-3 rounded-2xl p-4">
             <p className="text-slate-400">
               Copies a Discord update with &lt;@id&gt; mentions for every Champions member owing 50+ Thorium, plus the tracker link, webshop link, and Thorium Rules.
@@ -922,7 +1071,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           </section>
         )}
 
-        {tab === 'hub' && (
+        {moreOpen && tab === 'hub' && (
           <section className="panel space-y-3 rounded-2xl p-4">
             <label className="block text-sm uppercase tracking-[0.12em] text-slate-400">
               Discord invite
@@ -971,9 +1120,9 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           </p>
         ) : null}
 
-        {tab === 'changelog' && <ChangeLog entries={draft.changeLog ?? []} />}
+        {moreOpen && tab === 'changelog' && <ChangeLog entries={draft.changeLog ?? []} />}
 
-        {tab === 'former' && (
+        {moreOpen && tab === 'former' && (
           <FormerMembers
             members={draft.formerMembers ?? []}
             admin
@@ -981,7 +1130,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           />
         )}
 
-        {tab === 'backup' && (
+        {moreOpen && tab === 'backup' && (
           <section className="panel space-y-3 rounded-2xl p-4">
             <div className="flex flex-wrap gap-2">
               <button

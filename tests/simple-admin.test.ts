@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest'
+import { parseBirthdayInput } from '../src/lib/birthdays'
+import { memberDisplayName, seasonLengthDays, withDerivedDailyRates } from '../src/lib/calculations'
+import { formatUpdatedAtPt } from '../src/lib/time'
+
+describe('season daily rates', () => {
+  it('keeps 150 Thorium and 60 trophies per day for the current 30-day season', () => {
+    const season = {
+      seasonStart: '2026-11-30',
+      trophiesPerDay: 60,
+      thoriumPerDay: 150,
+      seasonTrophyTarget: 1800,
+      seasonThoriumTarget: 4500,
+    }
+    expect(seasonLengthDays(season)).toBe(30)
+    expect(
+      withDerivedDailyRates({ ...season, seasonThoriumTarget: 6000, seasonTrophyTarget: 2400 }, seasonLengthDays(season)),
+    ).toMatchObject({
+      thoriumPerDay: 200,
+      trophiesPerDay: 80,
+    })
+  })
+})
+
+describe('Pacific time label', () => {
+  it('shows a UTC timestamp in America/Los_Angeles with a PT label', () => {
+    expect(formatUpdatedAtPt('2026-12-29T03:15:00.000Z')).toBe('Dec 28, 2026, 7:15 PM PT')
+  })
+})
+
+describe('birthday and display helpers', () => {
+  it('parses a single birthday field and falls back to the Discord username', () => {
+    expect(parseBirthdayInput('Jan 15')).toEqual({ month: 1, day: 15 })
+    expect(parseBirthdayInput('1/15')).toEqual({ month: 1, day: 15 })
+    expect(memberDisplayName({ name: '', discordName: 'Nova', ingameName: undefined })).toBe('Nova')
+  })
+})

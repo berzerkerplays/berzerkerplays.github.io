@@ -1,6 +1,7 @@
 import { altLabel } from '../lib/alts'
 import { formatNumber, lowContributors, topBy } from '../lib/calculations'
 import type { ComputedMember, Member } from '../lib/types'
+import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
   members: ComputedMember[]
@@ -35,16 +36,27 @@ function RankList({
 }) {
   return (
     <article className="panel rounded-2xl p-4">
-      <h2 className="font-display text-sm tracking-[0.18em] text-slate-300">{title}</h2>
+      <h2 className="font-display text-sm tracking-[0.18em] text-slate-300">
+        {title.includes('THORIUM') ? (
+          <span className="thorium-amount">
+            {title} <ThoriumIcon />
+          </span>
+        ) : (
+          title
+        )}
+      </h2>
       <ol className="mt-3 space-y-2">
         {members.length === 0 && <li className="text-slate-500">No members yet.</li>}
         {members.map((member, index) => (
-          <li key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/20 px-3 py-2">
-            <span>
+          <li key={member.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg bg-black/20 px-3 py-2">
+            <span className="min-w-0 break-words">
               <span className={`font-display mr-2 ${accent}`}>#{index + 1}</span>
               <MemberLabel member={member} lookupMembers={lookupMembers} />
             </span>
-            <span className="font-mono-num text-cyan-100">{value(member)}</span>
+            <span className="thorium-amount font-mono-num text-cyan-100">
+              {value(member)}
+              {title.includes('THORIUM') ? <ThoriumIcon /> : null}
+            </span>
           </li>
         ))}
       </ol>
@@ -74,11 +86,17 @@ export function Leaderboards({ members, lookupMembers }: Props) {
       <article className="panel rounded-2xl p-4">
         <h2 className="font-display text-sm tracking-[0.18em] text-slate-300">LOW CONTRIBUTORS</h2>
         <ul className="mt-3 max-h-80 space-y-2 overflow-auto">
-          {lows.length === 0 && <li className="text-emerald-300">Everyone is under 50 Thorium owed.</li>}
+          {lows.length === 0 && (
+            <li className="thorium-amount text-emerald-300">
+              Everyone is under 50 <ThoriumIcon /> owed.
+            </li>
+          )}
           {lows.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-red-500/10 px-3 py-2">
               <MemberLabel member={member} lookupMembers={lookup} />
-              <span className="font-mono-num text-red-300">OWES {formatNumber(member.thoriumOwed)}</span>
+              <span className="thorium-amount font-mono-num text-red-300">
+                OWES {formatNumber(member.thoriumOwed)} <ThoriumIcon />
+              </span>
             </li>
           ))}
         </ul>

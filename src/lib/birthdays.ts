@@ -7,6 +7,31 @@ export function formatBirthday(birthday: Birthday): string {
   return `${MONTHS[birthday.month - 1] ?? birthday.month} ${birthday.day}`
 }
 
+const MONTH_LOOKUP: Record<string, number> = {
+  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
+  may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9,
+  september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+}
+
+export function parseBirthdayInput(value: string): Birthday | null {
+  const text = value.trim()
+  if (!text) return null
+  const named = text.match(/^([A-Za-z]+)\s+(\d{1,2})$/)
+  if (named) {
+    const month = MONTH_LOOKUP[named[1].toLowerCase()]
+    const day = Number(named[2])
+    if (month && day >= 1 && day <= 31) return { month, day }
+    return null
+  }
+  const numeric = text.match(/^(\d{1,2})[/\-.](\d{1,2})$/)
+  if (numeric) {
+    const month = Number(numeric[1])
+    const day = Number(numeric[2])
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) return { month, day }
+  }
+  return null
+}
+
 export function isBirthdayToday(birthday: Birthday | undefined, now = new Date()): boolean {
   if (!birthday) return false
   return birthday.month === now.getMonth() + 1 && birthday.day === now.getDate()
