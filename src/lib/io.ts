@@ -148,6 +148,7 @@ export function parseTrackerJson(text: string): TrackerData {
   if (!parsed.discordUserMap) parsed.discordUserMap = {}
   if (!parsed.birthdaysOnly) parsed.birthdaysOnly = []
   if (!parsed.formerMembers) parsed.formerMembers = []
+  if (!parsed.pendingInvites) parsed.pendingInvites = []
   if (!parsed.changeLog) parsed.changeLog = []
   parsed.rosters.champions = parsed.rosters.champions.map((member) => normalizeMemberStatus(member))
   parsed.rosters.academy = parsed.rosters.academy.map((member) => normalizeMemberStatus(member))

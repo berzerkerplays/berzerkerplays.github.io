@@ -3,10 +3,12 @@ import { AdminPanel } from './components/AdminPanel'
 import { BirthdaysPanel } from './components/BirthdaysPanel'
 import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
+import { ChangeLog } from './components/ChangeLog'
 import { ClanRules } from './components/ClanRules'
 import { FormerMembers } from './components/FormerMembers'
 import { KpiBar } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
+import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
 import { PromotionPanel } from './components/PromotionPanel'
 import { RosterTable } from './components/RosterTable'
@@ -59,11 +61,15 @@ export default function App() {
     loadTracker()
       .then((tracker) => {
         const draft = localStorage.getItem(DRAFT_STORAGE_KEY)
-        if (draft) {
-          setData(parseTrackerJson(draft))
-          setUsingDraft(true)
-        } else {
-          setData(tracker)
+        const next = draft ? parseTrackerJson(draft) : tracker
+        if (draft) setUsingDraft(true)
+        setData(next)
+        if (!readPinnedMemberId() && next.creatorPilotId) {
+          const main = next.rosters.champions.find((member) => member.pilotId === next.creatorPilotId)
+          if (main) {
+            setPinnedId(main.id)
+            writePinnedMemberId(main.id)
+          }
         }
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Failed to load tracker'))
@@ -85,7 +91,7 @@ export default function App() {
     const needle = query.trim().toLowerCase()
     let rows = computed.filter((member) => {
       if (!needle) return true
-      return [member.name, member.discordName, member.pilotId].some((value) =>
+      return [member.name, member.ingameName ?? '', member.discordName, member.pilotId, ...(member.aliases ?? [])].some((value) =>
         value.toLowerCase().includes(needle),
       )
     })
@@ -209,6 +215,8 @@ export default function App() {
             </label>
           </section>
 
+          <PendingInvites members={data.pendingInvites ?? []} />
+
           <RosterTable
             members={visible}
             lookupMembers={lookupMembers}
@@ -229,7 +237,12 @@ export default function App() {
         </>
       )}
 
-      {tab === 'history' && <ClanHistory archives={archives} />}
+      {tab === 'history' && (
+        <>
+          <ClanHistory archives={archives} />
+          <ChangeLog entries={data.changeLog ?? []} />
+        </>
+      )}
       {tab === 'rules' && <ClanRules markdown={data.clanRules || 'Clan rules have not been published yet.'} />}
       {tab === 'former' && <FormerMembers members={data.formerMembers ?? []} />}
 

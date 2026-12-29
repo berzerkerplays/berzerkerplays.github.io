@@ -52,6 +52,9 @@ export function PlayerCard({
           <div>
             <p className="font-display text-xs tracking-[0.18em] text-cyan-300">{member.rank || 'Member'}</p>
             <h2 className="font-display text-2xl">{member.name}</h2>
+            {member.ingameName && member.ingameName !== member.name ? (
+              <p className="text-sm text-slate-400">In game: {member.ingameName}</p>
+            ) : null}
             {member.aliases?.length ? <p className="text-sm text-slate-400">aka {member.aliases.join(', ')}</p> : null}
             <p className="text-slate-400">{effectiveStatus(member)}{member.statusReason ? ` · ${member.statusReason}` : ''}</p>
             {altTag ? <p className="mt-1 text-amber-200">{altTag}{main ? ` · ${main.name}` : ''}</p> : null}
@@ -79,7 +82,11 @@ export function PlayerCard({
               <input className="mt-1 w-full" value={draft.pilotId} onChange={(event) => setDraft({ ...draft, pilotId: event.target.value })} />
             </label>
             <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
-              Discord name
+              Discord display name
+              <input className="mt-1 w-full" value={draft.discordDisplayName ?? ''} onChange={(event) => setDraft({ ...draft, discordDisplayName: event.target.value })} />
+            </label>
+            <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+              Discord username
               <input className="mt-1 w-full" value={draft.discordName} onChange={(event) => setDraft({ ...draft, discordName: event.target.value })} />
             </label>
             <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
@@ -109,7 +116,28 @@ export function PlayerCard({
                 <option>Vacation</option>
                 <option>Excused</option>
                 <option>Probation</option>
+                <option>Pending invite</option>
               </select>
+            </label>
+            <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+              Birthday month
+              <input className="mt-1 w-full" type="number" min={1} max={12} value={draft.birthday?.month ?? ''} onChange={(event) => setDraft({ ...draft, birthday: event.target.value ? { month: Number(event.target.value), day: draft.birthday?.day ?? 1 } : undefined })} />
+            </label>
+            <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+              Birthday day
+              <input className="mt-1 w-full" type="number" min={1} max={31} value={draft.birthday?.day ?? ''} onChange={(event) => setDraft({ ...draft, birthday: event.target.value ? { month: draft.birthday?.month ?? 1, day: Number(event.target.value) } : undefined })} />
+            </label>
+            <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+              Status start
+              <input className="mt-1 w-full" type="date" value={draft.statusStart ?? ''} onChange={(event) => setDraft({ ...draft, statusStart: event.target.value })} />
+            </label>
+            <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+              Status end
+              <input className="mt-1 w-full" type="date" value={draft.statusEnd ?? ''} onChange={(event) => setDraft({ ...draft, statusEnd: event.target.value })} />
+            </label>
+            <label className="text-xs uppercase tracking-[0.12em] text-slate-400 sm:col-span-2">
+              Status reason
+              <input className="mt-1 w-full" value={draft.statusReason ?? ''} onChange={(event) => setDraft({ ...draft, statusReason: event.target.value })} />
             </label>
             <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
               Alt of
@@ -169,7 +197,7 @@ export function PlayerCard({
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Discord</dt>
-                <dd>{member.discordName || '—'}</dd>
+                <dd>{member.discordDisplayName || member.discordName || '—'}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Join Date</dt>

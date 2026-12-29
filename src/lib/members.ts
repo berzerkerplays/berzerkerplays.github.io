@@ -60,6 +60,19 @@ export function retireMember(
   throw new Error('Member not found')
 }
 
+export function restorePendingInvite(data: TrackerData, memberId: string, roster: RosterKey = 'champions'): TrackerData {
+  const next = structuredClone(data)
+  const index = (next.pendingInvites ?? []).findIndex((member) => member.id === memberId)
+  if (index < 0) throw new Error('Pending invite not found')
+  const [member] = next.pendingInvites!.splice(index, 1)
+  next.rosters[roster].push({
+    ...member,
+    status: 'Active',
+    statusReason: undefined,
+  })
+  return next
+}
+
 export function restoreFormerMember(data: TrackerData, memberId: string): TrackerData {
   const next = structuredClone(data)
   const index = (next.formerMembers ?? []).findIndex((member) => member.id === memberId)

@@ -12,12 +12,16 @@ describe('name matching', () => {
     expect(normalizeName('DΛГK ◎ MΛTTΞГ')).toBe('darkmatter')
     expect(normalizeName('ΞP VΦИ DΦΦM')).toBe('epvondoom')
     expect(normalizeName('[BERZ] DarkBot')).toBe('darkbot')
+    expect(normalizeName('[BERZ] \u03a9IM OK:<')).toBe('oimok')
   })
 
   it('matches stylized and aliased names', () => {
     expect(matchMember(tracker, { name: 'DARK MATTER' }).match?.name).toBe('DΛГK ◎ MΛTTΞГ')
     expect(matchMember(tracker, { name: 'Victor Von Doom' }).match?.name).toBe('TRASH')
     expect(matchMember(tracker, { name: 'EP Von Doom' }).match?.name).toBe('EPSILON')
+    expect(matchMember(tracker, { name: 'EP VON DOOM' }).match?.name).toBe('EPSILON')
+    expect(matchMember(tracker, { name: '_fallenking_' }).match?.name).toBe('ytfallenk1ng')
+    expect(matchMember(tracker, { name: '[BERZ] \u03a9IM OK:<' }).match?.name).toBe('\u03a9IM OK:<')
   })
 
   it('prefers Pilot ID over a conflicting name', () => {

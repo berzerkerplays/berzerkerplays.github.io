@@ -4,19 +4,71 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const tracker = JSON.parse(readFileSync(join(root, 'public/data/tracker.json'), 'utf8'))
-const champions = JSON.parse(readFileSync(join(root, 'scripts/champions_reorder_payload.json'), 'utf8'))
-
-const expectedNames = champions.map((row) => row[2])
+const expectedNames = [
+  'berzerkerplaysyt',
+  'berzerkerplaysbr',
+  'D\u039b\u0413K \u25ce M\u039bTT\u039e\u0413',
+  'EPSILON',
+  'Mordingi',
+  'Aspectros',
+  'TRASH',
+  'VALCOR 2.0',
+  'Kichi',
+  'LegoLover',
+  'That Squirrel',
+  'Unkn0wn_Us3r',
+  'Lonely Reaper',
+  'Destroyer2373',
+  'Mr.MACARONI',
+  'Facility OP',
+  'Doge_Jab',
+  'Pilot 69L183',
+  'SKULLCRUSHER',
+  'Flawless Radiant',
+  'FENEX',
+  'Some1',
+  '\u03a9IM OK:<',
+  '[K-o-m-a]',
+  'THEKING11',
+  'DarkBot',
+  'Phoenix',
+  'kobeymew',
+  'infinity9069',
+  'Revived',
+  'Aytugs',
+  'ytfallenk1ng',
+  'Luna!',
+  'Rudeltaktik',
+  'I Will Conquire',
+]
 const actualNames = tracker.rosters.champions.map((member) => member.name)
 
-if (actualNames.length !== 34) {
-  throw new Error(`Expected 34 champions, found ${actualNames.length}`)
+if (actualNames.length !== 35) {
+  throw new Error(`Expected 35 champions, found ${actualNames.length}`)
 }
 if (JSON.stringify(actualNames) !== JSON.stringify(expectedNames)) {
   throw new Error(`Champion order mismatch:\n${actualNames.join(', ')}`)
 }
+if (tracker.rosters.champions.some((member) => member.name === 'Demeter')) {
+  throw new Error('Demeter should be off the active CHOZEN roster')
+}
+const pending = tracker.pendingInvites ?? []
+if (pending.length !== 1 || pending[0].name !== 'Demeter' || pending[0].pilotId !== 'UT87E4' || pending[0].status !== 'Pending invite') {
+  throw new Error('Demeter should be in pendingInvites with Pending invite status')
+}
 if (!Array.isArray(tracker.rosters.academy)) {
   throw new Error('CHOZEN ACADEMY roster is missing')
+}
+if (tracker.creatorPilotId !== '1PNBLE') {
+  throw new Error('Creator Pilot ID should be 1PNBLE')
+}
+const omega = tracker.rosters.champions.find((entry) => entry.pilotId === 'VDUYZ1')
+if (!omega || omega.name !== '\u03a9IM OK:<' || omega.trophies !== 5013 || omega.rank !== 'Rookie') {
+  throw new Error('Omega member seed is wrong')
+}
+const luna = tracker.rosters.champions.find((entry) => entry.name === 'Luna!')
+if (!luna || luna.pilotId !== 'EO0SUS' || luna.trophies !== 7870 || luna.rank !== 'Rookie') {
+  throw new Error('Luna seed is wrong')
 }
 const darkBot770 = tracker.rosters.academy.find((entry) => entry.name === 'DarkBot770')
 if (!darkBot770 || darkBot770.altOf !== 'darkbot') {
@@ -38,12 +90,41 @@ if ((tracker.birthdaysOnly ?? []).some((entry) => entry.name === 'Alex the Top G
 }
 
 const pilots = {
-  berzerkerplaysyt: '1PNBLE',
+  berzerkerplaysyt: 'G348XD',
+  berzerkerplaysbr: '1PNBLE',
+  'D\u039b\u0413K \u25ce M\u039bTT\u039e\u0413': 'GYA0X2',
+  EPSILON: 'RCFGFE',
+  Mordingi: 'LOLIR4',
+  Aspectros: 'DJYVR2',
   TRASH: 'SXDUCE',
   'VALCOR 2.0': '3D9JAX',
+  Kichi: '7OL5BC',
+  LegoLover: '9ME9XP',
   'That Squirrel': 'AYFW9E',
+  'Unkn0wn_Us3r': 'FUWKEE',
+  'Lonely Reaper': 'P6DIKZ',
+  Destroyer2373: 'N0MK4H',
+  'Mr.MACARONI': 'J93GNX',
+  'Facility OP': 'NUK78T',
+  Doge_Jab: '1JHFDZ',
+  'Pilot 69L183': '69L183',
+  SKULLCRUSHER: '2GXOB1',
+  'Flawless Radiant': 'SILPY7',
+  FENEX: 'P3S0R1',
+  Some1: '1NGTUJ',
+  '\u03a9IM OK:<': 'VDUYZ1',
+  '[K-o-m-a]': 'KZ7A3V',
+  THEKING11: '1OFFON',
+  DarkBot: '87QAO3',
   Phoenix: 'WZG9L8',
-  Demeter: 'UT87E4',
+  kobeymew: 'ITMLJE',
+  infinity9069: 'DIP91T',
+  Revived: 'IT7LV3',
+  Aytugs: 'MG3WH6',
+  ytfallenk1ng: 'D4IFFZ',
+  'Luna!': 'EO0SUS',
+  Rudeltaktik: 'E2ZDUY',
+  'I Will Conquire': '60OO57',
 }
 for (const [name, pilotId] of Object.entries(pilots)) {
   const member = tracker.rosters.champions.find((entry) => entry.name === name)

@@ -36,6 +36,7 @@ function applyEntryFields(member: Member, entry: UpdateEntry): Member {
     next.name = entry.name
   }
   if (entry.aliases) next.aliases = [...new Set([...(next.aliases ?? []), ...entry.aliases])]
+  if (entry.ingameName !== undefined) next.ingameName = entry.ingameName
   if (entry.altOf === null) delete next.altOf
   else if (entry.altOf !== undefined) next.altOf = entry.altOf
   if (entry.pilotId !== undefined) next.pilotId = entry.pilotId

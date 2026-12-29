@@ -42,6 +42,22 @@ describe('season archive', () => {
     expect(dark?.thoriumAdjustment).toBe(7500)
     expect(dark?.thoriumContributed).toBe(7500)
   })
+
+  it('keeps former CHOZEN members in the season standings', () => {
+    const withFormer = {
+      ...tracker,
+      formerMembers: [
+        {
+          ...tracker.rosters.champions.find((member) => member.name === 'Phoenix')!,
+          leaveDate: '2026-12-29',
+          leaveReason: 'left' as const,
+          previousRoster: 'champions' as const,
+        },
+      ],
+    }
+    const archive = buildSeasonArchive(withFormer, new Date('2026-12-29T12:00:00'))
+    expect(archive.standings.some((member) => member.name === 'Phoenix')).toBe(true)
+  })
 })
 
 describe('academy stays separate', () => {

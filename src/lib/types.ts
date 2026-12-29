@@ -6,7 +6,7 @@ export type SortKey = 'order' | 'trophies' | 'thorium' | 'owed' | 'days'
 
 export type FilterKey = 'all' | 'onTrack' | 'low'
 
-export type MemberStatus = 'Active' | 'Vacation' | 'Excused' | 'Probation'
+export type MemberStatus = 'Active' | 'Vacation' | 'Excused' | 'Probation' | 'Pending invite'
 
 export interface SeasonSettings {
   seasonStart: string
@@ -31,6 +31,7 @@ export interface Member {
   id: string
   name: string
   aliases?: string[]
+  ingameName?: string
   altOf?: string
   pilotId: string
   discordName: string
@@ -118,6 +119,7 @@ export interface TrackerData {
   siteUrl: string
   webshopUrl: string
   youtubeUrl?: string
+  creatorPilotId?: string
   discordInvite?: string
   clanRules?: string
   seasonId?: string
@@ -128,6 +130,7 @@ export interface TrackerData {
   discordUserMap: Record<string, string>
   birthdaysOnly?: BirthdayOnly[]
   formerMembers?: FormerMember[]
+  pendingInvites?: Member[]
   changeLog?: ChangeLogEntry[]
   updatedBy?: string
   rosters: {
@@ -198,6 +201,7 @@ export interface UpdateEntry {
   tab?: RosterKey | 'champions' | 'academy' | 'CHAMPIONS' | 'CHOZEN ACADEMY'
   birthday?: Birthday | null
   aliases?: string[]
+  ingameName?: string
   altOf?: string | null
   status?: MemberStatus
   statusStart?: string

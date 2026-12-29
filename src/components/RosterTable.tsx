@@ -81,6 +81,9 @@ export function RosterTable({
                     {member.discordName && member.discordName !== member.name ? (
                       <span className="ml-2 text-xs font-normal text-slate-400">{member.name}</span>
                     ) : null}
+                    {member.ingameName && member.ingameName !== member.name ? (
+                      <span className="ml-2 text-xs font-normal text-slate-500">{member.ingameName}</span>
+                    ) : null}
                   </button>
                   {member.birthday ? (
                     <span className="ml-2 text-pink-200">

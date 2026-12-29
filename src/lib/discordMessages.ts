@@ -1,4 +1,4 @@
-import { displayDiscord, formatNumber, resolveDiscordId } from './calculations'
+import { computeRoster, displayDiscord, formatNumber, resolveDiscordId, seasonClock } from './calculations'
 import { buildDiscordReminder } from './discord'
 import { buildSeasonRecap } from './seasons'
 import type { FormerMember, Member, SeasonArchive, TrackerData } from './types'
@@ -59,7 +59,8 @@ export function buildDiscordPayload(
     return { channel: 'update', message: buildLeftMessage(data, extras.former) }
   }
   if (type === 'reminder') {
-    return { channel: 'update', message: buildDiscordReminder(data, []) }
+    const clock = seasonClock(data.season)
+    return { channel: 'update', message: buildDiscordReminder(data, computeRoster(data.rosters.champions, data.season, clock)) }
   }
   return { channel: 'update', message: buildRosterUpdateMessage(data) }
 }

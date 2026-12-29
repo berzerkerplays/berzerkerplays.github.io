@@ -13,8 +13,10 @@ interface Props {
 const emptyForm = {
   name: '',
   pilotId: '',
+  discordDisplayName: '',
   discordName: '',
   discordUserId: '',
+  clan: 'champions' as RosterKey,
   pendingDiscord: false,
   joinDate: todayIso(),
   trophies: 0,
@@ -28,7 +30,7 @@ const emptyForm = {
 }
 
 export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState({ ...emptyForm, clan: roster })
   const mains = [...data.rosters.champions, ...data.rosters.academy]
 
   function submit() {
@@ -50,6 +52,7 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
     const member = createMember({
       name,
       pilotId,
+      discordDisplayName: form.discordDisplayName.trim() || undefined,
       discordName: form.discordName.trim(),
       discordUserId: form.discordUserId.trim(),
       pendingDiscord: form.pendingDiscord || (!form.discordName.trim() && !form.discordUserId.trim()),
@@ -65,9 +68,9 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
           ? { month: Number(form.birthdayMonth), day: Number(form.birthdayDay) }
           : undefined,
     })
-    onAdd(member, roster)
-    setForm({ ...emptyForm, joinDate: todayIso() })
-    onStatus(`Added ${member.name} to ${roster === 'academy' ? 'CHOZEN ACADEMY' : 'CHOZEN'}.`)
+    onAdd(member, form.clan)
+    setForm({ ...emptyForm, clan: roster, joinDate: todayIso() })
+    onStatus(`Added ${member.name} to ${form.clan === 'academy' ? 'CHOZEN ACADEMY' : 'CHOZEN'}.`)
   }
 
   return (
@@ -81,8 +84,19 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
         <input className="mt-1 w-full" value={form.pilotId} onChange={(event) => setForm({ ...form, pilotId: event.target.value })} placeholder="6 characters" />
       </label>
       <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
-        Discord name
+        Discord display name
+        <input className="mt-1 w-full" value={form.discordDisplayName} onChange={(event) => setForm({ ...form, discordDisplayName: event.target.value })} />
+      </label>
+      <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+        Discord username
         <input className="mt-1 w-full" value={form.discordName} onChange={(event) => setForm({ ...form, discordName: event.target.value })} />
+      </label>
+      <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+        Clan
+        <select className="mt-1 w-full" value={form.clan} onChange={(event) => setForm({ ...form, clan: event.target.value as RosterKey })}>
+          <option value="champions">CHOZEN</option>
+          <option value="academy">CHOZEN ACADEMY</option>
+        </select>
       </label>
       <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
         Discord user ID
@@ -115,6 +129,7 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
           <option>Vacation</option>
           <option>Excused</option>
           <option>Probation</option>
+          <option>Pending invite</option>
         </select>
       </label>
       <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
