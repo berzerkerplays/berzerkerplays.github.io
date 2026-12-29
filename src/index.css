@@ -681,6 +681,68 @@ table.roster tbody tr.pinned-row {
   white-space: nowrap;
 }
 
+.player-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.18rem 0 0;
+  color: #f5d76e;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.player-card-title img,
+.stacked-name-title,
+.title-picker-option img,
+.title-picker-current img {
+  width: 1.05rem;
+  height: 1.05rem;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.stacked-name-title {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.title-picker-current,
+.title-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.title-picker-list {
+  display: grid;
+  gap: 0.3rem;
+  max-height: 12rem;
+  margin-top: 0.4rem;
+  overflow: auto;
+}
+
+.title-picker-option {
+  width: 100%;
+  border: 1px solid #334155;
+  border-radius: 0.55rem;
+  background: #0b1118;
+  color: #e8eef7;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.title-picker-option-on {
+  border-color: #f5b942;
+  background: rgba(245, 185, 66, 0.12);
+}
+
+.title-picker-missing {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
 .player-card-rank,
 .player-card-alt,
 .player-card-pilot {

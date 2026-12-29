@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatBirthday } from '../src/lib/birthdays'
 import { cardBirthdayText, cardDiscordName, cardIngameName, cardStreakBadge, cardTagName } from '../src/lib/cardLayout'
+import { findTitle, PLAYER_TITLES } from '../src/lib/titles'
 
 describe('player card layout labels', () => {
   it('uses the tagged in-game name, Discord name, and season streak badge', () => {
@@ -11,5 +12,8 @@ describe('player card layout labels', () => {
     expect(cardBirthdayText({ month: 7, day: 7 })).toBe('Jul 7')
     expect(cardBirthdayText(undefined)).toBe('none')
     expect(cardStreakBadge(1)).toBe('🔥 1 SEASON STREAK')
+    expect(PLAYER_TITLES.length).toBeGreaterThan(20)
+    expect(findTitle('mentor')?.name).toBe('MENTOR')
+    expect(findTitle('mentor')?.icon).toBe('/img/titles/mentor.webp')
   })
 })
