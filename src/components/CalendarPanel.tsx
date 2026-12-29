@@ -3,8 +3,9 @@ import { formatBirthday, monthLabel } from '../lib/birthdays'
 import {
   EVENT_META,
   formatOccurrenceWhen,
+  occurrencesInMonth,
+  occurrencesInWeek,
   occurrencesOnDay,
-  upcomingOccurrences,
   type CalendarOccurrence,
 } from '../lib/calendar'
 import type { CalendarEvent, CalendarEventType, Member, TrackerData } from '../lib/types'
@@ -18,6 +19,8 @@ interface Props {
   onChangeEvents?: (events: CalendarEvent[]) => void
 }
 
+type PopupView = 'day' | 'week' | 'month'
+
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const TYPES: CalendarEventType[] = ['meeting', 'officer', 'livestream', 'other']
 
@@ -25,14 +28,14 @@ function daysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate()
 }
 
-function emptyEvent(): CalendarEvent {
+function emptyEvent(date?: string): CalendarEvent {
   return {
     id: `event-${Date.now()}`,
     title: '',
     type: 'meeting',
     repeat: 'weekly',
     weekdays: [3],
-    date: new Date().toISOString().slice(0, 10),
+    date: date ?? new Date().toISOString().slice(0, 10),
     time: '15:00',
     timeZone: 'America/Los_Angeles',
   }
@@ -146,34 +149,82 @@ function EventForm({
   )
 }
 
+function MonthGrid({
+  data,
+  year,
+  month,
+  birthdaysOnly,
+  selectedDay,
+  onSelectDay,
+}: {
+  data: TrackerData
+  year: number
+  month: number
+  birthdaysOnly: boolean
+  selectedDay: number | null
+  onSelectDay: (day: number) => void
+}) {
+  const blanks = new Date(year, month - 1, 1).getDay()
+  const totalDays = daysInMonth(year, month)
+  return (
+    <div className="birthday-grid calendar-mini-grid">
+      {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, index) => (
+        <span key={`${label}-${index}`} className="birthday-dow">
+          {label}
+        </span>
+      ))}
+      {Array.from({ length: blanks }, (_, index) => (
+        <span key={`blank-${index}`} />
+      ))}
+      {Array.from({ length: totalDays }, (_, index) => {
+        const day = index + 1
+        const marks = occurrencesOnDay(data, year, month, day).filter((item) => (birthdaysOnly ? item.type === 'birthday' : true))
+        const icons = [...new Set(marks.map((item) => EVENT_META[item.type].icon))].slice(0, 3)
+        return (
+          <button
+            key={day}
+            className={`birthday-day ${marks.length ? 'birthday-day-marked' : ''} ${selectedDay === day ? 'birthday-day-on' : ''}`}
+            type="button"
+            onClick={() => onSelectDay(day)}
+          >
+            <span>{day}</span>
+            {icons.length ? <span className="calendar-dots">{icons.join('')}</span> : null}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function CalendarPanel({ data, officerMode = false, onChangeBirthday, onChangeBirthdayOnly, onChangeEvents }: Props) {
-  const [expanded, setExpanded] = useState(false)
+  const [today] = useState(() => new Date())
   const [birthdaysOnly, setBirthdaysOnly] = useState(false)
-  const [year, setYear] = useState(() => new Date().getFullYear())
-  const [month, setMonth] = useState(() => new Date().getMonth() + 1)
+  const [year, setYear] = useState(() => today.getFullYear())
+  const [month, setMonth] = useState(() => today.getMonth() + 1)
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
+  const [popupView, setPopupView] = useState<PopupView>('day')
   const [addBirthday, setAddBirthday] = useState(false)
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Member | null>(null)
   const [editBirthday, setEditBirthday] = useState<CalendarOccurrence | null>(null)
   const [removeBirthday, setRemoveBirthday] = useState<CalendarOccurrence | null>(null)
-  const [pickMonth, setPickMonth] = useState(() => new Date().getMonth() + 1)
-  const [pickDay, setPickDay] = useState(() => new Date().getDate())
+  const [pickMonth, setPickMonth] = useState(() => today.getMonth() + 1)
+  const [pickDay, setPickDay] = useState(() => today.getDate())
   const [eventDraft, setEventDraft] = useState<CalendarEvent | null>(null)
   const [removeEvent, setRemoveEvent] = useState<CalendarEvent | null>(null)
 
   const members = [...data.rosters.champions, ...data.rosters.academy].filter((member) => !member.altOf)
   const events = data.calendar?.events ?? []
-  const [now] = useState(() => new Date())
-  const upcoming = useMemo(() => {
-    const rows = upcomingOccurrences(data, now, 14)
+  const popupItems = useMemo(() => {
+    if (!selectedDay) return []
+    const rows =
+      popupView === 'week'
+        ? occurrencesInWeek(data, year, month, selectedDay)
+        : popupView === 'month'
+          ? occurrencesInMonth(data, year, month)
+          : occurrencesOnDay(data, year, month, selectedDay)
     return birthdaysOnly ? rows.filter((item) => item.type === 'birthday') : rows
-  }, [data, birthdaysOnly, now])
-  const blanks = new Date(year, month - 1, 1).getDay()
-  const totalDays = daysInMonth(year, month)
-  const dayItems = selectedDay
-    ? occurrencesOnDay(data, year, month, selectedDay).filter((item) => (birthdaysOnly ? item.type === 'birthday' : true))
-    : []
+  }, [birthdaysOnly, data, month, popupView, selectedDay, year])
   const visibleMembers = members.filter((member) => {
     const needle = query.trim().toLowerCase()
     if (!needle) return true
@@ -185,6 +236,11 @@ export function CalendarPanel({ data, officerMode = false, onChangeBirthday, onC
     setYear(next.getFullYear())
     setMonth(next.getMonth() + 1)
     setSelectedDay(null)
+  }
+
+  function openDay(day: number) {
+    setSelectedDay(day)
+    setPopupView('day')
   }
 
   function saveBirthday(item: CalendarOccurrence, birthday: { month: number; day: number } | undefined) {
@@ -241,124 +297,98 @@ export function CalendarPanel({ data, officerMode = false, onChangeBirthday, onC
     )
   }
 
+  const popupTitle =
+    popupView === 'week' && selectedDay
+      ? `Week of ${monthLabel(month)} ${selectedDay}`
+      : popupView === 'month'
+        ? `${monthLabel(month)} ${year}`
+        : selectedDay
+          ? `${monthLabel(month)} ${selectedDay}`
+          : 'CALENDAR'
+
   return (
-    <section className="panel rounded-2xl p-4">
+    <section className="panel calendar-panel rounded-2xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-sm tracking-[0.18em] text-slate-300">CALENDAR</h2>
-        <div className="flex flex-wrap gap-2">
-          <button className={`btn ${birthdaysOnly ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setBirthdaysOnly((value) => !value)}>
-            Birthdays
-          </button>
-          {officerMode ? (
-            <>
-              <button className="btn btn-green" type="button" onClick={() => setEventDraft(emptyEvent())}>
-                + Add Event
-              </button>
-              <button
-                className="btn btn-green"
-                type="button"
-                onClick={() => {
-                  setAddBirthday(true)
-                  setQuery('')
-                  setPicked(null)
-                }}
-              >
-                + Add Birthday
-              </button>
-            </>
-          ) : null}
-          <button className="btn btn-ghost" type="button" onClick={() => setExpanded(true)}>
-            Month
-          </button>
-        </div>
+        <button className={`btn ${birthdaysOnly ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setBirthdaysOnly((value) => !value)}>
+          Birthdays
+        </button>
       </div>
 
-      <div className="calendar-legend mt-3">
-        {(['meeting', 'officer', 'livestream', 'birthday', 'season'] as CalendarEventType[]).map((type) => (
-          <span key={type} className={`calendar-legend-item ${EVENT_META[type].className}`}>
-            {EVENT_META[type].icon} {EVENT_META[type].label}
-          </span>
-        ))}
+      <div className="calendar-mini">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <button className="btn btn-ghost" type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+            ‹
+          </button>
+          <p className="text-base text-pink-100">
+            {monthLabel(month)} {year}
+          </p>
+          <button className="btn btn-ghost" type="button" onClick={() => shiftMonth(1)} aria-label="Next month">
+            ›
+          </button>
+        </div>
+        <MonthGrid
+          data={data}
+          year={year}
+          month={month}
+          birthdaysOnly={birthdaysOnly}
+          selectedDay={selectedDay}
+          onSelectDay={openDay}
+        />
       </div>
 
-      {!expanded ? (
-        <div className="calendar-strip mt-3">
-          {upcoming.length === 0 ? <p className="text-slate-500">{birthdaysOnly ? 'No birthdays in the next two weeks.' : 'No events in the next two weeks.'}</p> : null}
-          {upcoming.map((item) => occurrenceRow(item))}
-        </div>
-      ) : null}
-
-      {expanded ? (
+      {selectedDay ? (
         <Modal
-          title="CALENDAR"
+          title={popupTitle}
           onClose={() => {
-            setExpanded(false)
             setSelectedDay(null)
+            setPopupView('day')
           }}
         >
-          <div>
+          <div className="calendar-popup">
             <div className="mb-3 flex flex-wrap gap-2">
+              {(['day', 'week', 'month'] as PopupView[]).map((view) => (
+                <button
+                  key={view}
+                  className={`btn ${popupView === view ? 'btn-cyan' : 'btn-ghost'}`}
+                  type="button"
+                  onClick={() => setPopupView(view)}
+                >
+                  {view === 'day' ? 'Day' : view === 'week' ? 'Week' : 'Month'}
+                </button>
+              ))}
               <button className={`btn ${birthdaysOnly ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setBirthdaysOnly((value) => !value)}>
                 Birthdays
               </button>
-              {officerMode ? (
-                <>
-                  <button className="btn btn-green" type="button" onClick={() => setEventDraft(emptyEvent())}>
-                    + Add Event
-                  </button>
-                  <button className="btn btn-green" type="button" onClick={() => setAddBirthday(true)}>
-                    + Add Birthday
-                  </button>
-                </>
-              ) : null}
             </div>
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <button className="btn btn-ghost" type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month">
-                ‹
-              </button>
-              <p className="text-lg text-pink-100">
-                {monthLabel(month)} {year}
-              </p>
-              <button className="btn btn-ghost" type="button" onClick={() => shiftMonth(1)} aria-label="Next month">
-                ›
-              </button>
-            </div>
-            <div className="birthday-grid">
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, index) => (
-                <span key={`${label}-${index}`} className="birthday-dow">
-                  {label}
-                </span>
-              ))}
-              {Array.from({ length: blanks }, (_, index) => (
-                <span key={`blank-${index}`} />
-              ))}
-              {Array.from({ length: totalDays }, (_, index) => {
-                const day = index + 1
-                const marks = occurrencesOnDay(data, year, month, day).filter((item) => (birthdaysOnly ? item.type === 'birthday' : true))
-                return (
-                  <button
-                    key={day}
-                    className={`birthday-day ${marks.length ? 'birthday-day-marked' : ''} ${selectedDay === day ? 'birthday-day-on' : ''}`}
-                    type="button"
-                    onClick={() => setSelectedDay(day)}
-                  >
-                    <span>{day}</span>
-                    {marks.length ? <span className="calendar-dots">{marks.slice(0, 3).map((item) => EVENT_META[item.type].icon).join('')}</span> : null}
-                  </button>
-                )
-              })}
-            </div>
-            {selectedDay ? (
-              <div className="mt-3 space-y-2">
-                <p className="text-pink-100">
-                  {monthLabel(month)} {selectedDay}
-                </p>
-                {dayItems.length === 0 ? <p className="text-slate-500">Nothing on this day.</p> : null}
-                {dayItems.map((item) => occurrenceRow(item))}
+            {officerMode ? (
+              <div className="mb-3 flex flex-wrap gap-2">
+                <button
+                  className="btn btn-green"
+                  type="button"
+                  onClick={() => setEventDraft(emptyEvent(`${year}-${String(month).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`))}
+                >
+                  + Add Event
+                </button>
+                <button
+                  className="btn btn-green"
+                  type="button"
+                  onClick={() => {
+                    setAddBirthday(true)
+                    setQuery('')
+                    setPicked(null)
+                    setPickMonth(month)
+                    setPickDay(selectedDay)
+                  }}
+                >
+                  + Add Birthday
+                </button>
               </div>
-            ) : (
-              <p className="mt-3 text-slate-400">Tap a day to see its events.</p>
-            )}
+            ) : null}
+            <div className="calendar-popup-list">
+              {popupItems.length === 0 ? <p className="text-slate-500">Nothing in this view.</p> : null}
+              {popupItems.map((item) => occurrenceRow(item))}
+            </div>
           </div>
         </Modal>
       ) : null}

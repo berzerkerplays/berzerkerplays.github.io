@@ -41,10 +41,9 @@ export function tenureBadge(daysInClan: number): string {
 export const TENURE_LEGEND =
   'Under 1 year: ⭐. 1 year: 🔥 1Y. 2 years: 💎 2Y. 3 or more years: 👑 and the year count. Years = days ÷ 365.'
 
-export function trophyTone(value: number, target: number): Tone {
-  if (target <= 0) return value >= 0 ? 'green' : 'red'
-  if (value >= target) return 'green'
-  if (value >= target * 0.5) return 'yellow'
+export function trophyTone(value: number, seasonTarget: number, todayTarget: number): Tone {
+  if (value >= seasonTarget) return 'green'
+  if (value >= todayTarget) return 'yellow'
   return 'red'
 }
 
@@ -152,12 +151,12 @@ export function computeMember(
 ): ComputedMember {
   const daysInClan = daysInclusive(member.joinDate, clock.todayIso)
   const seasonDays = Math.min(daysInClan, clock.seasonDaysPassed)
-  const rowTrophyTarget = Math.min(seasonDays * season.trophiesPerDay, season.seasonTrophyTarget)
+  const rowTrophyTarget = clock.todayTrophyTarget
   const rowThoriumTarget = clock.todayThoriumTarget
   const carryOver = Math.max(0, member.thoriumCarryOver ?? 0)
   const requirement = memberThoriumRequirement(season, carryOver)
   const owed = thoriumOwed(daysInClan, member.thoriumContributed, season, clock, carryOver)
-  const tTone = trophyTone(member.trophies, rowTrophyTarget)
+  const tTone = trophyTone(member.trophies, season.seasonTrophyTarget, clock.todayTrophyTarget)
   const todayRequirement = Math.min(
     ceilThorium((clock.seasonDaysPassed * requirement) / Math.max(1, clock.totalSeasonDays)),
     requirement,

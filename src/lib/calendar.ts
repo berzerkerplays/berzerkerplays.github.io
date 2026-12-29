@@ -196,3 +196,20 @@ export function occurrencesOnDay(data: TrackerData, year: number, month: number,
   const to = new Date(year, month - 1, day, 23, 59, 59, 999)
   return occurrencesBetween(data, from, to)
 }
+
+export function occurrencesInWeek(data: TrackerData, year: number, month: number, day: number): CalendarOccurrence[] {
+  const selected = new Date(year, month - 1, day)
+  const from = new Date(selected)
+  from.setDate(selected.getDate() - selected.getDay())
+  from.setHours(0, 0, 0, 0)
+  const to = new Date(from)
+  to.setDate(from.getDate() + 6)
+  to.setHours(23, 59, 59, 999)
+  return occurrencesBetween(data, from, to)
+}
+
+export function occurrencesInMonth(data: TrackerData, year: number, month: number): CalendarOccurrence[] {
+  const from = new Date(year, month - 1, 1)
+  const to = new Date(year, month, 0, 23, 59, 59, 999)
+  return occurrencesBetween(data, from, to)
+}
