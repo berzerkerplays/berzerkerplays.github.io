@@ -4,6 +4,7 @@ export function OfficerBar({
   showEndSeason,
   onUpdateClan,
   onAddMember,
+  onRemoveMember,
   onSeason,
   onSave,
   onPost,
@@ -15,6 +16,7 @@ export function OfficerBar({
   showEndSeason: boolean
   onUpdateClan: () => void
   onAddMember: () => void
+  onRemoveMember: () => void
   onSeason: () => void
   onSave: () => void
   onPost: () => void
@@ -25,11 +27,15 @@ export function OfficerBar({
     <nav className="officer-bar" aria-label="Officer actions">
       <button className="officer-bar-btn" type="button" onClick={onUpdateClan}>
         <span>📸</span>
-        <span>Update</span>
+        <span>Update Clan</span>
       </button>
       <button className="officer-bar-btn officer-bar-add" type="button" onClick={onAddMember}>
         <span>➕</span>
-        <span>Add</span>
+        <span>Add Member</span>
+      </button>
+      <button className="officer-bar-btn officer-bar-remove" type="button" onClick={onRemoveMember}>
+        <span>➖</span>
+        <span>Remove</span>
       </button>
       <button className="officer-bar-btn" type="button" onClick={onSeason}>
         <span>📅</span>
@@ -41,7 +47,7 @@ export function OfficerBar({
       </button>
       <button className="officer-bar-btn officer-bar-post" type="button" disabled={busy} onClick={onPost}>
         <span>📣</span>
-        <span>Post</span>
+        <span>Post to Discord</span>
       </button>
       <button className="officer-bar-btn" type="button" disabled={busy} onClick={onUndo}>
         <span>↩️</span>
@@ -50,7 +56,7 @@ export function OfficerBar({
       {showEndSeason ? (
         <button className="officer-bar-btn officer-bar-end" type="button" onClick={onEndSeason}>
           <span>🏁</span>
-          <span>End</span>
+          <span>End Season</span>
         </button>
       ) : null}
     </nav>

@@ -9,6 +9,7 @@ import { Modal } from './components/Modal'
 import { OfficerBar } from './components/OfficerBar'
 import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
+import { RemoveMemberPanel } from './components/RemoveMemberPanel'
 import { RosterTable } from './components/RosterTable'
 import { SeasonPanel } from './components/SeasonPanel'
 import { UpdateWizard } from './components/UpdateWizard'
@@ -25,7 +26,7 @@ import { fetchPreviousTrackerJson } from './lib/undo'
 import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from './lib/types'
 
 type PublicTab = 'roster' | 'history'
-type OfficerPanel = 'add' | 'season' | 'update' | 'post' | ''
+type OfficerPanel = 'add' | 'remove' | 'season' | 'update' | 'post' | ''
 
 async function loadTracker(): Promise<TrackerData> {
   const response = await fetch(`/data/tracker.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -337,7 +338,7 @@ export default function App() {
       </div>
 
       {editing && panel === 'update' ? (
-        <Modal title="📸 Update" onClose={() => setPanel('')}>
+        <Modal title="📸 Update Clan" onClose={() => setPanel('')}>
           <UpdateWizard
             data={data}
             busy={busy}
@@ -353,7 +354,7 @@ export default function App() {
       ) : null}
 
       {editing && panel === 'add' ? (
-        <Modal title="➕ Add" onClose={() => setPanel('')}>
+        <Modal title="➕ Add Member" onClose={() => setPanel('')}>
           <AddMemberForm
             data={data}
             roster={rosterKey}
@@ -378,6 +379,18 @@ export default function App() {
         </Modal>
       ) : null}
 
+      {editing && panel === 'remove' ? (
+        <Modal title="➖ Remove" onClose={() => setPanel('')}>
+          <RemoveMemberPanel
+            members={[...data.rosters.champions, ...data.rosters.academy]}
+            onRemove={(member) => {
+              commit(retireMember(cloneTracker(data), member.id, 'left'))
+              setPanel('')
+            }}
+          />
+        </Modal>
+      ) : null}
+
       {editing && panel === 'season' ? (
         <Modal title="📅 Season" onClose={() => setPanel('')}>
           <SeasonPanel data={data} onChange={commit} />
@@ -385,7 +398,7 @@ export default function App() {
       ) : null}
 
       {editing && panel === 'post' ? (
-        <Modal title="📣 Post" onClose={() => setPanel('')}>
+        <Modal title="📣 Post to Discord" onClose={() => setPanel('')}>
           <p className="text-lg">Post the clan update to Discord?</p>
           <button
             className="btn btn-gold btn-big mt-3"
@@ -403,8 +416,8 @@ export default function App() {
       ) : null}
 
       {confirmEnd ? (
-        <Modal title="🏁 End season" onClose={() => setConfirmEnd(false)}>
-          <p className="text-xl">End this season? Scores are saved and trophies and Thorium reset.</p>
+        <Modal title="🏁 End Season" onClose={() => setConfirmEnd(false)}>
+          <p className="text-xl">This saves this season to Clan History and resets trophies and Thorium for the new season.</p>
           <div className="flex flex-wrap gap-2">
             <button
               className="btn btn-danger btn-big"
@@ -551,6 +564,7 @@ export default function App() {
           showEndSeason={seasonEndWindowOpen(data.season, now)}
           onUpdateClan={() => setPanel('update')}
           onAddMember={() => setPanel('add')}
+          onRemoveMember={() => setPanel('remove')}
           onSeason={() => setPanel('season')}
           onSave={() => void saveSite()}
           onPost={() => setPanel('post')}
