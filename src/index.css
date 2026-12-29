@@ -892,9 +892,9 @@ label.btn {
 
 .player-card-footer-name {
   color: #fff;
-  font-family: Orbitron, Rajdhani, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-family: Rajdhani, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
   letter-spacing: 0.03em;
   line-height: 1.2;
   overflow-wrap: anywhere;

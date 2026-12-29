@@ -302,7 +302,7 @@ function drawCardFrame(input: {
   context.lineTo(76, footerY + 46)
   context.stroke()
   context.fillStyle = '#ffffff'
-  context.font = '800 12px Orbitron, Rajdhani, sans-serif'
+  context.font = '700 14px Rajdhani, sans-serif'
   context.fillText(fitText(context, `[BERZ] ${cardIngameName(member)}`, width - 160), 86, footerY + 24)
   context.fillStyle = '#ff8a8a'
   context.font = '700 12px Rajdhani, sans-serif'
@@ -344,6 +344,11 @@ function resolvedBirthday(member: ComputedMember, lookupMembers: Member[]) {
 
 async function prepareCardAssets(member: ComputedMember) {
   await document.fonts.ready
+  await Promise.all([
+    document.fonts.load('700 14px Rajdhani'),
+    document.fonts.load('800 24px Rajdhani'),
+    document.fonts.load('800 28px Orbitron'),
+  ])
   const photoSrc = member.cardPhoto || (await resolveDiscordAvatar(member))
   const [photo, logo, coin] = await Promise.all([
     loadExportImage(photoSrc),
