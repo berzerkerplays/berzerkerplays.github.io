@@ -1,11 +1,13 @@
+import { altLabel } from '../lib/alts'
 import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
 import { formatJoinDate, formatNumber } from '../lib/calculations'
 import { effectiveStatus } from '../lib/status'
-import type { ComputedMember } from '../lib/types'
+import type { ComputedMember, Member } from '../lib/types'
 import { ThoriumCell } from './ThoriumCell'
 
 interface Props {
   members: ComputedMember[]
+  lookupMembers?: Member[]
   seasonThoriumTarget: number
   prestigeTiers?: import('../lib/types').PrestigeTiers
   emptyMessage?: string
@@ -16,6 +18,7 @@ interface Props {
 
 export function RosterTable({
   members,
+  lookupMembers,
   seasonThoriumTarget,
   prestigeTiers,
   emptyMessage = 'No members match this view.',
@@ -23,6 +26,7 @@ export function RosterTable({
   onPin,
   onOpen,
 }: Props) {
+  const rosterLookup = lookupMembers ?? members
   return (
     <div className="panel table-wrap rounded-2xl">
       <table className="roster">
@@ -50,6 +54,7 @@ export function RosterTable({
           )}
           {members.map((member) => {
             const status = effectiveStatus(member)
+            const altTag = altLabel(rosterLookup, member)
             return (
               <tr
                 key={member.id}
@@ -73,6 +78,9 @@ export function RosterTable({
                     ) : (
                       <span className="italic text-slate-400">{member.name}</span>
                     )}
+                    {member.discordName && member.discordName !== member.name ? (
+                      <span className="ml-2 text-xs font-normal text-slate-400">{member.name}</span>
+                    ) : null}
                   </button>
                   {member.birthday ? (
                     <span className="ml-2 text-pink-200">
@@ -81,6 +89,12 @@ export function RosterTable({
                     </span>
                   ) : null}
                   {status !== 'Active' ? <span className="ml-2 rounded bg-slate-700 px-2 py-0.5 text-xs">{status}</span> : null}
+                  {member.pendingDiscord || (!member.discordName && !member.discordUserId) ? (
+                    <span className="ml-2 rounded bg-indigo-500/20 px-2 py-0.5 text-xs text-indigo-200">Invite to Discord</span>
+                  ) : null}
+                  {altTag ? (
+                    <span className="ml-2 rounded bg-amber-500/20 px-2 py-0.5 text-xs text-amber-100">{altTag}</span>
+                  ) : null}
                   {pinnedId === member.id ? (
                     <span className={`ml-2 text-xs ${member.thoriumOwed >= 50 ? 'tone-red' : 'tone-green'}`}>
                       {member.thoriumOwed >= 50 ? `OWES ${member.thoriumOwed}` : 'GREEN'}

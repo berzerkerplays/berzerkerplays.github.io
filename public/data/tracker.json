@@ -555,6 +555,7 @@
         "trophies": -156,
         "thoriumContributed": 0,
         "notes": "Temp add by EPSILON (UT87E4), pending Discord",
+        "pendingDiscord": true,
         "status": "Active",
         "rank": "Member",
         "consecutiveGreenSeasons": 0
@@ -630,6 +631,7 @@
       {
         "id": "revived",
         "name": "Revived",
+        "aliases": ["Alex the Top Gamer"],
         "pilotId": "",
         "discordName": "santiivr._81521",
         "discordUserId": "1452703646306275340",
@@ -724,7 +726,23 @@
         "consecutiveGreenSeasons": 0
       }
     ],
-    "academy": []
+    "academy": [
+      {
+        "id": "darkbot770",
+        "name": "DarkBot770",
+        "altOf": "darkbot",
+        "pilotId": "",
+        "discordName": "dkbt7cb",
+        "discordUserId": "750469521822711849",
+        "joinDate": "2025-03-29",
+        "trophies": 0,
+        "thoriumContributed": 0,
+        "notes": "Alt of DarkBot · Bronze league",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
+      }
+    ]
   },
   "birthdaysOnly": [
     {
@@ -741,11 +759,6 @@
       "name": "SInIsterAdamYT",
       "month": 12,
       "day": 28
-    },
-    {
-      "name": "Alex the Top Gamer",
-      "month": 1,
-      "day": 8
     }
   ],
   "discordInvite": "",

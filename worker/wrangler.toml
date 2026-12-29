@@ -1,0 +1,13 @@
+name = "chozen-tracker-auth"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://berzerkerplays.github.io"
+SITE_URL = "https://berzerkerplays.github.io/"
+DISCORD_GUILD_ID = ""
+OFFICER_ROLE_IDS = ""
+OFFICER_USER_IDS = ""
+GITHUB_OWNER = "berzerkerplays"
+GITHUB_REPO = "berzerkerplays.github.io"
+GITHUB_BRANCH = "main"

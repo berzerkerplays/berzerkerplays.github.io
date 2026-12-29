@@ -33,7 +33,6 @@ const seeds = [
   { name: 'Destroyer2373', month: 12, day: 28 },
   { name: 'SInIsterAdamYT', month: 12, day: 28 },
   { name: 'DarkBot', month: 1, day: 1 },
-  { name: 'Alex the Top Gamer', month: 1, day: 8 },
   { name: 'Revived', month: 1, day: 8 },
   { name: 'Aspectros', month: 1, day: 13 },
   { name: 'D\u039B\u0413K \u25CE M\u039BTT\u039E\u0413', month: 1, day: 15 },
@@ -49,6 +48,7 @@ const aliases = {
   'Mr.MACARONI': ['Mr. MACARONI'],
   'Lonely Reaper': ['Lonely Reaper'],
   Aspectros: ['Aspectoes'],
+  Revived: ['Alex the Top Gamer'],
 }
 
 const members = [...tracker.rosters.champions, ...tracker.rosters.academy]

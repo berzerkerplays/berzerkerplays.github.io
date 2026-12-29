@@ -85,6 +85,8 @@ It never adds the adjustment twice.
 | `statusReason` | Free text |
 | `rank` | Clan rank label |
 | `aliases` | Extra names used for matching |
+| `altOf` | Main member id when this row is an alt account |
+| `pendingDiscord` | Show the Invite to Discord badge |
 
 `order` may list names or Pilot IDs. Unmatched rows are reported and skipped.
 
@@ -102,7 +104,7 @@ In Admin, open **Update from Screenshots**, drop many phone or PC clan member li
 
 ## Discord posts
 
-The public site never sees webhook URLs. Admin **Post Update to Discord** and **Post Season Recap to Discord** trigger the `Post to Discord` workflow. The owner must add these repository secrets in **Settings → Secrets and variables → Actions**:
+The public site never sees webhook URLs. After **Save & Publish**, Admin posts a roster update to Discord. **Post Update to Discord** and **Post Season Recap to Discord** use the same publisher: Discord officer login through the Cloudflare Worker when `public/data/auth.json` has a `workerUrl`, otherwise the GitHub Actions workflow. See `SETUP_AUTH.md`. The owner must add these repository secrets in **Settings → Secrets and variables → Actions** for the token fallback:
 
 - `DISCORD_WEBHOOK_URL` — clan update channel webhook
 - `DISCORD_HISTORY_WEBHOOK_URL` — clan history / season recap webhook

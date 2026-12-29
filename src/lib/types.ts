@@ -31,9 +31,12 @@ export interface Member {
   id: string
   name: string
   aliases?: string[]
+  altOf?: string
   pilotId: string
   discordName: string
+  discordDisplayName?: string
   discordUserId: string
+  pendingDiscord?: boolean
   joinDate: string
   trophies: number
   thoriumContributed: number
@@ -93,6 +96,21 @@ export interface SeasonIndex {
   seasons: Array<{ seasonId: string; seasonStart: string; archivedAt: string }>
 }
 
+export type LeaveReason = 'left' | 'kicked' | 'moved to Academy'
+
+export interface FormerMember extends Member {
+  leaveDate: string
+  leaveReason: LeaveReason
+  previousRoster: RosterKey
+}
+
+export interface ChangeLogEntry {
+  at: string
+  updatedBy: string
+  action: string
+  detail: string
+}
+
 export interface TrackerData {
   clanName: string
   clanTag: string
@@ -109,6 +127,9 @@ export interface TrackerData {
   season: SeasonSettings
   discordUserMap: Record<string, string>
   birthdaysOnly?: BirthdayOnly[]
+  formerMembers?: FormerMember[]
+  changeLog?: ChangeLogEntry[]
+  updatedBy?: string
   rosters: {
     champions: Member[]
     academy: Member[]
@@ -169,12 +190,15 @@ export interface UpdateEntry {
   thorium?: number
   thoriumAdjustment?: number
   discordName?: string
+  discordDisplayName?: string
   discordUserId?: string
+  pendingDiscord?: boolean
   joinDate?: string
   notes?: string
   tab?: RosterKey | 'champions' | 'academy' | 'CHAMPIONS' | 'CHOZEN ACADEMY'
   birthday?: Birthday | null
   aliases?: string[]
+  altOf?: string | null
   status?: MemberStatus
   statusStart?: string
   statusEnd?: string
@@ -186,7 +210,7 @@ export interface TrackerUpdate {
   entries?: UpdateEntry[]
   order?: string[]
   addMembers?: UpdateEntry[]
-  removeMembers?: Array<string | { pilotId?: string; name?: string }>
+  removeMembers?: Array<string | { pilotId?: string; name?: string; leaveReason?: LeaveReason; leaveDate?: string }>
   birthdaysOnly?: BirthdayOnly[]
 }
 

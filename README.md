@@ -11,7 +11,8 @@ A GitHub Pages static app. Clan data lives in `public/data/tracker.json` and is 
 - **CHAMPIONS** roster for CHOZEN, plus a separate **CHOZEN ACADEMY** reserve tab
 - Clan History, Clan Rules, birthdays, promotion flags, and player cards
 - Trophy / Thorium targets, Thorium Owed, tenure badges, and low-contributor lists
-- Officer **Admin** editor that can publish `tracker.json` with a fine-grained GitHub token
+- Officer **Admin** editor that can publish `tracker.json` with Discord sign-in or a fine-grained GitHub token
+- Alt-account tags, former members, and pending Discord invite badges
 
 ## Local development
 
@@ -33,6 +34,6 @@ In the repository settings, set **Pages → Build and deployment → Source** to
 
 ## Admin publishing
 
-Officers unlock Admin with a fine-grained personal access token scoped to `berzerkerplays/berzerkerplays.github.io` with **Contents: Read and write**. The token stays in the officer's browser `localStorage` and is never committed.
+Officers sign in with Discord after the owner deploys the Worker in `SETUP_AUTH.md`. A fine-grained personal access token scoped to `berzerkerplays/berzerkerplays.github.io` with **Contents: Read and write** remains as the owner fallback. The token stays in the officer's browser `localStorage` and is never committed.
 
 **Save & Publish to GitHub** commits `public/data/tracker.json` to `main`, which retriggers the Pages deploy.

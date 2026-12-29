@@ -21,6 +21,7 @@ export interface BirthdayListItem {
 export function collectBirthdays(data: TrackerData): BirthdayListItem[] {
   const items: BirthdayListItem[] = []
   for (const member of [...data.rosters.champions, ...data.rosters.academy]) {
+    if (member.altOf) continue
     if (member.birthday) items.push({ name: member.name, birthday: member.birthday, source: 'roster' })
   }
   for (const extra of data.birthdaysOnly ?? []) {

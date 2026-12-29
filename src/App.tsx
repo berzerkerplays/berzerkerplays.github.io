@@ -4,6 +4,7 @@ import { BirthdaysPanel } from './components/BirthdaysPanel'
 import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
 import { ClanRules } from './components/ClanRules'
+import { FormerMembers } from './components/FormerMembers'
 import { KpiBar } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
 import { PlayerCard } from './components/PlayerCard'
@@ -11,12 +12,13 @@ import { PromotionPanel } from './components/PromotionPanel'
 import { RosterTable } from './components/RosterTable'
 import { ThoriumLegends } from './components/ThoriumLegends'
 import { computeRoster, rosterTotals, seasonClock } from './lib/calculations'
-import { DRAFT_STORAGE_KEY } from './lib/github'
+import { DRAFT_STORAGE_KEY, TOKEN_STORAGE_KEY } from './lib/github'
+import { trackerToJson } from './lib/io'
 import { parseTrackerJson } from './lib/io'
 import { readPinnedMemberId, writePinnedMemberId } from './lib/pins'
 import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, SortKey, TrackerData } from './lib/types'
 
-type PublicTab = 'roster' | 'history' | 'rules'
+type PublicTab = 'roster' | 'history' | 'rules' | 'former'
 
 async function loadTracker(): Promise<TrackerData> {
   const response = await fetch(`/data/tracker.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -51,6 +53,7 @@ export default function App() {
   const [tab, setTab] = useState<PublicTab>('roster')
   const [pinnedId, setPinnedId] = useState(() => readPinnedMemberId())
   const [selected, setSelected] = useState<ComputedMember | null>(null)
+  const [adminMode, setAdminMode] = useState(() => Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)))
 
   useEffect(() => {
     loadTracker()
@@ -108,6 +111,8 @@ export default function App() {
     return <main className="p-8 text-cyan-200">Loading CHOZEN tracker…</main>
   }
 
+  const lookupMembers = [...data.rosters.champions, ...data.rosters.academy]
+
   return (
     <div className="relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6">
       <header className="panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
@@ -150,6 +155,9 @@ export default function App() {
         <button className={`btn ${tab === 'rules' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('rules')}>
           CLAN RULES
         </button>
+        <button className={`btn ${tab === 'former' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('former')}>
+          FORMER MEMBERS
+        </button>
       </div>
 
       {tab === 'roster' && (
@@ -171,7 +179,7 @@ export default function App() {
             totalTrophies={totals.trophies}
           />
 
-          <Leaderboards members={computed} />
+          <Leaderboards members={computed} lookupMembers={lookupMembers} />
           {rosterKey === 'champions' && <ThoriumLegends data={data} members={chozenRoster} />}
           <BirthdaysPanel data={data} />
           {rosterKey === 'champions' && <PromotionPanel data={data} members={chozenRoster} />}
@@ -203,6 +211,7 @@ export default function App() {
 
           <RosterTable
             members={visible}
+            lookupMembers={lookupMembers}
             seasonThoriumTarget={data.season.seasonThoriumTarget}
             prestigeTiers={data.prestigeTiers}
             emptyMessage={
@@ -222,6 +231,7 @@ export default function App() {
 
       {tab === 'history' && <ClanHistory archives={archives} />}
       {tab === 'rules' && <ClanRules markdown={data.clanRules || 'Clan rules have not been published yet.'} />}
+      {tab === 'former' && <FormerMembers members={data.formerMembers ?? []} />}
 
       <footer className="pb-8 text-center text-sm text-slate-500">
         Public clan tracker · no login · data from GitHub Pages
@@ -230,9 +240,28 @@ export default function App() {
       {selected && (
         <PlayerCard
           member={selected}
+          lookupMembers={lookupMembers}
           archives={archives}
           seasonTarget={data.season.seasonThoriumTarget}
           prestigeTiers={data.prestigeTiers}
+          adminMode={adminMode}
+          onOpenMember={(id) => {
+            const next = [...computeRoster(data.rosters.champions, data.season, clock), ...computeRoster(data.rosters.academy, data.season, clock)].find((member) => member.id === id)
+            if (next) setSelected(next)
+          }}
+          onSave={(patch) => {
+            const next = structuredClone(data)
+            for (const roster of ['champions', 'academy'] as const) {
+              const index = next.rosters[roster].findIndex((member) => member.id === selected.id)
+              if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+            }
+            next.updatedAt = new Date().toISOString()
+            localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
+            setData(next)
+            setUsingDraft(true)
+            const refreshed = [...computeRoster(next.rosters.champions, next.season, clock), ...computeRoster(next.rosters.academy, next.season, clock)].find((member) => member.id === selected.id)
+            if (refreshed) setSelected(refreshed)
+          }}
           onClose={() => setSelected(null)}
         />
       )}
@@ -241,6 +270,7 @@ export default function App() {
         <AdminPanel
           data={data}
           onClose={() => setAdminOpen(false)}
+          onUnlocked={() => setAdminMode(true)}
           onApply={(next) => {
             setData(next)
             setUsingDraft(true)

@@ -27,3 +27,6 @@ dist-ssr
 *.pem
 .env
 .env.*
+eng.traineddata
+worker/node_modules
+worker/.wrangler

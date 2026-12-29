@@ -15,8 +15,26 @@ if (actualNames.length !== 34) {
 if (JSON.stringify(actualNames) !== JSON.stringify(expectedNames)) {
   throw new Error(`Champion order mismatch:\n${actualNames.join(', ')}`)
 }
-if (!Array.isArray(tracker.rosters.academy) || tracker.rosters.academy.length !== 0) {
-  throw new Error('CHOZEN ACADEMY should start empty')
+if (!Array.isArray(tracker.rosters.academy)) {
+  throw new Error('CHOZEN ACADEMY roster is missing')
+}
+const darkBot770 = tracker.rosters.academy.find((entry) => entry.name === 'DarkBot770')
+if (!darkBot770 || darkBot770.altOf !== 'darkbot') {
+  throw new Error('DarkBot770 should be an alt of DarkBot on CHOZEN ACADEMY')
+}
+if (darkBot770.birthday) {
+  throw new Error('Alt accounts should not keep a separate birthday')
+}
+const darkMatter = tracker.rosters.champions.find((entry) => entry.id === 'd-k-m-tt')
+if (darkMatter?.altOf) {
+  throw new Error('DARK MATTER should not be marked as an alt')
+}
+const revived = tracker.rosters.champions.find((entry) => entry.name === 'Revived')
+if (!revived?.aliases?.includes('Alex the Top Gamer')) {
+  throw new Error('Revived should list Alex the Top Gamer as an alias')
+}
+if ((tracker.birthdaysOnly ?? []).some((entry) => entry.name === 'Alex the Top Gamer')) {
+  throw new Error('Alex the Top Gamer should not remain in birthdaysOnly')
 }
 
 const pilots = {
