@@ -43,7 +43,7 @@ It never adds the adjustment twice.
     },
     {
       "name": "Doge_Jab",
-      "birthday": { "month": 12, "day": 1, "unconfirmed": true, "note": "early Dec" }
+      "birthday": { "month": 12, "day": 8 }
     }
   ],
   "order": ["1PNBLE", "berzerkerplaysbr", "DΛГK ◎ MΛTTΞГ"],

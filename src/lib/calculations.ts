@@ -26,12 +26,20 @@ export function daysInclusive(fromIso: string, toIso: string): number {
   return Math.floor((localMidnight(toIso) - localMidnight(fromIso)) / DAY_MS) + 1
 }
 
-export function tenureBadge(daysInClan: number): string {
-  if (daysInClan > 730) return '🔥'
-  if (daysInClan > 365) return '🚀'
-  if (daysInClan > 100) return '⭐️'
-  return ''
+export function tenureYears(daysInClan: number): number {
+  return Math.floor(Math.max(0, daysInClan) / 365)
 }
+
+export function tenureBadge(daysInClan: number): string {
+  const years = tenureYears(daysInClan)
+  if (years <= 0) return '⭐'
+  if (years === 1) return '🔥 1Y'
+  if (years === 2) return '💎 2Y'
+  return `👑 ${years}Y`
+}
+
+export const TENURE_LEGEND =
+  'Under 1 year: ⭐. 1 year: 🔥 1Y. 2 years: 💎 2Y. 3 or more years: 👑 and the year count. Years = days ÷ 365.'
 
 export function trophyTone(value: number, target: number): Tone {
   if (target <= 0) return value >= 0 ? 'green' : 'red'

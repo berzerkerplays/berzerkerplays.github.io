@@ -247,6 +247,18 @@ export default function App() {
               writePinnedMemberId(id)
             }}
             onOpen={setSelected}
+            notesEditable={adminMode}
+            onNotesChange={(id, notes) => {
+              const next = structuredClone(data)
+              for (const roster of ['champions', 'academy'] as const) {
+                const index = next.rosters[roster].findIndex((member) => member.id === id)
+                if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], notes }
+              }
+              next.updatedAt = new Date().toISOString()
+              localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
+              setData(next)
+              setUsingDraft(true)
+            }}
           />
         </>
       )}

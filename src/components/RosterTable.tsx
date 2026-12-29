@@ -1,9 +1,8 @@
 import { altLabel } from '../lib/alts'
 import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
-import { formatJoinDate, formatNumber, memberDisplayName } from '../lib/calculations'
-import { effectiveStatus } from '../lib/status'
+import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
 import type { ComputedMember, Member } from '../lib/types'
-import { StatusChip } from './StatusChip'
+import { HelpTip } from './HelpTip'
 import { ThoriumCell } from './ThoriumCell'
 import { ThoriumIcon } from './ThoriumIcon'
 
@@ -16,6 +15,8 @@ interface Props {
   pinnedId?: string
   onPin?: (id: string) => void
   onOpen?: (member: ComputedMember) => void
+  notesEditable?: boolean
+  onNotesChange?: (id: string, notes: string) => void
 }
 
 export function RosterTable({
@@ -27,6 +28,8 @@ export function RosterTable({
   pinnedId = '',
   onPin,
   onOpen,
+  notesEditable = false,
+  onNotesChange,
 }: Props) {
   const rosterLookup = lookupMembers ?? members
   return (
@@ -37,10 +40,12 @@ export function RosterTable({
             <th></th>
             <th>#</th>
             <th>Discord Name</th>
-            <th>Status</th>
             <th>Pilot ID</th>
             <th>Join Date</th>
-            <th>Days in Clan</th>
+            <th>
+              Days in Clan
+              <HelpTip text={TENURE_LEGEND} />
+            </th>
             <th>Trophies</th>
             <th>
               <span className="thorium-amount">
@@ -54,13 +59,12 @@ export function RosterTable({
         <tbody>
           {members.length === 0 && (
             <tr>
-              <td colSpan={11} className="py-10 text-center text-slate-500">
+              <td colSpan={10} className="py-10 text-center text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
           )}
           {members.map((member) => {
-            const status = effectiveStatus(member)
             const altTag = altLabel(rosterLookup, member)
             return (
               <tr
@@ -99,7 +103,6 @@ export function RosterTable({
                       {member.birthday.unconfirmed ? ' (confirm date)' : ''}
                     </span>
                   ) : null}
-                  {status !== 'Active' ? <span className="ml-2 rounded bg-slate-700 px-2 py-0.5 text-xs">{status}</span> : null}
                   {member.pendingDiscord || (!member.discordName && !member.discordUserId) ? (
                     <span className="ml-2 rounded bg-indigo-500/20 px-2 py-0.5 text-xs text-indigo-200">Invite to Discord</span>
                   ) : null}
@@ -112,12 +115,9 @@ export function RosterTable({
                     </span>
                   ) : null}
                 </td>
-                <td>
-                  <StatusChip member={member} seasonTarget={seasonThoriumTarget} tiers={prestigeTiers} />
-                </td>
                 <td className="font-mono-num text-cyan-200">{member.pilotId || '—'}</td>
                 <td className="font-mono-num">{formatJoinDate(member.joinDate)}</td>
-                <td className="font-mono-num">
+                <td className="font-mono-num" title={TENURE_LEGEND}>
                   {member.daysInClan} {member.tenureBadge}
                 </td>
                 <td className={`font-mono-num bg-tone-${member.trophyTone} tone-${member.trophyTone}`}>
@@ -127,8 +127,17 @@ export function RosterTable({
                   <ThoriumCell member={member} seasonTarget={seasonThoriumTarget} tiers={prestigeTiers} />
                 </td>
                 <td className="font-mono-num">{member.seasonDays}</td>
-                <td className="max-w-xs truncate text-slate-300" title={member.notes}>
-                  {member.notes || '—'}
+                <td className="max-w-xs text-slate-300" title={member.notes}>
+                  {notesEditable ? (
+                    <input
+                      className="w-44"
+                      value={member.notes}
+                      placeholder="Vacation until Jan 10"
+                      onChange={(event) => onNotesChange?.(member.id, event.target.value)}
+                    />
+                  ) : (
+                    member.notes || '—'
+                  )}
                 </td>
               </tr>
             )

@@ -21,6 +21,8 @@ function MemberLabel({ member, lookupMembers }: { member: ComputedMember; lookup
   )
 }
 
+const MEDALS = ['🥇', '🥈', '🥉']
+
 function RankList({
   title,
   members,
@@ -50,7 +52,7 @@ function RankList({
         {members.map((member, index) => (
           <li key={member.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg bg-black/20 px-3 py-2">
             <span className="min-w-0 break-words">
-              <span className={`font-display mr-2 ${accent}`}>#{index + 1}</span>
+              <span className={`font-display mr-2 ${accent}`}>{MEDALS[index] ?? `#${index + 1}`}</span>
               <MemberLabel member={member} lookupMembers={lookupMembers} />
             </span>
             <span className="thorium-amount font-mono-num text-cyan-100">

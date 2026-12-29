@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { altLabel, altsOf, mainMember } from '../lib/alts'
 import { formatBirthday } from '../lib/birthdays'
-import { formatJoinDate, formatNumber, memberDisplayName } from '../lib/calculations'
+import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
 import { prestigeBadge } from '../lib/prestige'
-import { effectiveStatus } from '../lib/status'
-import type { ComputedMember, Member, MemberStatus, PrestigeTiers, SeasonArchive } from '../lib/types'
+import type { ComputedMember, Member, PrestigeTiers, SeasonArchive } from '../lib/types'
 import { BirthdayField } from './BirthdayField'
 import { HelpTip } from './HelpTip'
 import { PrestigePill } from './ThoriumCell'
@@ -59,7 +58,6 @@ export function PlayerCard({
               <p className="text-sm text-slate-400">In game: {member.ingameName}</p>
             ) : null}
             {member.aliases?.length ? <p className="text-sm text-slate-400">aka {member.aliases.join(', ')}</p> : null}
-            <p className="text-slate-400">{effectiveStatus(member)}{member.statusReason ? ` · ${member.statusReason}` : ''}</p>
             {altTag ? <p className="mt-1 text-amber-200">{altTag}{main ? ` · ${main.name}` : ''}</p> : null}
             {badge ? <div className="mt-2"><PrestigePill badge={badge} /></div> : null}
           </div>
@@ -97,17 +95,6 @@ export function PlayerCard({
               <input className="mt-1 w-full text-lg" type="date" value={draft.joinDate} onChange={(event) => setDraft({ ...draft, joinDate: event.target.value })} />
             </label>
             <BirthdayField value={draft.birthday} onChange={(birthday) => setDraft({ ...draft, birthday })} />
-            <label className="text-sm text-slate-300">
-              ✅ Status
-              <HelpTip text="Active is the normal status for a current member." />
-              <select className="mt-1 w-full text-lg" value={draft.status ?? 'Active'} onChange={(event) => setDraft({ ...draft, status: event.target.value as MemberStatus })}>
-                <option>Active</option>
-                <option>Vacation</option>
-                <option>Excused</option>
-                <option>Probation</option>
-                <option>Pending invite</option>
-              </select>
-            </label>
             <details className="sm:col-span-2 rounded-xl border border-slate-700 p-3">
               <summary className="cursor-pointer text-lg text-cyan-100">More details</summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -140,18 +127,6 @@ export function PlayerCard({
                       <option key={entry.id} value={entry.id}>{entry.discordName || entry.name}</option>
                     ))}
                   </select>
-                </label>
-                <label className="text-sm text-slate-300">
-                  Status start
-                  <input className="mt-1 w-full" type="date" value={draft.statusStart ?? ''} onChange={(event) => setDraft({ ...draft, statusStart: event.target.value })} />
-                </label>
-                <label className="text-sm text-slate-300">
-                  Status end
-                  <input className="mt-1 w-full" type="date" value={draft.statusEnd ?? ''} onChange={(event) => setDraft({ ...draft, statusEnd: event.target.value })} />
-                </label>
-                <label className="text-sm text-slate-300 sm:col-span-2">
-                  Status reason
-                  <input className="mt-1 w-full" value={draft.statusReason ?? ''} onChange={(event) => setDraft({ ...draft, statusReason: event.target.value })} />
                 </label>
                 <label className="text-sm text-slate-300 sm:col-span-2">
                   Aliases
@@ -210,7 +185,9 @@ export function PlayerCard({
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Join Date</dt>
                 <dd>
-                  {formatJoinDate(member.joinDate)} · {member.daysInClan} days {member.tenureBadge}
+                  <span title={TENURE_LEGEND}>
+                    {formatJoinDate(member.joinDate)} · {member.daysInClan} {member.tenureBadge}
+                  </span>
                 </dd>
               </div>
               <div>
