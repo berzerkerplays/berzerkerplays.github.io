@@ -1,4 +1,6 @@
 import { defaultSeasonEnd, withDerivedDailyRates } from './calculations'
+import { DEFAULT_CALENDAR_EVENTS } from './calendar'
+import { preserveCardPhotos } from './cardPhotos'
 import { normalizeMemberStatus } from './status'
 import type { TrackerData } from './types'
 
@@ -14,12 +16,17 @@ export function parseTrackerJson(text: string): TrackerData {
   if (!parsed.rosters.academy) parsed.rosters.academy = []
   if (!parsed.discordUserMap) parsed.discordUserMap = {}
   if (!parsed.birthdaysOnly) parsed.birthdaysOnly = []
+  if (!parsed.calendar?.events?.length) parsed.calendar = { events: DEFAULT_CALENDAR_EVENTS }
   if (!parsed.formerMembers) parsed.formerMembers = []
   if (!parsed.pendingInvites) parsed.pendingInvites = []
   if (!parsed.changeLog) parsed.changeLog = []
   if (!parsed.season.seasonEnd) parsed.season.seasonEnd = defaultSeasonEnd(parsed.season.seasonStart)
   parsed.season = withDerivedDailyRates(parsed.season)
-  parsed.rosters.champions = parsed.rosters.champions.map((member) => normalizeMemberStatus(member))
-  parsed.rosters.academy = parsed.rosters.academy.map((member) => normalizeMemberStatus(member))
-  return parsed
+  const honorCarryOver = (member: (typeof parsed.rosters.champions)[number]) => ({
+    ...normalizeMemberStatus(member),
+    thoriumCarryOver: Math.max(0, member.thoriumCarryOver ?? 0),
+  })
+  parsed.rosters.champions = parsed.rosters.champions.map(honorCarryOver)
+  parsed.rosters.academy = parsed.rosters.academy.map(honorCarryOver)
+  return preserveCardPhotos(parsed, parsed)
 }

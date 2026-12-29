@@ -13,9 +13,9 @@ function TargetChip({ label, trophies, thorium }: { label: string; trophies: str
   return (
     <span className="header-chip">
       <span className="header-chip-label">{label}</span>
-      <span>{trophies} 🏆</span>
+      <span>🏆 {trophies}</span>
       <span className="thorium-amount">
-        {thorium} <ThoriumIcon />
+        <ThoriumIcon /> {thorium}
       </span>
     </span>
   )
@@ -49,9 +49,9 @@ export function RosterSummary({
     <div className="roster-summary">
       <span>{rosterCount} members</span>
       <span className="thorium-amount">
-        {formatNumber(totalThorium)} <ThoriumIcon />
+        <ThoriumIcon /> {formatNumber(totalThorium)}
       </span>
-      <span>{formatNumber(totalTrophies)} 🏆</span>
+      <span>🏆 {formatNumber(totalTrophies)}</span>
       <span className="thorium-legend">
         <span className="tone-green">Season done</span>
         <span className="tone-yellow">On pace</span>

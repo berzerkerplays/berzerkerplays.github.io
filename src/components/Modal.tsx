@@ -4,10 +4,12 @@ export function Modal({
   title,
   onClose,
   children,
+  variant = 'sheet',
 }: {
   title: string
   onClose: () => void
   children: ReactNode
+  variant?: 'sheet' | 'card'
 }) {
   useEffect(() => {
     const previous = document.body.style.overflow
@@ -23,12 +25,18 @@ export function Modal({
   }, [onClose])
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
+    <div className={`modal-backdrop ${variant === 'card' ? 'modal-backdrop-card' : ''}`} onClick={onClose}>
+      <div
+        className={`modal-sheet ${variant === 'card' ? 'modal-sheet-card' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(event) => event.stopPropagation()}
+      >
         <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
           ×
         </button>
-        <h2 className="modal-title">{title}</h2>
+        {variant === 'sheet' ? <h2 className="modal-title">{title}</h2> : null}
         <div className="modal-body">{children}</div>
       </div>
     </div>

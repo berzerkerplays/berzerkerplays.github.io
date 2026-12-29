@@ -1,6 +1,8 @@
 import { altLabel } from '../lib/alts'
 import { formatNumber, lowContributors, topBy } from '../lib/calculations'
 import type { ComputedMember, Member } from '../lib/types'
+import { StackedName } from './StackedName'
+import { StatAmount } from './StatAmount'
 import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
@@ -11,12 +13,9 @@ interface Props {
 function MemberLabel({ member, lookupMembers }: { member: ComputedMember; lookupMembers: Member[] }) {
   const altTag = altLabel(lookupMembers, member)
   return (
-    <span>
-      {member.discordName ? member.discordName : <span className="italic text-slate-400">{member.name}</span>}
-      {member.discordName && member.discordName !== member.name ? (
-        <span className="ml-2 text-xs text-slate-400">{member.name}</span>
-      ) : null}
-      {altTag ? <span className="ml-2 rounded bg-amber-500/20 px-2 py-0.5 text-xs text-amber-100">{altTag}</span> : null}
+    <span className="stacked-name-wrap">
+      <StackedName member={member} />
+      {altTag ? <span className="mt-1 inline-block rounded bg-amber-500/20 px-2 py-0.5 text-xs text-amber-100">{altTag}</span> : null}
     </span>
   )
 }
@@ -41,7 +40,7 @@ function RankList({
       <h2 className="font-display text-sm tracking-[0.18em] text-slate-300">
         {title.includes('THORIUM') ? (
           <span className="thorium-amount">
-            {title} <ThoriumIcon />
+            <ThoriumIcon /> {title}
           </span>
         ) : (
           title
@@ -51,15 +50,15 @@ function RankList({
         {members.length === 0 && <li className="text-slate-500">No members yet.</li>}
         {members.map((member, index) => (
           <li key={member.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg bg-black/20 px-3 py-2">
-            <span className="min-w-0 break-words">
-              <span className={`font-display mr-2 ${accent}`}>{MEDALS[index] ?? `#${index + 1}`}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className={`font-display ${accent}`}>{MEDALS[index] ?? `#${index + 1}`}</span>
               <MemberLabel member={member} lookupMembers={lookupMembers} />
             </span>
-            <span className="thorium-amount font-mono-num text-cyan-100">
-              {value(member)}
-              {title.includes('THORIUM') ? <ThoriumIcon /> : null}
-              {title.includes('TROPHIES') ? <span aria-hidden="true">🏆</span> : null}
-            </span>
+            <StatAmount
+              className="font-mono-num text-cyan-100"
+              icon={title.includes('THORIUM') ? <ThoriumIcon /> : <span aria-hidden="true">🏆</span>}
+              value={value(member)}
+            />
           </li>
         ))}
       </ol>
@@ -87,18 +86,22 @@ export function Leaderboards({ members, lookupMembers }: Props) {
         accent="text-cyan-300"
       />
       <article className="panel rounded-2xl p-4">
-        <h2 className="font-display text-sm tracking-[0.18em] text-slate-300">LOW CONTRIBUTORS</h2>
+        <h2 className="font-display text-sm tracking-[0.18em] text-slate-300">NAUGHTY LIST 😈</h2>
         <ul className="mt-3 max-h-80 space-y-2 overflow-auto">
           {lows.length === 0 && (
             <li className="thorium-amount text-emerald-300">
-              Everyone is under 50 <ThoriumIcon /> owed.
+              Everyone is under <ThoriumIcon /> 50 owed.
             </li>
           )}
           {lows.map((member) => (
-            <li key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-red-500/10 px-3 py-2">
+            <li key={member.id} className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-red-500/10 px-3 py-2">
               <MemberLabel member={member} lookupMembers={lookup} />
-              <span className="thorium-amount font-mono-num text-red-300">
-                OWES {formatNumber(member.thoriumOwed)} <ThoriumIcon />
+              <span className="naughty-amount">
+                <StatAmount className="font-mono-num text-red-300" icon={<ThoriumIcon />} value={formatNumber(member.thoriumOwed)} />
+                {(member.thoriumCarryOver ?? 0) > 0 ? (
+                  <span className="text-xs text-red-200">Owes {formatNumber(member.thoriumCarryOver ?? 0)} from last season</span>
+                ) : null}
+                {member.naughtyManual ? <span className="text-xs text-red-200">misconduct</span> : null}
               </span>
             </li>
           ))}

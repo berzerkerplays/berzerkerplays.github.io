@@ -49,7 +49,7 @@ export function SeasonPanel({
         />
       </label>
       <label className="text-lg text-slate-200 md:col-span-2">
-        <span className="thorium-amount">Thorium goal <ThoriumIcon /></span>
+        <span className="thorium-amount"><ThoriumIcon /> Thorium goal</span>
         <div className="mt-1 flex items-center gap-2">
           <button
             className="btn btn-ghost btn-big"

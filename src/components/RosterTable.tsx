@@ -1,6 +1,7 @@
-import { isBirthdayToday } from '../lib/birthdays'
-import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
+import { formatJoinDate, formatNumber, TENURE_LEGEND } from '../lib/calculations'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
+import { StackedName } from './StackedName'
+import { StatAmount } from './StatAmount'
 import { ThoriumCell } from './ThoriumCell'
 import { ThoriumIcon } from './ThoriumIcon'
 
@@ -33,7 +34,7 @@ export function RosterTable({
             <th>Trophies</th>
             <th>
               <span className="thorium-amount">
-                Thorium <ThoriumIcon />
+                <ThoriumIcon /> Thorium
               </span>
             </th>
             <th>Season Days</th>
@@ -49,14 +50,12 @@ export function RosterTable({
             </tr>
           )}
           {members.map((member) => {
-            const ingame = member.ingameName || (member.name && member.name !== member.discordName ? member.name : '')
             return (
-              <tr key={member.id} id={`member-${member.id}`} className={isBirthdayToday(member.birthday) ? 'birthday-today' : ''}>
+              <tr key={member.id} id={`member-${member.id}`}>
                 <td className="font-mono-num text-slate-400">{member.order}</td>
-                <td className="font-semibold">
-                  <button className="text-left" type="button" onClick={() => onOpen?.(member)}>
-                    {member.discordName ? member.discordName : <span className="italic text-slate-400">{memberDisplayName(member)}</span>}
-                    {ingame ? <span className="ml-2 text-xs font-normal text-slate-400">{ingame}</span> : null}
+                <td className="roster-name-cell">
+                  <button className="stacked-name-btn" type="button" title={member.discordName || member.name} onClick={() => onOpen?.(member)}>
+                    <StackedName member={member} />
                   </button>
                 </td>
                 <td className="font-mono-num text-cyan-200">{member.pilotId || 'none'}</td>
@@ -64,12 +63,10 @@ export function RosterTable({
                 <td className="font-mono-num" title={TENURE_LEGEND}>
                   {member.daysInClan} {member.tenureBadge}
                 </td>
-                <td className={`font-mono-num bg-tone-${member.trophyTone} tone-${member.trophyTone}`}>
-                  <span className="thorium-amount">
-                    {formatNumber(member.trophies)} <span aria-hidden="true">🏆</span>
-                  </span>
+                <td className={`trophy-cell font-mono-num trophy-${member.trophyTone === 'green' ? 'met' : 'soft'}`}>
+                  <StatAmount icon={<span aria-hidden="true">🏆</span>} value={formatNumber(member.trophies)} />
                 </td>
-                <td>
+                <td className={`thorium-block thorium-block-${member.thoriumTone}`}>
                   <ThoriumCell member={member} seasonTarget={seasonThoriumTarget} archives={archives} />
                 </td>
                 <td className="font-mono-num">{member.seasonDays}</td>

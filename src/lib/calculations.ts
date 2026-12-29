@@ -126,18 +126,21 @@ export function seasonClock(season: SeasonSettings, now = new Date()): SeasonClo
   }
 }
 
+export function memberThoriumRequirement(season: SeasonSettings, carryOver = 0): number {
+  return season.seasonThoriumTarget + Math.max(0, carryOver || 0)
+}
+
 export function thoriumOwed(
   daysInClan: number,
   thoriumContributed: number,
   season: SeasonSettings,
   clock: SeasonClock,
+  carryOver = 0,
 ): number {
+  const requirement = memberThoriumRequirement(season, carryOver)
   const owedDaysTotal = Math.min(daysInClan + clock.seasonDaysLeft, clock.totalSeasonDays)
-  const rawRequired = Math.min(
-    (owedDaysTotal * season.seasonThoriumTarget) / clock.totalSeasonDays,
-    season.seasonThoriumTarget,
-  )
-  const totalRequired = Math.min(ceilThorium(rawRequired), season.seasonThoriumTarget)
+  const rawRequired = Math.min((owedDaysTotal * requirement) / clock.totalSeasonDays, requirement)
+  const totalRequired = Math.min(ceilThorium(rawRequired), requirement)
   return ceilThorium(Math.max(0, totalRequired - thoriumContributed))
 }
 
@@ -151,10 +154,16 @@ export function computeMember(
   const seasonDays = Math.min(daysInClan, clock.seasonDaysPassed)
   const rowTrophyTarget = Math.min(seasonDays * season.trophiesPerDay, season.seasonTrophyTarget)
   const rowThoriumTarget = clock.todayThoriumTarget
-  const owed = thoriumOwed(daysInClan, member.thoriumContributed, season, clock)
+  const carryOver = Math.max(0, member.thoriumCarryOver ?? 0)
+  const requirement = memberThoriumRequirement(season, carryOver)
+  const owed = thoriumOwed(daysInClan, member.thoriumContributed, season, clock, carryOver)
   const tTone = trophyTone(member.trophies, rowTrophyTarget)
-  const hTone = thoriumTone(member.thoriumContributed, season.seasonThoriumTarget, clock.todayThoriumTarget)
-  const lowContributor = owed >= 50 && !isExemptFromOwed(member, clock.todayIso)
+  const todayRequirement = Math.min(
+    ceilThorium((clock.seasonDaysPassed * requirement) / Math.max(1, clock.totalSeasonDays)),
+    requirement,
+  )
+  const hTone = thoriumTone(member.thoriumContributed, requirement, todayRequirement)
+  const lowContributor = (owed >= 50 || Boolean(member.naughtyManual)) && !isExemptFromOwed(member, clock.todayIso)
   return {
     ...member,
     order,

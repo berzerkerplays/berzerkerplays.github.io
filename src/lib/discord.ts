@@ -14,8 +14,8 @@ export function buildDiscordReminder(data: TrackerData, roster: ComputedMember[]
     '⚔️ **BERZ GANG THORIUM UPDATE** ⚔️',
     '',
     lows.length
-      ? 'Low contributors owing **50+ Thorium**:'
-      : 'No low contributors owing 50+ Thorium. Clan is caught up. 🔥',
+      ? 'Naughty List 😈 owing **50+ Thorium**:'
+      : 'Naughty List is empty. Clan is caught up. 🔥',
     ...lows.map(
       (member) =>
         `${mentionFor(member, data.discordUserMap)} **OWES ${formatNumber(member.thoriumOwed)}**`,

@@ -1,3 +1,4 @@
+import { attachKnownCardPhoto, preserveCardPhotos } from './cardPhotos'
 import { emptyMember, todayIso } from './calculations'
 import { applyInGameThorium } from './thorium'
 import type { ChangeLogEntry, FormerMember, LeaveReason, Member, RosterKey, TrackerData } from './types'
@@ -55,7 +56,7 @@ export function retireMember(
       previousRoster: roster,
     }
     next.formerMembers.push(former)
-    return next
+    return preserveCardPhotos(data, next)
   }
   throw new Error('Member not found')
 }
@@ -70,14 +71,16 @@ export function restorePendingInvite(
   const index = (next.pendingInvites ?? []).findIndex((member) => member.id === memberId)
   if (index < 0) throw new Error('Pending invite not found')
   const [member] = next.pendingInvites!.splice(index, 1)
-  next.rosters[roster].push({
-    ...member,
-    joinDate,
-    status: 'Active',
-    statusReason: undefined,
-    pendingDiscord: false,
-  })
-  return next
+  next.rosters[roster].push(
+    attachKnownCardPhoto(data, {
+      ...member,
+      joinDate,
+      status: 'Active',
+      statusReason: undefined,
+      pendingDiscord: false,
+    }),
+  )
+  return preserveCardPhotos(data, next)
 }
 
 export function denyPendingInvite(data: TrackerData, memberId: string): TrackerData {
@@ -109,8 +112,8 @@ export function restoreFormerMember(data: TrackerData, memberId: string): Tracke
   if (index < 0) throw new Error('Former member not found')
   const [former] = next.formerMembers!.splice(index, 1)
   const { leaveDate: _leaveDate, leaveReason: _leaveReason, previousRoster, ...member } = former
-  next.rosters[previousRoster || 'champions'].push(member)
-  return next
+  next.rosters[previousRoster || 'champions'].push(attachKnownCardPhoto(data, member))
+  return preserveCardPhotos(data, next)
 }
 
 export function appendChangeLog(data: TrackerData, updatedBy: string, action: string, detail: string): TrackerData {

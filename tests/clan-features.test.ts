@@ -40,6 +40,9 @@ describe('season archive', () => {
     expect(dark?.trophies).toBe(0)
     expect(dark?.thoriumAdjustment).toBe(8500)
     expect(dark?.thoriumContributed).toBe(8500)
+    expect(dark?.thoriumCarryOver).toBe(0)
+    const king = next.rosters.champions.find((member) => member.name === 'THEKING11')
+    expect(king?.thoriumCarryOver).toBe(2500)
   })
 
   it('keeps former CHOZEN members in the season standings', () => {

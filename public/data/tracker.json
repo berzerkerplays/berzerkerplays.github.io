@@ -858,5 +858,54 @@
       "detail": "Published by [BERZ] BERZERKER"
     }
   ],
-  "updatedBy": "[BERZ] BERZERKER"
+  "updatedBy": "[BERZ] BERZERKER",
+  "calendar": {
+    "events": [
+      {
+        "id": "clan-meeting",
+        "title": "Clan Meeting Trophy Count!",
+        "type": "meeting",
+        "repeat": "weekly",
+        "weekdays": [
+          3,
+          5
+        ],
+        "time": "15:10",
+        "timeZone": "America/Los_Angeles"
+      },
+      {
+        "id": "officer-meeting",
+        "title": "Officer Meeting",
+        "type": "officer",
+        "repeat": "weekly",
+        "weekdays": [
+          5
+        ],
+        "time": "16:00",
+        "timeZone": "America/Los_Angeles"
+      },
+      {
+        "id": "livestream-extermination",
+        "title": "BERZ Livestream Extermination",
+        "type": "livestream",
+        "repeat": "weekly",
+        "weekdays": [
+          3
+        ],
+        "time": "18:00",
+        "timeZone": "America/Los_Angeles"
+      },
+      {
+        "id": "livestream",
+        "title": "BERZ Livestream",
+        "type": "livestream",
+        "repeat": "weekly",
+        "weekdays": [
+          6
+        ],
+        "time": "08:00",
+        "timeZone": "America/Los_Angeles"
+      }
+    ]
+  }
 }
