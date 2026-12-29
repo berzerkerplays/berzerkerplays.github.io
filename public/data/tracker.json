@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2026-12-29T05:28:41.223Z",
+  "updatedAt": "2026-12-29T05:28:55.957Z",
   "season": {
     "seasonStart": "2026-11-30",
     "seasonEnd": "2027-01-01",
@@ -174,7 +174,18 @@
         "status": "Active",
         "rank": "Main",
         "consecutiveGreenSeasons": 0,
-        "cardPhoto": "/img/cards/1PNBLE.webp?v=1798522121223"
+        "cardPhoto": "/img/cards/1PNBLE.webp?v=1798522121223",
+        "order": 2,
+        "daysInClan": 469,
+        "tenureBadge": "🔥 1Y",
+        "seasonDays": 29,
+        "thoriumOwed": 0,
+        "rowTrophyTarget": 1682,
+        "rowThoriumTarget": 3300,
+        "trophyTone": "green",
+        "thoriumTone": "green",
+        "onTrack": true,
+        "lowContributor": false
       },
       {
         "id": "d-k-m-tt",
@@ -835,7 +846,13 @@
       "detail": "Saved the clan list"
     },
     {
-      "at": "2026-12-29T05:26:43.573Z",
+      "at": "2026-12-29T05:28:55.856Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2026-12-29T05:28:55.957Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Published by [BERZ] BERZERKER"
