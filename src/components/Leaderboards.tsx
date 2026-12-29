@@ -58,6 +58,7 @@ function RankList({
             <span className="thorium-amount font-mono-num text-cyan-100">
               {value(member)}
               {title.includes('THORIUM') ? <ThoriumIcon /> : null}
+              {title.includes('TROPHIES') ? <span aria-hidden="true">🏆</span> : null}
             </span>
           </li>
         ))}

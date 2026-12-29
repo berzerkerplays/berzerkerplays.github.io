@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { Member } from '../lib/types'
 import { BirthdayField } from './BirthdayField'
-import { HelpTip } from './HelpTip'
 
 export function SimpleMemberEditor({
   member,
@@ -18,22 +17,18 @@ export function SimpleMemberEditor({
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="text-sm text-slate-300">
         💬 Discord Username
-        <HelpTip text="The Discord name this player uses." />
         <input className="mt-1 w-full text-lg" value={draft.discordName} onChange={(event) => setDraft({ ...draft, discordName: event.target.value })} />
       </label>
       <label className="text-sm text-slate-300">
         🆔 Discord User ID
-        <HelpTip text="The long Discord number used to tag this player." />
         <input className="mt-1 w-full text-lg" value={draft.discordUserId} onChange={(event) => setDraft({ ...draft, discordUserId: event.target.value })} />
       </label>
       <label className="text-sm text-slate-300">
         🎮 Pilot ID
-        <HelpTip text="The 6-character War Robots ID used to match screenshots." />
         <input className="mt-1 w-full text-lg" value={draft.pilotId} onChange={(event) => setDraft({ ...draft, pilotId: event.target.value })} />
       </label>
       <label className="text-sm text-slate-300">
         📅 Join Date
-        <HelpTip text="The day this player joined the clan." />
         <input className="mt-1 w-full text-lg" type="date" value={draft.joinDate} onChange={(event) => setDraft({ ...draft, joinDate: event.target.value })} />
       </label>
       <BirthdayField value={draft.birthday} onChange={(birthday) => setDraft({ ...draft, birthday })} />
@@ -42,7 +37,6 @@ export function SimpleMemberEditor({
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm text-slate-300">
             In-game name
-            <HelpTip text="Optional. If blank, the Discord username is used." />
             <input className="mt-1 w-full" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
           </label>
           <label className="text-sm text-slate-300">

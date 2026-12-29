@@ -3,7 +3,6 @@ import { todayIso } from '../lib/calculations'
 import { createMember, findDuplicate, isValidPilotId } from '../lib/members'
 import type { Birthday, Member, RosterKey, TrackerData } from '../lib/types'
 import { BirthdayField } from './BirthdayField'
-import { HelpTip } from './HelpTip'
 
 interface Props {
   data: TrackerData
@@ -77,28 +76,23 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
     <div className="grid gap-3 rounded-xl bg-black/20 p-3 md:grid-cols-2">
       <label className="text-sm text-slate-300">
         💬 Discord Username
-        <HelpTip text="The Discord name this player uses." />
         <input className="mt-1 w-full text-lg" value={form.discordName} onChange={(event) => setForm({ ...form, discordName: event.target.value })} />
       </label>
       <label className="text-sm text-slate-300">
         🆔 Discord User ID
-        <HelpTip text="The long Discord number used to tag this player." />
         <input className="mt-1 w-full text-lg" value={form.discordUserId} onChange={(event) => setForm({ ...form, discordUserId: event.target.value })} />
       </label>
       <label className="text-sm text-slate-300">
         🎮 Pilot ID
-        <HelpTip text="The 6-character War Robots ID used to match screenshots." />
         <input className="mt-1 w-full text-lg" value={form.pilotId} onChange={(event) => setForm({ ...form, pilotId: event.target.value })} placeholder="6 characters" />
       </label>
       <label className="text-sm text-slate-300">
         📅 Join Date
-        <HelpTip text="The day this player joined. Today is filled in for you." />
         <input className="mt-1 w-full text-lg" type="date" value={form.joinDate} onChange={(event) => setForm({ ...form, joinDate: event.target.value })} />
       </label>
       <BirthdayField value={form.birthday} onChange={(birthday) => setForm({ ...form, birthday })} />
       <label className="text-sm text-slate-300">
         🛡️ Clan
-        <HelpTip text="CHOZEN is the main clan. Academy is the reserve clan." />
         <select className="mt-1 w-full text-lg" value={form.clan} onChange={(event) => setForm({ ...form, clan: event.target.value as RosterKey })}>
           <option value="champions">CHOZEN</option>
           <option value="academy">CHOZEN ACADEMY</option>
@@ -109,7 +103,6 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <label className="text-sm text-slate-300">
             In-game name
-            <HelpTip text="Optional. If blank, the Discord username is used." />
             <input className="mt-1 w-full" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
           </label>
           <label className="text-sm text-slate-300">
@@ -150,7 +143,7 @@ export function AddMemberForm({ data, roster, onAdd, onStatus }: Props) {
         </div>
       </details>
       <div className="md:col-span-2">
-        <button className="btn btn-gold btn-big" type="button" onClick={submit}>
+        <button className="btn btn-green btn-big" type="button" onClick={submit}>
           ➕ Add member
         </button>
       </div>

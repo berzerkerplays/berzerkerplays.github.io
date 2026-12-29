@@ -10,6 +10,7 @@ export type MemberStatus = 'Active' | 'Vacation' | 'Excused' | 'Probation' | 'Pe
 
 export interface SeasonSettings {
   seasonStart: string
+  seasonEnd: string
   trophiesPerDay: number
   thoriumPerDay: number
   seasonTrophyTarget: number

@@ -54,9 +54,28 @@ export function thoriumTone(contributed: number, target: number, owed: number): 
   return trophyTone(contributed, target)
 }
 
+export function seasonStartInstant(seasonStart: string): number {
+  const [year, month, day] = seasonStart.split('-').map(Number)
+  return Date.UTC(year, month - 1, day + 1)
+}
+
+export function seasonEndInstant(seasonEnd: string): number {
+  const [year, month, day] = seasonEnd.split('-').map(Number)
+  return Date.UTC(year, month - 1, day)
+}
+
+export function defaultSeasonEnd(seasonStart: string): string {
+  return new Date(seasonStartInstant(seasonStart) + 31 * DAY_MS).toISOString().slice(0, 10)
+}
+
+export function resolvedSeasonEnd(season: SeasonSettings): string {
+  return season.seasonEnd || defaultSeasonEnd(season.seasonStart)
+}
+
 export function seasonLengthDays(season: SeasonSettings): number {
-  if (season.thoriumPerDay > 0) return Math.max(1, Math.round(season.seasonThoriumTarget / season.thoriumPerDay))
-  return 30
+  const start = seasonStartInstant(season.seasonStart)
+  const end = seasonEndInstant(resolvedSeasonEnd(season))
+  return Math.max(1, Math.round((end - start) / DAY_MS))
 }
 
 export function withDerivedDailyRates(season: SeasonSettings, days = seasonLengthDays(season)): SeasonSettings {
@@ -70,8 +89,13 @@ export function withDerivedDailyRates(season: SeasonSettings, days = seasonLengt
 
 export function seasonClock(season: SeasonSettings, now = new Date()): SeasonClock {
   const today = todayIso(now)
-  const seasonDaysPassed = Math.max(0, daysInclusive(season.seasonStart, today))
-  const totalSeasonDays = Math.ceil(season.seasonThoriumTarget / season.thoriumPerDay)
+  const start = seasonStartInstant(season.seasonStart)
+  const end = seasonEndInstant(resolvedSeasonEnd(season))
+  const totalSeasonDays = seasonLengthDays(season)
+  const nowMs = now.getTime()
+  let seasonDaysPassed = 0
+  if (nowMs >= end) seasonDaysPassed = totalSeasonDays
+  else if (nowMs > start) seasonDaysPassed = Math.min(totalSeasonDays, Math.floor((nowMs - start) / DAY_MS) + 1)
   const seasonDaysLeft = Math.max(0, totalSeasonDays - seasonDaysPassed)
   return {
     todayIso: today,

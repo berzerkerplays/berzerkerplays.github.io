@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { formatBirthday, parseBirthdayInput } from '../lib/birthdays'
 import type { Birthday } from '../lib/types'
-import { HelpTip } from './HelpTip'
 
 export function BirthdayField({
   value,
@@ -21,7 +20,6 @@ export function BirthdayField({
   return (
     <label className="block text-sm text-slate-300">
       🎂 Birthday
-      <HelpTip text="Optional. Type a date like Jan 15." />
       <input
         className="mt-1 w-full text-lg"
         value={text}

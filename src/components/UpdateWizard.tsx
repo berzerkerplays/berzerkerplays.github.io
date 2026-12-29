@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { applyReviewRows, buildReviewRows, type ReviewRow } from '../lib/screenshotApply'
 import type { TrackerData } from '../lib/types'
-import { HelpTip } from './HelpTip'
 
 interface Props {
   data: TrackerData
@@ -82,7 +81,6 @@ export function UpdateWizard({
       {step === 1 && (
         <div className="space-y-4">
           <p className="text-lg">📸 Add screenshots from a phone or computer. You can add more than one.</p>
-          <HelpTip text="Choose clan member list pictures. The tracker reads the numbers for you." />
           <label
             className="block cursor-pointer rounded-2xl border border-dashed border-cyan-500/40 bg-black/20 px-4 py-10 text-center text-xl"
             onDragOver={(event) => event.preventDefault()}
@@ -109,7 +107,6 @@ export function UpdateWizard({
       {step === 2 && (
         <div className="space-y-3">
           <p className="text-lg">✅ Check changes. Green means matched. Red means look again.</p>
-          <HelpTip text="Green rows matched a player. Red rows need a closer look before publishing." />
           <ul className="space-y-2">
             {rows.map((row) => {
               const member = members.find((entry) => entry.id === row.memberId)

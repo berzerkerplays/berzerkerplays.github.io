@@ -7,8 +7,8 @@ import {
   TOKEN_STORAGE_KEY,
   validateGithubToken,
 } from '../lib/github'
-import { csvToRosters, downloadFile, parseTrackerJson, trackerToCsv, trackerToJson } from '../lib/io'
-import { appendChangeLog, restoreFormerMember, restorePendingInvite, retireMember } from '../lib/members'
+import { parseTrackerJson, trackerToJson } from '../lib/io'
+import { appendChangeLog, restorePendingInvite, retireMember } from '../lib/members'
 import {
   createBackendPublisher,
   fetchOfficerSession,
@@ -24,10 +24,8 @@ import { todayIso } from '../lib/calculations'
 import { fetchPreviousTrackerJson } from '../lib/undo'
 import { AddMemberForm } from './AddMemberForm'
 import { BirthdayField } from './BirthdayField'
-import { HelpTip } from './HelpTip'
 import { UpdateWizard } from './UpdateWizard'
 import { ChangeLog } from './ChangeLog'
-import { FormerMembers } from './FormerMembers'
 import { PendingInvites } from './PendingInvites'
 import { ScreenshotUpdater } from './ScreenshotUpdater'
 import { SimpleMemberEditor } from './SimpleMemberEditor'
@@ -40,7 +38,7 @@ interface Props {
   onUnlocked?: () => void
 }
 
-type AdminTab = 'roster' | 'bulk' | 'screenshots' | 'season' | 'discord' | 'reminder' | 'hub' | 'former' | 'changelog' | 'backup'
+type AdminTab = 'roster' | 'bulk' | 'screenshots' | 'season' | 'discord' | 'reminder' | 'hub' | 'changelog'
 
 export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY) ?? '')
@@ -65,7 +63,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
   const [wizardOpen, setWizardOpen] = useState(false)
   const [undoReady, setUndoReady] = useState(false)
   const [confirmEndSeason, setConfirmEndSeason] = useState(false)
-  const [simpleAction, setSimpleAction] = useState<'add' | 'edit' | 'remove' | 'birthday' | 'season' | ''>('')
+  const [simpleAction, setSimpleAction] = useState<'add' | 'edit' | 'remove' | 'season' | ''>('')
   const [pickedId, setPickedId] = useState('')
   const [askDiscordPost, setAskDiscordPost] = useState(false)
   const [discordRunStatus, setDiscordRunStatus] = useState<DiscordRunStatus | ''>('')
@@ -353,7 +351,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               onClick={() => {
                 setLocalMode(true)
                 onUnlocked?.()
-                setStatus('Local edit mode: export JSON or CSV. Publishing still needs a token.')
+                setStatus('Local edit mode. Publishing still needs a token.')
               }}
               type="button"
             >
@@ -380,7 +378,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 ? `Signed in as ${officerName()}`
                 : unlocked
                   ? 'Token unlocked · publishes to GitHub main'
-                  : 'Local testing mode · export JSON without a token'}
+                  : 'Local testing mode · edits stay in this browser'}
             </p>
             {session.officer ? (
               <div className="mt-2 flex items-center gap-2 text-sm text-cyan-100">
@@ -399,7 +397,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           <div className="flex flex-wrap gap-2">
             <button className="btn btn-cyan btn-big" disabled={busy || (!unlocked && !session.signedIn)} onClick={saveAndPublish} type="button">
               ✅ Update Site
-              <HelpTip text="Saves the clan list to the website. It does not post to Discord." />
             </button>
             <button
               className="btn btn-gold btn-big"
@@ -408,7 +405,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               onClick={postToDiscordNow}
             >
               📣 Post to Discord
-              <HelpTip text="Sends the current clan update to Discord." />
             </button>
           </div>
           <button className="admin-close" onClick={onClose} type="button" aria-label="Close">
@@ -432,10 +428,9 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
         <section className="panel space-y-4 rounded-2xl p-4">
           <button className="btn btn-cyan btn-big w-full" type="button" onClick={() => setWizardOpen(true)}>
             📸 Update Clan
-            <HelpTip text="Add screenshots, check the changes, then publish." />
           </button>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <button className="btn btn-gold btn-big" type="button" onClick={() => setSimpleAction('add')}>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <button className="btn btn-green btn-big" type="button" onClick={() => setSimpleAction('add')}>
               ➕ Add member
             </button>
             <button className="btn btn-gold btn-big" type="button" onClick={() => setSimpleAction('edit')}>
@@ -444,13 +439,9 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
             <button className="btn btn-danger btn-big" type="button" onClick={() => setSimpleAction('remove')}>
               ➖ Remove member
             </button>
-            <button className="btn btn-gold btn-big" type="button" onClick={() => setSimpleAction('birthday')}>
-              🎂 Birthdays
-            </button>
           </div>
           <button className="btn btn-ghost btn-big" type="button" onClick={() => setSimpleAction(simpleAction === 'season' ? '' : 'season')}>
             📅 Season
-            <HelpTip text="Set the season start date and the Thorium and trophy goals." />
           </button>
           {simpleAction === 'add' ? (
             <AddMemberForm
@@ -465,11 +456,10 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               }}
             />
           ) : null}
-          {simpleAction === 'edit' || simpleAction === 'remove' || simpleAction === 'birthday' ? (
+          {simpleAction === 'edit' || simpleAction === 'remove' ? (
             <div className="space-y-3 rounded-xl bg-black/20 p-3">
               <label className="block text-lg">
                 Pick a player
-                <HelpTip text="Choose the player you want to change." />
                 <select className="mt-2 w-full text-lg" value={pickedId} onChange={(event) => setPickedId(event.target.value)}>
                   <option value="">Choose a player</option>
                   {[...draft.rosters.champions, ...draft.rosters.academy].map((member) => (
@@ -477,20 +467,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                   ))}
                 </select>
               </label>
-              {simpleAction === 'birthday' && pickedId ? (
-                <BirthdayField
-                  value={[...draft.rosters.champions, ...draft.rosters.academy].find((member) => member.id === pickedId)?.birthday}
-                  onChange={(birthday) => {
-                    updateDraft((next) => {
-                      for (const roster of ['champions', 'academy'] as RosterKey[]) {
-                        const member = next.rosters[roster].find((entry) => entry.id === pickedId)
-                        if (member) member.birthday = birthday
-                      }
-                    })
-                    setStatus('Birthday saved in the editor. Tap Update Site to keep it.')
-                  }}
-                />
-              ) : null}
               {simpleAction === 'remove' && pickedId ? (
                 <button
                   className="btn btn-danger btn-big"
@@ -499,7 +475,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                     setDraft((current) => retireMember(current, pickedId, leaveReason))
                     setSimpleAction('')
                     setPickedId('')
-                    setStatus('Player moved to Former members. Tap Update Site to keep it.')
+                    setStatus('Player removed from the roster. Tap Update Site to keep it.')
                   }}
                 >
                   Remove this player
@@ -525,7 +501,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           ) : null}
           <button className="btn btn-ghost btn-big" type="button" onClick={() => setMoreOpen((value) => !value)}>
             {moreOpen ? 'Hide more tools' : 'More tools'}
-            <HelpTip text="Opens extra tools like backup, Discord IDs, and the full roster editor." />
           </button>
         </section>
 
@@ -554,9 +529,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               ['discord', 'Discord IDs'],
               ['reminder', 'Discord Reminder'],
               ['hub', 'Hub / Rules'],
-              ['former', 'Former Members'],
               ['changelog', 'Change Log'],
-              ['backup', 'Backup'],
             ] as [AdminTab, string][]
           ).map(([key, label]) => (
             <button
@@ -819,7 +792,7 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
           <section className="panel grid gap-3 rounded-2xl p-4 md:grid-cols-2">
             <label className="text-sm text-slate-300">
               📅 Season Start
-              <HelpTip text="The first day of this season." />
+              <span className="mt-1 block text-xs text-slate-400">Starts the next day at 00:00 UTC.</span>
               <input
                 className="mt-1 w-full text-lg"
                 type="date"
@@ -827,13 +800,28 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                 onChange={(event) =>
                   updateDraft((next) => {
                     next.season.seasonStart = event.target.value
+                    next.season = withDerivedDailyRates(next.season)
+                  })
+                }
+              />
+            </label>
+            <label className="text-sm text-slate-300">
+              📅 Season End
+              <span className="mt-1 block text-xs text-slate-400">Ends at 00:00 UTC on this date.</span>
+              <input
+                className="mt-1 w-full text-lg"
+                type="date"
+                value={draft.season.seasonEnd || ''}
+                onChange={(event) =>
+                  updateDraft((next) => {
+                    next.season.seasonEnd = event.target.value
+                    next.season = withDerivedDailyRates(next.season)
                   })
                 }
               />
             </label>
             <label className="text-sm text-slate-300">
               <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /> Thorium per Season
-              <HelpTip text="The Thorium goal for the whole season. Daily Thorium is this number divided by the season length." />
               <input
                 className="mt-1 w-full text-lg"
                 type="number"
@@ -849,7 +837,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
             </label>
             <label className="text-sm text-slate-300">
               🏆 Trophies per Season
-              <HelpTip text="The trophy goal for the whole season. Daily trophies are this number divided by the season length." />
               <input
                 className="mt-1 w-full text-lg"
                 type="number"
@@ -876,7 +863,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
               </p>
               <button className="btn btn-gold btn-big" type="button" onClick={() => setConfirmEndSeason(true)}>
                 End Season
-                <HelpTip text="Use this only when the season is over." />
               </button>
               {confirmEndSeason ? (
                 <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
@@ -1099,74 +1085,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
         ) : null}
 
         {moreOpen && tab === 'changelog' && <ChangeLog entries={draft.changeLog ?? []} />}
-
-        {moreOpen && tab === 'former' && (
-          <FormerMembers
-            members={draft.formerMembers ?? []}
-            admin
-            onRestore={(id) => setDraft((current) => restoreFormerMember(current, id))}
-          />
-        )}
-
-        {moreOpen && tab === 'backup' && (
-          <section className="panel space-y-3 rounded-2xl p-4">
-            <div className="flex flex-wrap gap-2">
-              <button
-                className="btn btn-cyan"
-                onClick={() => downloadFile('berz-gang-tracker.json', trackerToJson(draft), 'application/json')}
-                type="button"
-              >
-                Export JSON
-              </button>
-              <button
-                className="btn btn-cyan"
-                onClick={() => downloadFile('berz-gang-tracker.csv', trackerToCsv(draft), 'text/csv')}
-                type="button"
-              >
-                Export CSV
-              </button>
-            </div>
-            <label className="block text-sm uppercase tracking-[0.12em] text-slate-400">
-              Import JSON
-              <input
-                className="mt-1 block w-full"
-                type="file"
-                accept="application/json"
-                onChange={async (event) => {
-                  const file = event.target.files?.[0]
-                  if (!file) return
-                  try {
-                    setDraft(parseTrackerJson(await file.text()))
-                    setStatus('JSON imported into the editor.')
-                  } catch (error) {
-                    setStatus(error instanceof Error ? error.message : 'JSON import failed')
-                  }
-                }}
-              />
-            </label>
-            <label className="block text-sm uppercase tracking-[0.12em] text-slate-400">
-              Import CSV
-              <input
-                className="mt-1 block w-full"
-                type="file"
-                accept=".csv,text/csv"
-                onChange={async (event) => {
-                  const file = event.target.files?.[0]
-                  if (!file) return
-                  try {
-                    const rosters = csvToRosters(await file.text())
-                    updateDraft((next) => {
-                      next.rosters = rosters
-                    })
-                    setStatus('CSV imported into the editor.')
-                  } catch (error) {
-                    setStatus(error instanceof Error ? error.message : 'CSV import failed')
-                  }
-                }}
-              />
-            </label>
-          </section>
-        )}
 
         {status && <p className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 text-cyan-100">{status}</p>}
       </div>
