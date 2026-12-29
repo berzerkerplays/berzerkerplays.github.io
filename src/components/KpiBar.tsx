@@ -52,6 +52,11 @@ export function RosterSummary({
         {formatNumber(totalThorium)} <ThoriumIcon />
       </span>
       <span>{formatNumber(totalTrophies)} 🏆</span>
+      <span className="thorium-legend">
+        <span className="tone-green">Season done</span>
+        <span className="tone-yellow">On pace</span>
+        <span className="tone-red">Behind</span>
+      </span>
     </div>
   )
 }

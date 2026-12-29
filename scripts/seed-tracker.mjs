@@ -114,9 +114,9 @@ const tracker = {
     seasonStart: '2026-11-30',
     seasonEnd: '2027-01-01',
     trophiesPerDay: 58,
-    thoriumPerDay: 145,
+    thoriumPerDay: 150,
     seasonTrophyTarget: 1800,
-    seasonThoriumTarget: 4500,
+    seasonThoriumTarget: 3500,
   },
   discordUserMap,
   rosters: {

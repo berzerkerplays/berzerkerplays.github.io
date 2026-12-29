@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeRoster, lowContributors, seasonClock } from '../src/lib/calculations'
 import { parseTrackerJson } from '../src/lib/io'
-import { isReadyForPromotion } from '../src/lib/promotion'
 import { buildSeasonArchive, resetSeasonStats } from '../src/lib/seasons'
 import { effectiveStatus, isExemptFromOwed } from '../src/lib/status'
 import type { TrackerData } from '../src/lib/types'
@@ -39,8 +38,8 @@ describe('season archive', () => {
     const next = resetSeasonStats(tracker, '2026-12-30')
     const dark = next.rosters.champions.find((member) => member.name === 'DΛГK ◎ MΛTTΞГ')
     expect(dark?.trophies).toBe(0)
-    expect(dark?.thoriumAdjustment).toBe(7500)
-    expect(dark?.thoriumContributed).toBe(7500)
+    expect(dark?.thoriumAdjustment).toBe(8500)
+    expect(dark?.thoriumContributed).toBe(8500)
   })
 
   it('keeps former CHOZEN members in the season standings', () => {
@@ -73,15 +72,5 @@ describe('academy stays separate', () => {
     )
     expect(parsed.rosters.champions.some((member) => member.name === 'Reserve Pilot')).toBe(false)
     expect(parsed.rosters.academy).toHaveLength(1)
-  })
-})
-
-describe('promotion', () => {
-  it('flags members who meet the configured goals', () => {
-    const clock = seasonClock(tracker.season, new Date('2026-12-29T12:00:00'))
-    const roster = computeRoster(tracker.rosters.champions, tracker.season, clock)
-    const epsilon = roster.find((member) => member.name === 'EPSILON')!
-    const readyMember = { ...epsilon, consecutiveGreenSeasons: 1 }
-    expect(isReadyForPromotion(readyMember, tracker)).toBe(true)
   })
 })

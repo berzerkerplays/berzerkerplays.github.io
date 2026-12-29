@@ -150,6 +150,82 @@ async function requireOfficer(request, env) {
   return session
 }
 
+async function assertOfficerRole(session, env) {
+  if (splitList(env.OFFICER_USER_IDS).includes(session.id)) return
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID) return
+  const response = await fetch(`https://discord.com/api/guilds/${env.DISCORD_GUILD_ID}/members/${session.id}`, {
+    headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
+  })
+  if (!response.ok) throw new Error('Officer role check failed')
+  const member = await response.json()
+  if (!isOfficer({ id: session.id }, member, env)) throw new Error('This Discord account is not an officer')
+}
+
+function bytesToBase64(bytes) {
+  let binary = ''
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte)
+  })
+  return btoa(binary)
+}
+
+async function putBinaryFile(env, path, bytes, message) {
+  let sha
+  try {
+    const current = await github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}?ref=${env.GITHUB_BRANCH}`)
+    sha = current.sha
+  } catch {
+    sha = undefined
+  }
+  return github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message,
+      content: bytesToBase64(bytes),
+      sha,
+      branch: env.GITHUB_BRANCH,
+    }),
+  })
+}
+
+async function deleteRepoFile(env, path, message) {
+  try {
+    const current = await github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}?ref=${env.GITHUB_BRANCH}`)
+    await github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, sha: current.sha, branch: env.GITHUB_BRANCH }),
+    })
+  } catch {
+    // Missing files are already gone.
+  }
+}
+
+function decodeBase64(text) {
+  const binary = atob(text)
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
+  return bytes
+}
+
+function imageKind(bytes) {
+  if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+    return 'webp'
+  }
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpg'
+  return ''
+}
+
+function findMember(tracker, memberId, pilotId) {
+  const lists = [tracker.rosters?.champions || [], tracker.rosters?.academy || []]
+  for (const list of lists) {
+    const member = list.find((entry) => entry.id === memberId || (pilotId && String(entry.pilotId || '').toUpperCase() === pilotId))
+    if (member) return member
+  }
+  return null
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -251,6 +327,45 @@ export default {
           await putFile(env, file.path, file.contents, `${file.message} (Updated by ${updatedBy})`)
         }
         return json({ ok: true, url: result.commit?.html_url, updatedBy }, 200, origin, allowed)
+      }
+
+      if (url.pathname === '/api/card-photo' && request.method === 'POST') {
+        if (origin && origin !== allowed) return json({ error: 'Origin not allowed' }, 403, origin, allowed)
+        const officer = await requireOfficer(request, env)
+        await assertOfficerRole(officer, env)
+        const payload = await request.json()
+        const pilotId = String(payload.pilotId || '').trim().toUpperCase()
+        const memberId = String(payload.memberId || '').trim()
+        if (!/^[A-Z0-9]{6}$/.test(pilotId)) return json({ error: 'Pilot ID must be 6 letters or numbers.' }, 400, origin, allowed)
+        const trackerResponse = await github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/public/data/tracker.json?ref=${env.GITHUB_BRANCH}`)
+        const trackerText = new TextDecoder().decode(Uint8Array.from(atob(String(trackerResponse.content || '').replace(/\n/g, '')), (c) => c.charCodeAt(0)))
+        const tracker = JSON.parse(trackerText)
+        const member = findMember(tracker, memberId, pilotId)
+        if (!member) return json({ error: 'Player not found.' }, 404, origin, allowed)
+        const updatedBy = officer.globalName || officer.username
+        if (payload.remove) {
+          const previous = String(member.cardPhoto || '')
+          const previousPath = previous.startsWith('/img/cards/') ? `public${previous.split('?')[0]}` : ''
+          if (previousPath) await deleteRepoFile(env, previousPath, `Remove card photo for ${pilotId} (Updated by ${updatedBy})`)
+          delete member.cardPhoto
+        } else {
+          const bytes = decodeBase64(String(payload.imageBase64 || ''))
+          const kind = imageKind(bytes)
+          if (!kind) return json({ error: 'Photo must be a WebP or JPEG image.' }, 400, origin, allowed)
+          if (bytes.length > 160_000) return json({ error: 'Photo must stay under 150 KB.' }, 400, origin, allowed)
+          const path = `public/img/cards/${pilotId}.${kind}`
+          await putBinaryFile(env, path, bytes, `Update card photo for ${pilotId} (Updated by ${updatedBy})`)
+          member.cardPhoto = `/img/cards/${pilotId}.${kind}?v=${Date.now()}`
+        }
+        tracker.updatedAt = new Date().toISOString()
+        tracker.updatedBy = updatedBy
+        await putFile(
+          env,
+          'public/data/tracker.json',
+          `${JSON.stringify(tracker, null, 2)}\n`,
+          `Update card photo for ${pilotId} (Updated by ${updatedBy})`,
+        )
+        return json({ ok: true, cardPhoto: member.cardPhoto || '', updatedBy }, 200, origin, allowed)
       }
 
       if (url.pathname.startsWith('/api/discord-avatar/') && request.method === 'GET') {

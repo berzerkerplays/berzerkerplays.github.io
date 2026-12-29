@@ -17,7 +17,7 @@ node scripts/apply-update.mjs updates/2026-12-28.json --dry-run
 
 The script matches members by **Pilot ID first**, then exact/alias/fuzzy name. It prints a diff and writes `public/data/tracker.json`.
 
-Thorium from the game is `inGameThorium`. If a member has `thoriumAdjustment` (December +1000 bonus/carryover), the script stores:
+Thorium from the game is `inGameThorium`. If a member has `thoriumAdjustment` (carryover or another recorded bonus), the script stores:
 
 `thoriumContributed = thoriumAdjustment + inGameThorium`
 

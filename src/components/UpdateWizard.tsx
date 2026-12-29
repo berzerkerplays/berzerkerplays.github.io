@@ -136,13 +136,13 @@ export function UpdateWizard({
 
       {step === 3 && (
         <div className="space-y-4">
-          <p className="text-lg">✅ Update Site saves the clan list. After that, you can post it to Discord.</p>
+          <p className="text-lg">✅ Save keeps the clan list. After that, you can post it.</p>
           <div className="flex flex-wrap gap-3">
             <button className="btn btn-ghost btn-big" type="button" onClick={() => setStep(2)}>
               Back
             </button>
             <button className="btn btn-cyan btn-big" disabled={busy} type="button" onClick={() => onPublish()}>
-              {busy ? 'Updating…' : '✅ Update Site'}
+              {busy ? 'Saving…' : '✅ Save'}
             </button>
           </div>
         </div>

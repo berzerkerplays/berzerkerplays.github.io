@@ -160,9 +160,9 @@ if (
   season.seasonStart !== '2026-11-30' ||
   season.seasonEnd !== '2027-01-01' ||
   season.trophiesPerDay !== 58 ||
-  season.thoriumPerDay !== 145 ||
+  season.thoriumPerDay !== 150 ||
   season.seasonTrophyTarget !== 1800 ||
-  season.seasonThoriumTarget !== 4500
+  season.seasonThoriumTarget !== 3500
 ) {
   throw new Error('Season settings do not match clan defaults')
 }
@@ -195,8 +195,10 @@ console.log(`Today ${today} | season day ${seasonDaysPassed} | days left ${seaso
 for (const [index, member] of tracker.rosters.champions.entries()) {
   const daysInClan = daysInclusive(member.joinDate, today)
   const owedDaysTotal = Math.min(daysInClan + seasonDaysLeft, totalSeasonDays)
-  const totalRequired = Math.min(owedDaysTotal * season.thoriumPerDay, season.seasonThoriumTarget)
-  const owed = Math.max(0, totalRequired - member.thoriumContributed)
+  const rawRequired = Math.min((owedDaysTotal * season.seasonThoriumTarget) / totalSeasonDays, season.seasonThoriumTarget)
+  const totalRequired = Math.min(Math.ceil(rawRequired / 50) * 50, season.seasonThoriumTarget)
+  const rawOwed = Math.max(0, totalRequired - member.thoriumContributed)
+  const owed = rawOwed <= 0 ? 0 : Math.ceil(rawOwed / 50) * 50
   const years = Math.floor(daysInClan / 365)
   const badge = years <= 0 ? '⭐' : years === 1 ? '🔥 1Y' : years === 2 ? '💎 2Y' : `👑 ${years}Y`
   console.log(
