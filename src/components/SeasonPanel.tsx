@@ -20,7 +20,6 @@ export function SeasonPanel({
 
   return (
     <section className="panel grid gap-3 rounded-2xl p-4 md:grid-cols-2">
-      <h2 className="font-display text-2xl text-cyan-100 md:col-span-2">📅 Season</h2>
       <label className="text-lg text-slate-200">
         Start
         <input

@@ -16,7 +16,6 @@ export function UpdateWizard({
   busy,
   onApply,
   onPublish,
-  onClose,
   onStatus,
 }: Props) {
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -73,9 +72,6 @@ export function UpdateWizard({
           <h3 className="font-display text-2xl text-cyan-200">Update Clan</h3>
           <p className="text-slate-300">Step {step} of 3</p>
         </div>
-        <button className="btn btn-ghost btn-big" type="button" onClick={onClose}>
-          Close
-        </button>
       </div>
 
       {step === 1 && (

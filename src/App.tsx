@@ -5,12 +5,13 @@ import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
 import { HeaderSeasonChips, RosterSummary } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
+import { Modal } from './components/Modal'
 import { OfficerBar } from './components/OfficerBar'
 import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
+import { RemoveMemberPanel } from './components/RemoveMemberPanel'
 import { RosterTable } from './components/RosterTable'
 import { SeasonPanel } from './components/SeasonPanel'
-import { ThoriumLegends } from './components/ThoriumLegends'
 import { UpdateWizard } from './components/UpdateWizard'
 import { createBackendPublisher, fetchOfficerSession, loadWorkerUrl, type OfficerSession } from './lib/backendPublisher'
 import { cloneTracker, computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant, seasonEndWindowOpen } from './lib/calculations'
@@ -18,7 +19,6 @@ import { buildDiscordPayload } from './lib/discordMessages'
 import { DRAFT_STORAGE_KEY } from './lib/github'
 import { parseTrackerJson, trackerToJson } from './lib/io'
 import { appendChangeLog, denyPendingInvite, restorePendingInvite, retireMember } from './lib/members'
-import { readPinnedMemberId, writePinnedMemberId } from './lib/pins'
 import { buildSeasonArchive, resetSeasonStats } from './lib/seasons'
 import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
 import { todayIso } from './lib/calculations'
@@ -26,7 +26,7 @@ import { fetchPreviousTrackerJson } from './lib/undo'
 import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from './lib/types'
 
 type PublicTab = 'roster' | 'history'
-type OfficerPanel = 'add' | 'season' | 'update' | ''
+type OfficerPanel = 'add' | 'remove' | 'season' | 'update' | 'post' | ''
 
 async function loadTracker(): Promise<TrackerData> {
   const response = await fetch(`/data/tracker.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -57,7 +57,6 @@ export default function App() {
   const [now, setNow] = useState(() => new Date())
   const [usingDraft, setUsingDraft] = useState(false)
   const [tab, setTab] = useState<PublicTab>('roster')
-  const [pinnedId, setPinnedId] = useState(() => readPinnedMemberId())
   const [selected, setSelected] = useState<ComputedMember | null>(null)
   const [workerUrl, setWorkerUrl] = useState('')
   const [session, setSession] = useState<OfficerSession>({ signedIn: false })
@@ -82,13 +81,6 @@ export default function App() {
           setChangeCount(1)
         }
         setData(next)
-        if (!readPinnedMemberId() && next.creatorPilotId) {
-          const main = next.rosters.champions.find((member) => member.pilotId === next.creatorPilotId)
-          if (main) {
-            setPinnedId(main.id)
-            writePinnedMemberId(main.id)
-          }
-        }
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Failed to load tracker'))
     loadArchives().then(setArchives).catch(() => setArchives([]))
@@ -122,7 +114,6 @@ export default function App() {
   }, [toast])
 
   const clock = useMemo(() => (data ? seasonClock(data.season, now) : null), [data, now])
-  const birthdayMonth = clock ? Number(clock.todayIso.slice(5, 7)) : 1
   const computed = useMemo(() => {
     if (!data || !clock) return []
     return computeRoster(data.rosters[rosterKey], data.season, clock)
@@ -132,15 +123,8 @@ export default function App() {
     let rows = [...computed]
     if (filter === 'owes') rows = rows.filter((member) => member.thoriumOwed > 0)
     if (filter === 'over') rows = rows.filter((member) => data && member.thoriumContributed > data.season.seasonThoriumTarget)
-    if (filter === 'birthdays') {
-      rows = rows.filter((member) => member.birthday?.month === birthdayMonth)
-    }
-    const sorted = [...rows]
-    if (pinnedId) {
-      sorted.sort((a, b) => Number(b.id === pinnedId) - Number(a.id === pinnedId))
-    }
-    return sorted
-  }, [computed, filter, pinnedId, data, birthdayMonth])
+    return rows
+  }, [computed, filter, data])
 
   const totals = rosterTotals(computed)
 
@@ -216,7 +200,7 @@ export default function App() {
   async function postDiscord() {
     if (!data || !workerUrl || !session.signedIn) {
       setStatus('Sign in first.')
-      return
+      return false
     }
     setBusy(true)
     try {
@@ -228,8 +212,10 @@ export default function App() {
         updatedBy: officerName(),
       })
       setToast('Posted')
+      return true
     } catch (err) {
       setStatus(err instanceof Error ? err.message : 'Post failed')
+      return false
     } finally {
       setBusy(false)
     }
@@ -352,27 +338,23 @@ export default function App() {
       </div>
 
       {editing && panel === 'update' ? (
-        <UpdateWizard
-          data={data}
-          busy={busy}
-          onApply={(next) => commit(next)}
-          onPublish={async () => {
-            const ok = await saveSite()
-            if (ok) setPanel('')
-          }}
-          onClose={() => setPanel('')}
-          onStatus={setStatus}
-        />
+        <Modal title="📸 Update Clan" onClose={() => setPanel('')}>
+          <UpdateWizard
+            data={data}
+            busy={busy}
+            onApply={(next) => commit(next)}
+            onPublish={async () => {
+              const ok = await saveSite()
+              if (ok) setPanel('')
+            }}
+            onClose={() => setPanel('')}
+            onStatus={setStatus}
+          />
+        </Modal>
       ) : null}
 
       {editing && panel === 'add' ? (
-        <section className="panel rounded-2xl p-4">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="font-display text-2xl text-cyan-100">➕ Add</h2>
-            <button className="btn btn-ghost" type="button" onClick={() => setPanel('')}>
-              Close
-            </button>
-          </div>
+        <Modal title="➕ Add Member" onClose={() => setPanel('')}>
           <AddMemberForm
             data={data}
             roster={rosterKey}
@@ -394,14 +376,48 @@ export default function App() {
               commit(denyPendingInvite(cloneTracker(data), id))
             }}
           />
-        </section>
+        </Modal>
       ) : null}
 
-      {editing && panel === 'season' ? <SeasonPanel data={data} onChange={commit} /> : null}
+      {editing && panel === 'remove' ? (
+        <Modal title="➖ Remove" onClose={() => setPanel('')}>
+          <RemoveMemberPanel
+            members={[...data.rosters.champions, ...data.rosters.academy]}
+            onRemove={(member) => {
+              commit(retireMember(cloneTracker(data), member.id, 'left'))
+              setPanel('')
+            }}
+          />
+        </Modal>
+      ) : null}
+
+      {editing && panel === 'season' ? (
+        <Modal title="📅 Season" onClose={() => setPanel('')}>
+          <SeasonPanel data={data} onChange={commit} />
+        </Modal>
+      ) : null}
+
+      {editing && panel === 'post' ? (
+        <Modal title="📣 Post to Discord" onClose={() => setPanel('')}>
+          <p className="text-lg">Post the clan update to Discord?</p>
+          <button
+            className="btn btn-gold btn-big mt-3"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              void postDiscord().then((ok) => {
+                if (ok) setPanel('')
+              })
+            }}
+          >
+            Post
+          </button>
+        </Modal>
+      ) : null}
 
       {confirmEnd ? (
-        <section className="panel space-y-3 rounded-2xl p-4">
-          <p className="text-xl">End this season? Scores are saved and trophies and Thorium reset.</p>
+        <Modal title="🏁 End Season" onClose={() => setConfirmEnd(false)}>
+          <p className="text-xl">This saves this season to Clan History and resets trophies and Thorium for the new season.</p>
           <div className="flex flex-wrap gap-2">
             <button
               className="btn btn-danger btn-big"
@@ -419,7 +435,7 @@ export default function App() {
               No
             </button>
           </div>
-        </section>
+        </Modal>
       ) : null}
 
       {tab === 'roster' && (
@@ -434,8 +450,26 @@ export default function App() {
           </div>
 
           <Leaderboards members={computed} lookupMembers={lookupMembers} />
-          <ThoriumLegends data={data} members={computed} archives={archives} />
-          <BirthdaysPanel data={data} />
+          <BirthdaysPanel
+            data={data}
+            officerMode={editing}
+            onChangeBirthday={(memberId, birthday) => {
+              const next = cloneTracker(data)
+              for (const roster of ['champions', 'academy'] as const) {
+                const index = next.rosters[roster].findIndex((member) => member.id === memberId)
+                if (index >= 0) {
+                  if (birthday) next.rosters[roster][index].birthday = birthday
+                  else delete next.rosters[roster][index].birthday
+                }
+              }
+              commit(next)
+            }}
+            onRemoveBirthdayOnly={(name) => {
+              const next = cloneTracker(data)
+              next.birthdaysOnly = (next.birthdaysOnly ?? []).filter((entry) => entry.name !== name)
+              commit(next)
+            }}
+          />
 
           <section className="panel rounded-2xl p-4">
             <p className="mb-3 text-lg text-slate-100">Show players</p>
@@ -445,7 +479,6 @@ export default function App() {
                   ['all', 'All'],
                   ['owes', 'Owes'],
                   ['over', 'Over requirement'],
-                  ['birthdays', 'Birthdays this month'],
                 ] as [FilterKey, string][]
               ).map(([key, label]) => (
                 <button
@@ -474,11 +507,6 @@ export default function App() {
                 ? 'CHOZEN ACADEMY is ready for overflow members.'
                 : 'No members match this view.'
             }
-            pinnedId={pinnedId}
-            onPin={(id) => {
-              setPinnedId(id)
-              writePinnedMemberId(id)
-            }}
             onOpen={setSelected}
           />
         </>
@@ -536,9 +564,10 @@ export default function App() {
           showEndSeason={seasonEndWindowOpen(data.season, now)}
           onUpdateClan={() => setPanel('update')}
           onAddMember={() => setPanel('add')}
+          onRemoveMember={() => setPanel('remove')}
           onSeason={() => setPanel('season')}
           onSave={() => void saveSite()}
-          onPost={() => void postDiscord()}
+          onPost={() => setPanel('post')}
           onUndo={() => void undoLast()}
           onEndSeason={() => setConfirmEnd(true)}
         />
