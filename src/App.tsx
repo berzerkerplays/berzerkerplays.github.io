@@ -542,7 +542,7 @@ export default function App() {
         <a href="https://warrobots.fandom.com/wiki/Titles" target="_blank" rel="noreferrer">
           War Robots Wiki
         </a>
-        , CC BY-SA.
+        , CC BY-SA. The Detective badge is from in-game.
       </footer>
 
       {selectedLive && (

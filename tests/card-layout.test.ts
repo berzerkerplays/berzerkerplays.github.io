@@ -17,5 +17,7 @@ describe('player card layout labels', () => {
     expect(PLAYER_TITLES.length).toBeGreaterThan(20)
     expect(findTitle('mentor')?.name).toBe('MENTOR')
     expect(findTitle('mentor')?.icon).toBe('/img/titles/mentor.webp')
+    expect(findTitle('detective')?.icon).toBe('/img/titles/detective.webp')
+    expect(findTitle('detective')?.description).toBe('Exclusive title. The wiki estimates about 400 exist.')
   })
 })
