@@ -1,3 +1,4 @@
+import { formatUpdatedAtPt } from '../lib/time'
 import type { ChangeLogEntry } from '../lib/types'
 
 interface Props {
@@ -14,7 +15,7 @@ export function ChangeLog({ entries }: Props) {
         {recent.map((entry) => (
           <li key={`${entry.at}-${entry.action}-${entry.detail}`} className="rounded-lg bg-black/20 px-3 py-2">
             <p className="text-sm text-slate-400">
-              {new Date(entry.at).toLocaleString()} · Updated by {entry.updatedBy}
+              {formatUpdatedAtPt(entry.at)} · Updated by {entry.updatedBy}
             </p>
             <p>
               {entry.action}: {entry.detail}

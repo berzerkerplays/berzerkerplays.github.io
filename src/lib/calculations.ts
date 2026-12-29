@@ -46,6 +46,20 @@ export function thoriumTone(contributed: number, target: number, owed: number): 
   return trophyTone(contributed, target)
 }
 
+export function seasonLengthDays(season: SeasonSettings): number {
+  if (season.thoriumPerDay > 0) return Math.max(1, Math.round(season.seasonThoriumTarget / season.thoriumPerDay))
+  return 30
+}
+
+export function withDerivedDailyRates(season: SeasonSettings, days = seasonLengthDays(season)): SeasonSettings {
+  const length = Math.max(1, days)
+  return {
+    ...season,
+    thoriumPerDay: Math.max(1, Math.round(season.seasonThoriumTarget / length)),
+    trophiesPerDay: Math.max(1, Math.round(season.seasonTrophyTarget / length)),
+  }
+}
+
 export function seasonClock(season: SeasonSettings, now = new Date()): SeasonClock {
   const today = todayIso(now)
   const seasonDaysPassed = Math.max(0, daysInclusive(season.seasonStart, today))
@@ -118,6 +132,10 @@ export function resolveDiscordId(member: Member, userMap: Record<string, string>
 
 export function displayDiscord(member: Member): string {
   return member.discordName || member.name
+}
+
+export function memberDisplayName(member: Pick<Member, 'name' | 'discordName' | 'ingameName'>): string {
+  return member.name?.trim() || member.discordName?.trim() || member.ingameName?.trim() || 'Unknown'
 }
 
 export function topBy(

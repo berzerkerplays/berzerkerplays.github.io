@@ -14,6 +14,7 @@ import { PromotionPanel } from './components/PromotionPanel'
 import { RosterTable } from './components/RosterTable'
 import { ThoriumLegends } from './components/ThoriumLegends'
 import { computeRoster, rosterTotals, seasonClock } from './lib/calculations'
+import { formatUpdatedAtPt } from './lib/time'
 import { DRAFT_STORAGE_KEY, TOKEN_STORAGE_KEY } from './lib/github'
 import { trackerToJson } from './lib/io'
 import { parseTrackerJson } from './lib/io'
@@ -108,6 +109,11 @@ export default function App() {
     return sorted
   }, [computed, query, filter, sort, pinnedId])
 
+  useEffect(() => {
+    if (!query.trim() || visible.length !== 1) return
+    document.getElementById(`member-${visible[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [query, visible])
+
   const totals = rosterTotals(computed)
 
   if (error) {
@@ -121,12 +127,24 @@ export default function App() {
 
   return (
     <div className="relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6">
+      <section className="panel rounded-2xl p-4">
+        <label className="block text-lg text-slate-200">
+          🔎 Find a player
+          <input
+            className="mt-2 w-full text-lg"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Type a name, Discord, or Pilot ID"
+          />
+        </label>
+      </section>
+
       <header className="panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
         <div>
           <p className="font-display text-xs tracking-[0.28em] text-amber-300">CHOZEN · WAR ROBOTS</p>
           <h1 className="font-display text-3xl text-cyan-200 md:text-4xl">BERZ GANG TRACKER</h1>
           <p className="text-slate-400">
-            Season day {clock.seasonDaysPassed} · {clock.seasonDaysLeft} days left · updated {new Date(data.updatedAt).toLocaleString()}
+            Season day {clock.seasonDaysPassed} · {clock.seasonDaysLeft} days left · updated {formatUpdatedAtPt(data.updatedAt)}
             {usingDraft ? ' · local draft preview' : ''}
           </p>
         </div>
@@ -191,10 +209,6 @@ export default function App() {
           {rosterKey === 'champions' && <PromotionPanel data={data} members={chozenRoster} />}
 
           <section className="panel flex flex-wrap items-end gap-3 rounded-2xl p-4">
-            <label className="min-w-56 flex-1 text-xs uppercase tracking-[0.14em] text-slate-400">
-              Search Name, Discord, or Pilot ID
-              <input className="mt-1 w-full" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search roster" />
-            </label>
             <label className="text-xs uppercase tracking-[0.14em] text-slate-400">
               Filter
               <select className="mt-1 block" value={filter} onChange={(event) => setFilter(event.target.value as FilterKey)}>

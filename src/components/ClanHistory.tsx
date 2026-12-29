@@ -1,5 +1,6 @@
 import { formatNumber } from '../lib/calculations'
 import type { SeasonArchive } from '../lib/types'
+import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
   archives: SeasonArchive[]
@@ -24,15 +25,21 @@ export function ClanHistory({ archives }: Props) {
               ))}
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-cyan-200">Thorium Legends</p>
+              <p className="thorium-amount text-xs uppercase tracking-[0.14em] text-cyan-200">
+                Thorium Legends <ThoriumIcon />
+              </p>
               {(archive.topGivers ?? archive.topThorium).map((member) => (
-                <p key={member.id}>{member.name} · {formatNumber(member.thoriumContributed)}</p>
+                <p key={member.id} className="thorium-amount">
+                  {member.name} · {formatNumber(member.thoriumContributed)} <ThoriumIcon />
+                </p>
               ))}
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.14em] text-pink-200">MVPs / 4,500 club</p>
               <p>{archive.mvps.map((member) => member.name).join(', ') || '—'}</p>
-              <p className="mt-2 text-sm text-slate-400">{archive.completedThoriumGoal.length} completed the Thorium goal</p>
+              <p className="thorium-amount mt-2 text-sm text-slate-400">
+                {archive.completedThoriumGoal.length} completed the <ThoriumIcon /> goal
+              </p>
             </div>
           </div>
         </article>

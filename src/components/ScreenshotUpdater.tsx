@@ -6,11 +6,9 @@ interface Props {
   data: TrackerData
   onApply: (next: TrackerData) => void
   onStatus: (message: string) => void
-  postToDiscord?: boolean
-  onPostToDiscordChange?: (value: boolean) => void
 }
 
-export function ScreenshotUpdater({ data, onApply, onStatus, postToDiscord = true, onPostToDiscordChange }: Props) {
+export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
   const [files, setFiles] = useState<File[]>([])
   const [rows, setRows] = useState<ReviewRow[]>([])
   const [reorder, setReorder] = useState(true)
@@ -118,8 +116,8 @@ export function ScreenshotUpdater({ data, onApply, onStatus, postToDiscord = tru
                 <th>Match</th>
                 <th>Old trophies</th>
                 <th>New trophies</th>
-                <th>Old in-game Th</th>
-                <th>New in-game Th</th>
+                <th>Old in-game <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /></th>
+                <th>New in-game <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /></th>
                 <th>Adj</th>
                 <th>New contributed</th>
                 <th>Confidence</th>
@@ -172,20 +170,12 @@ export function ScreenshotUpdater({ data, onApply, onStatus, postToDiscord = tru
       )}
       {rows.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-slate-300">
-            <input
-              type="checkbox"
-              checked={postToDiscord}
-              onChange={(event) => onPostToDiscordChange?.(event.target.checked)}
-            />
-            Post to Discord
-          </label>
           <button
             className="btn btn-gold"
             type="button"
             onClick={() => {
               onApply(applyReviewRows(data, rows, reorder))
-              onStatus('Screenshot updates applied to the editor. Save & Publish to GitHub when ready.')
+              onStatus('Screenshot updates are in the preview. Tap Update Site to save them.')
             }}
           >
             Apply screenshot updates
