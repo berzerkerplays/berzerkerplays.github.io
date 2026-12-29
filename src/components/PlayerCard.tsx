@@ -7,10 +7,12 @@ import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { beginCardFileExport, cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
 import { saveCardPhoto } from '../lib/cardPhoto'
+import { findTitle } from '../lib/titles'
 import { BirthdayField } from './BirthdayField'
 import { CardPhoto } from './CardPhoto'
 import { Modal } from './Modal'
 import { ThoriumIcon } from './ThoriumIcon'
+import { TitlePicker } from './TitlePicker'
 
 interface Props {
   member: ComputedMember
@@ -41,6 +43,12 @@ function CardHeader({
           <span>{cardTagName(member)}</span>
           {birthdayToday ? <span className="birthday-today-badge">🥳🎂</span> : null}
         </h2>
+        {findTitle(member.title) ? (
+          <p className="player-card-title">
+            {findTitle(member.title)?.icon ? <img src={findTitle(member.title)?.icon} alt="" /> : null}
+            <span>{findTitle(member.title)?.name}</span>
+          </p>
+        ) : null}
         <p className="player-card-rank">
           {cardDiscordName(member)} · {member.rank || 'Member'}
         </p>
@@ -178,6 +186,15 @@ export function PlayerCard({
               Rank
               <input className="mt-1 w-full" value={draft.rank ?? ''} onChange={(event) => setDraft({ ...draft, rank: event.target.value })} />
             </label>
+            <TitlePicker
+              value={draft.title}
+              onChange={(title) => {
+                const next = { ...draft }
+                if (title) next.title = title
+                else delete next.title
+                setDraft(next)
+              }}
+            />
             <label className="text-sm text-slate-200">
               Join date
               <input className="mt-1 w-full" type="date" value={draft.joinDate} onChange={(event) => setDraft({ ...draft, joinDate: event.target.value })} />
@@ -226,7 +243,7 @@ export function PlayerCard({
                 className="btn btn-cyan"
                 type="button"
                 onClick={() => {
-                  onSave?.({ ...draft, name: draft.name.trim() || draft.discordName.trim(), cardPhoto: member.cardPhoto })
+                  onSave?.({ ...draft, name: draft.name.trim() || draft.discordName.trim(), title: draft.title, cardPhoto: member.cardPhoto })
                   setEditingCard(false)
                 }}
               >

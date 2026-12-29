@@ -57,6 +57,7 @@ export interface Member {
   discordUserId: string
   discordAvatarUrl?: string
   cardPhoto?: string
+  title?: string
   pendingDiscord?: boolean
   joinDate: string
   trophies: number

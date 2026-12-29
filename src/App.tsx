@@ -537,6 +537,12 @@ export default function App() {
 
       <footer className="pb-8 text-center text-sm text-slate-500">
         Public clan tracker · no login · data from GitHub Pages
+        <br />
+        Title badges from the{' '}
+        <a href="https://warrobots.fandom.com/wiki/Titles" target="_blank" rel="noreferrer">
+          War Robots Wiki
+        </a>
+        , CC BY-SA.
       </footer>
 
       {selectedLive && (
@@ -565,6 +571,7 @@ export default function App() {
               if (index >= 0) {
                 const current = next.rosters[roster][index]
                 next.rosters[roster][index] = { ...current, ...patch, cardPhoto: current.cardPhoto }
+                if (!next.rosters[roster][index].title) delete next.rosters[roster][index].title
                 const member = next.rosters[roster][index]
                 if (member.discordName && member.discordUserId) next.discordUserMap[member.discordName] = member.discordUserId
               }

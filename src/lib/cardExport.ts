@@ -6,6 +6,7 @@ import { cardBirthdayText, cardDiscordName, cardStreakBadge, cardTagName } from 
 import { mainMember } from './alts'
 import { prospectInitials, resolveDiscordAvatar } from './discordAvatar'
 import { thoriumStreak } from './streaks'
+import { findTitle } from './titles'
 import type { ComputedMember, Member, SeasonArchive } from './types'
 
 const CARD_HEIGHT = 600
@@ -100,10 +101,12 @@ function drawCardFrame(input: {
   photo: HTMLImageElement | null
   logo: HTMLImageElement | null
   coin: HTMLImageElement | null
+  titleIcon: HTMLImageElement | null
   pulse: number
   holoSweep?: number
 }) {
-  const { context, member, archives, seasonTarget, photo, logo, coin, pulse, holoSweep } = input
+  const { context, member, archives, seasonTarget, photo, logo, coin, titleIcon, pulse, holoSweep } = input
+  const title = findTitle(member.title)
   const birthday = input.birthday ?? member.birthday
   const width = CARD_WIDTH
   const height = CARD_HEIGHT
@@ -152,32 +155,41 @@ function drawCardFrame(input: {
   context.fillStyle = '#ffffff'
   context.font = '800 20px Rajdhani, sans-serif'
   const shownName = isBirthdayToday(birthday) ? `${name} 🥳🎂` : name
-  context.fillText(fitText(context, shownName, width - 120), 86, topY + 20)
+  context.fillText(fitText(context, shownName, width - 120), 86, topY + 18)
+  let lineY = topY + 34
+  if (title) {
+    if (titleIcon) context.drawImage(titleIcon, 86, lineY - 12, 16, 16)
+    context.fillStyle = '#f5d76e'
+    context.font = '800 12px Rajdhani, sans-serif'
+    context.fillText(title.name, titleIcon ? 106 : 86, lineY)
+    lineY += 16
+  }
   context.fillStyle = '#ff6b6b'
   context.font = '800 12px Rajdhani, sans-serif'
-  context.fillText(fitText(context, `${cardDiscordName(member)} · ${(member.rank || 'Member').toUpperCase()}`, width - 120), 86, topY + 36)
+  context.fillText(fitText(context, `${cardDiscordName(member)} · ${(member.rank || 'Member').toUpperCase()}`, width - 120), 86, lineY)
   context.fillStyle = '#fecaca'
   context.font = '700 12px Rajdhani, sans-serif'
-  context.fillText(`Pilot ID ${member.pilotId || 'none'}`, 86, topY + 52)
+  context.fillText(`Pilot ID ${member.pilotId || 'none'}`, 86, lineY + 14)
 
   const streak = thoriumStreak(member, seasonTarget, archives)
 
+  const headerBottom = title ? 104 : 90
   context.strokeStyle = '#e0102a'
   context.lineWidth = 2
   context.beginPath()
-  context.moveTo(28, 90)
-  context.lineTo(width - 28, 90)
+  context.moveTo(28, headerBottom)
+  context.lineTo(width - 28, headerBottom)
   context.stroke()
   context.strokeStyle = '#ff5a1f'
   context.beginPath()
-  context.moveTo(28, 94)
-  context.lineTo(width * 0.55, 94)
+  context.moveTo(28, headerBottom + 4)
+  context.lineTo(width * 0.55, headerBottom + 4)
   context.stroke()
 
   const photoX = 28
-  const photoY = 106
+  const photoY = headerBottom + 16
   const photoW = width - 56
-  const photoH = 208
+  const photoH = title ? 196 : 208
   context.fillStyle = '#10161c'
   context.fillRect(photoX, photoY, photoW, photoH)
 
@@ -324,12 +336,14 @@ async function prepareCardAssets(member: ComputedMember) {
     document.fonts.load('800 15px Rajdhani'),
   ])
   const photoSrc = member.cardPhoto || (await resolveDiscordAvatar(member))
-  const [photo, logo, coin] = await Promise.all([
+  const title = findTitle(member.title)
+  const [photo, logo, coin, titleIcon] = await Promise.all([
     loadExportImage(photoSrc),
     loadExportImage('/img/berzerker-logo.jpg'),
     loadExportImage('/img/thorium-coin.png'),
+    title?.icon ? loadExportImage(title.icon) : Promise.resolve(null),
   ])
-  return { photo, logo, coin }
+  return { photo, logo, coin, titleIcon }
 }
 
 function makeCanvas() {
