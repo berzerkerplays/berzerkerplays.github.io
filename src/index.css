@@ -375,6 +375,54 @@ table.roster tbody tr.pinned-row {
   line-height: 1;
 }
 
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.filter-chip {
+  min-height: 3rem;
+  border: 2px solid #64748b;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.55rem 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.filter-chip-on {
+  border-color: #f5b942;
+  background: #f5b942;
+  color: #1a1204;
+}
+
+.streak-badge,
+.prospect-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.streak-badge {
+  background: rgba(245, 185, 66, 0.18);
+  color: #fde68a;
+}
+
+.prospect-voting {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+}
+
+.prospect-approved {
+  background: rgba(74, 222, 128, 0.18);
+  color: #86efac;
+}
+
 @media (max-width: 640px) {
   table.roster {
     min-width: 860px;

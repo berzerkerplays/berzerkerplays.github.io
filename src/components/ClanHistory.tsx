@@ -36,7 +36,7 @@ export function ClanHistory({ archives }: Props) {
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.14em] text-pink-200">MVPs / 4,500 club</p>
-              <p>{archive.mvps.map((member) => member.name).join(', ') || '—'}</p>
+              <p>{archive.mvps.map((member) => member.name).join(', ') || 'none'}</p>
               <p className="thorium-amount mt-2 text-sm text-slate-400">
                 {archive.completedThoriumGoal.length} completed the <ThoriumIcon /> goal
               </p>

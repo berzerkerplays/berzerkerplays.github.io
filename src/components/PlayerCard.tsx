@@ -166,7 +166,7 @@ export function PlayerCard({
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Pilot ID</dt>
                 <dd className="mt-1 flex items-center gap-2 font-mono-num">
-                  {member.pilotId || '—'}
+                  {member.pilotId || 'none'}
                   {member.pilotId ? (
                     <button
                       className="btn btn-ghost"
@@ -180,7 +180,7 @@ export function PlayerCard({
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Discord</dt>
-                <dd>{member.discordDisplayName || member.discordName || '—'}</dd>
+                <dd>{member.discordDisplayName || member.discordName || 'none'}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Join Date</dt>
@@ -197,7 +197,7 @@ export function PlayerCard({
                     ? `${formatBirthday(member.birthday)}${member.birthday.unconfirmed ? ' (confirm date)' : ''}`
                     : main?.birthday
                       ? `${formatBirthday(main.birthday)} · main account`
-                      : '—'}
+                      : 'none'}
                 </dd>
               </div>
             </dl>

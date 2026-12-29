@@ -826,6 +826,9 @@
       "notes": "Clan invite withdrawn by accident; cannot be re-sent for 12 to 24 hours",
       "pendingDiscord": true,
       "status": "Pending invite",
+      "voteYes": 0,
+      "voteNo": 0,
+      "prospectStatus": "Voting",
       "rank": "Member",
       "consecutiveGreenSeasons": 0,
       "statusReason": "Clan invite withdrawn by accident; cannot be re-sent for 12 to 24 hours"

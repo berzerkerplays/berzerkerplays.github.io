@@ -140,7 +140,7 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
                       ))}
                     </select>
                   </td>
-                  <td className="font-mono-num">{row.oldTrophies ?? '—'}</td>
+                  <td className="font-mono-num">{row.oldTrophies ?? 'none'}</td>
                   <td>
                     <input
                       className="w-24"
@@ -149,7 +149,7 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
                       onChange={(event) => updateRow(row.id, { newTrophies: event.target.value === '' ? null : Number(event.target.value) })}
                     />
                   </td>
-                  <td className="font-mono-num">{row.oldInGameThorium ?? '—'}</td>
+                  <td className="font-mono-num">{row.oldInGameThorium ?? 'none'}</td>
                   <td>
                     <input
                       className="w-24"
@@ -159,7 +159,7 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
                     />
                   </td>
                   <td className="font-mono-num">{row.adjustment}</td>
-                  <td className="font-mono-num">{row.newContributed ?? '—'}</td>
+                  <td className="font-mono-num">{row.newContributed ?? 'none'}</td>
                   <td className="font-mono-num">{row.confidence}%</td>
                   <td title={row.conflictDetail}>{row.status}{row.conflictDetail ? ` · ${row.conflictDetail}` : ''}</td>
                 </tr>

@@ -115,7 +115,7 @@ export function RosterTable({
                     </span>
                   ) : null}
                 </td>
-                <td className="font-mono-num text-cyan-200">{member.pilotId || '—'}</td>
+                <td className="font-mono-num text-cyan-200">{member.pilotId || 'none'}</td>
                 <td className="font-mono-num">{formatJoinDate(member.joinDate)}</td>
                 <td className="font-mono-num" title={TENURE_LEGEND}>
                   {member.daysInClan} {member.tenureBadge}
@@ -136,7 +136,7 @@ export function RosterTable({
                       onChange={(event) => onNotesChange?.(member.id, event.target.value)}
                     />
                   ) : (
-                    member.notes || '—'
+                    member.notes || 'none'
                   )}
                 </td>
               </tr>

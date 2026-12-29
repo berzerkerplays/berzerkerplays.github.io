@@ -4,7 +4,7 @@ export type Tone = 'green' | 'yellow' | 'orange' | 'red' | 'neutral'
 
 export type SortKey = 'order' | 'trophies' | 'thorium' | 'owed' | 'days'
 
-export type FilterKey = 'all' | 'onTrack' | 'low'
+export type FilterKey = 'all' | 'owes' | 'over' | 'birthdays' | 'rank'
 
 export type MemberStatus = 'Active' | 'Vacation' | 'Excused' | 'Probation' | 'Pending invite'
 
@@ -51,6 +51,9 @@ export interface Member {
   statusReason?: string
   rank?: string
   consecutiveGreenSeasons?: number
+  voteYes?: number
+  voteNo?: number
+  prospectStatus?: 'Voting' | 'Approved'
 }
 
 export interface PromotionCriteria {

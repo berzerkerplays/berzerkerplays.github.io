@@ -584,6 +584,12 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
             <PendingInvites
               members={draft.pendingInvites ?? []}
               admin
+              onChange={(id, patch) =>
+                setDraft((current) => ({
+                  ...current,
+                  pendingInvites: (current.pendingInvites ?? []).map((member) => (member.id === id ? { ...member, ...patch } : member)),
+                }))
+              }
               onRestore={(id) => setDraft((current) => restorePendingInvite(current, id, rosterKey))}
             />
             <AddMemberForm

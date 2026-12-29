@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
 import { memberDisplayName, seasonLengthDays, tenureBadge, withDerivedDailyRates } from '../src/lib/calculations'
+import { overRequirementStreak, streakLabel } from '../src/lib/streaks'
 import { formatUpdatedAtPt } from '../src/lib/time'
 
 describe('season daily rates', () => {
@@ -42,5 +43,13 @@ describe('tenure badges', () => {
     expect(tenureBadge(469)).toBe('🔥 1Y')
     expect(tenureBadge(949)).toBe('💎 2Y')
     expect(tenureBadge(1100)).toBe('👑 3Y')
+  })
+})
+
+describe('over requirement streak', () => {
+  it('shows 1 season when there is no archive yet', () => {
+    expect(overRequirementStreak({ id: 'a', pilotId: 'ABC123', thoriumContributed: 5000 }, 4500, [])).toBe(1)
+    expect(streakLabel(1, 1)).toBe('1 season')
+    expect(streakLabel(3, 3)).toBe('🔥 3 seasons')
   })
 })
