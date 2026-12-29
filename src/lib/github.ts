@@ -69,19 +69,50 @@ export async function publishTrackerJson(token: string, jsonText: string): Promi
   return publishRepoFile(token, FILE_PATH, jsonText, 'Update clan tracker data')
 }
 
+export type DiscordRunStatus = 'queued' | 'running' | 'posted' | 'failed'
+
 export async function dispatchDiscordWorkflow(
   token: string,
   channel: 'update' | 'history',
   message: string,
+  messageType = 'roster',
 ): Promise<void> {
   await githubFetch(token, `/repos/${OWNER}/${REPO}/actions/workflows/discord-post.yml/dispatches`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       ref: BRANCH,
-      inputs: { channel, message },
+      inputs: { channel, message, messageType },
     }),
   })
+}
+
+export async function latestDiscordRun(token: string): Promise<{ id: number; status: DiscordRunStatus; url: string }> {
+  const result = (await githubFetch(
+    token,
+    `/repos/${OWNER}/${REPO}/actions/workflows/discord-post.yml/runs?per_page=1`,
+  )) as { workflow_runs?: Array<{ id: number; status: string; conclusion: string | null; html_url: string }> }
+  const run = result.workflow_runs?.[0]
+  if (!run) throw new Error('No Discord workflow run found yet')
+  if (run.status === 'queued' || run.status === 'pending' || run.status === 'waiting') {
+    return { id: run.id, status: 'queued', url: run.html_url }
+  }
+  if (run.status !== 'completed') return { id: run.id, status: 'running', url: run.html_url }
+  return { id: run.id, status: run.conclusion === 'success' ? 'posted' : 'failed', url: run.html_url }
+}
+
+export async function pollDiscordRun(
+  token: string,
+  onStatus: (status: DiscordRunStatus, url?: string) => void,
+): Promise<DiscordRunStatus> {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    const run = await latestDiscordRun(token)
+    onStatus(run.status, run.url)
+    if (run.status === 'posted' || run.status === 'failed') return run.status
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+  }
+  onStatus('failed')
+  return 'failed'
 }
 
 export async function validateGithubToken(token: string): Promise<void> {

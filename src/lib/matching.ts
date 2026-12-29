@@ -4,7 +4,7 @@ const LOOKALIKE: Record<string, string> = {
   '\u039B': 'A', '\u03BB': 'A', '\u0391': 'A', '\u0410': 'A', '\u0394': 'A',
   '\u0413': 'R', '\u0393': 'R',
   '\u039E': 'E', '\u03A3': 'E', '\u0415': 'E',
-  '\u03A6': 'O', '\u00D8': 'O', '\u25CE': '', '\u039F': 'O', '\u041E': 'O', '\u0398': 'O',
+  '\u03A6': 'O', '\u00D8': 'O', '\u25CE': '', '\u039F': 'O', '\u041E': 'O', '\u0398': 'O', '\u03A9': 'O', '\u03C9': 'O',
   '\u0418': 'N', '\u039D': 'N',
   '\u039C': 'M', '\u041C': 'M',
   '\u03A4': 'T', '\u0422': 'T',
@@ -62,7 +62,7 @@ export function nameSimilarity(a: string, b: string): number {
 }
 
 function memberNames(member: Member): string[] {
-  return [member.name, ...(member.aliases ?? [])]
+  return [member.name, member.ingameName, ...(member.aliases ?? [])].filter((value): value is string => Boolean(value))
 }
 
 export function findMemberByPilotId(data: TrackerData, pilotId: string): { roster: RosterKey; member: Member } | null {

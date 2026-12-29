@@ -1,38 +1,50 @@
-import { useMemo, useState, type DragEvent } from 'react'
-import { cloneTracker, computeRoster, emptyMember, seasonClock } from '../lib/calculations'
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { cloneTracker, computeRoster, seasonClock } from '../lib/calculations'
 import { buildDiscordReminder } from '../lib/discord'
+import { buildDiscordPayload, type DiscordMessageType } from '../lib/discordMessages'
 import {
   DRAFT_STORAGE_KEY,
   TOKEN_STORAGE_KEY,
-  dispatchDiscordWorkflow,
-  publishRepoFile,
-  publishTrackerJson,
   validateGithubToken,
 } from '../lib/github'
 import { csvToRosters, downloadFile, parseTrackerJson, trackerToCsv, trackerToJson } from '../lib/io'
+import { appendChangeLog, restoreFormerMember, restorePendingInvite, retireMember } from '../lib/members'
+import {
+  createBackendPublisher,
+  fetchOfficerSession,
+  loadWorkerUrl,
+  officerAvatarUrl,
+  type OfficerSession,
+} from '../lib/backendPublisher'
+import { createGithubTokenPublisher } from '../lib/githubPublisher'
+import type { Publisher } from '../lib/publisher'
+import type { DiscordRunStatus } from '../lib/github'
 import { buildSeasonArchive, buildSeasonRecap, resetSeasonStats } from '../lib/seasons'
 import { todayIso } from '../lib/calculations'
+import { AddMemberForm } from './AddMemberForm'
+import { ChangeLog } from './ChangeLog'
+import { FormerMembers } from './FormerMembers'
+import { PendingInvites } from './PendingInvites'
 import { ScreenshotUpdater } from './ScreenshotUpdater'
-import type { Member, MemberStatus, RosterKey, SeasonArchive, SeasonIndex, SeasonSettings, TrackerData } from '../lib/types'
+import type { FormerMember, LeaveReason, Member, MemberStatus, RosterKey, SeasonArchive, SeasonIndex, SeasonSettings, TrackerData } from '../lib/types'
 
 interface Props {
   data: TrackerData
   onClose: () => void
   onApply: (next: TrackerData) => void
+  onUnlocked?: () => void
 }
 
-type AdminTab = 'roster' | 'bulk' | 'screenshots' | 'season' | 'discord' | 'reminder' | 'hub' | 'backup'
+type AdminTab = 'roster' | 'bulk' | 'screenshots' | 'season' | 'discord' | 'reminder' | 'hub' | 'former' | 'changelog' | 'backup'
 
-const TOKEN_GUIDE = [
-  'Open GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Direct link: https://github.com/settings/personal-access-tokens/new',
-  'Set Resource owner to berzerkerplays, Repository access to Only select repositories, and choose berzerkerplays/berzerkerplays.github.io. Under Permissions, set Contents to Read and write, and Actions to Read and write.',
-  'Generate the token, paste it below, and keep it only in this browser. It is stored in localStorage and is never committed to the repository.',
-]
-
-export function AdminPanel({ data, onClose, onApply }: Props) {
+export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY) ?? '')
   const [unlocked, setUnlocked] = useState(() => Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)))
   const [localMode, setLocalMode] = useState(false)
+  const [workerUrl, setWorkerUrl] = useState('')
+  const [session, setSession] = useState<OfficerSession>({ signedIn: false })
+  const [leaveReason, setLeaveReason] = useState<LeaveReason>('left')
+  const onUnlockedRef = useRef(onUnlocked)
   const [draft, setDraft] = useState<TrackerData>(() => cloneTracker(data))
   const [tab, setTab] = useState<AdminTab>('roster')
   const [rosterKey, setRosterKey] = useState<RosterKey>('champions')
@@ -44,6 +56,9 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
   const [pendingArchive, setPendingArchive] = useState<SeasonArchive | null>(null)
   const [discordPreview, setDiscordPreview] = useState('')
   const [historyPreview, setHistoryPreview] = useState('')
+  const [postToDiscord, setPostToDiscord] = useState(true)
+  const [discordRunStatus, setDiscordRunStatus] = useState<DiscordRunStatus | ''>('')
+  const [discordRunUrl, setDiscordRunUrl] = useState('')
 
   const clock = useMemo(() => seasonClock(draft.season), [draft.season])
   const computed = useMemo(
@@ -54,6 +69,68 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
     () => buildDiscordReminder(draft, computeRoster(draft.rosters.champions, draft.season, clock)),
     [draft, clock],
   )
+
+  useEffect(() => {
+    onUnlockedRef.current = onUnlocked
+  }, [onUnlocked])
+
+  useEffect(() => {
+    loadWorkerUrl()
+      .then(async (url) => {
+        setWorkerUrl(url)
+        if (!url) return
+        const next = await fetchOfficerSession(url)
+        setSession(next)
+        if (next.signedIn) {
+          setUnlocked(true)
+          onUnlockedRef.current?.()
+        } else if (localStorage.getItem(TOKEN_STORAGE_KEY)) {
+          onUnlockedRef.current?.()
+        }
+      })
+      .catch(() => setWorkerUrl(''))
+  }, [])
+
+  function currentPublisher(): Publisher | null {
+    if (session.signedIn && workerUrl) return createBackendPublisher(workerUrl)
+    const saved = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (saved) return createGithubTokenPublisher(saved)
+    return null
+  }
+
+  function officerName(): string {
+    return session.officer?.globalName || session.officer?.username || 'officer'
+  }
+
+  async function postDiscordUpdate(
+    type: DiscordMessageType,
+    extras?: { member?: Member; former?: FormerMember; archive?: SeasonArchive; roster?: RosterKey },
+    source = draft,
+  ) {
+    const publisher = currentPublisher()
+    if (!publisher) throw new Error('Sign in with Discord or unlock with a token before posting.')
+    const payload = buildDiscordPayload(type, source, extras)
+    setDiscordRunStatus('queued')
+    await publisher.postDiscord({
+      channel: payload.channel,
+      messageType: type,
+      message: payload.message,
+      updatedBy: officerName(),
+    })
+    const result = await publisher.pollDiscord((status, url) => {
+      setDiscordRunStatus(status)
+      if (url) setDiscordRunUrl(url)
+    })
+    setDiscordRunStatus(result)
+    return result
+  }
+
+  async function logoutOfficer() {
+    if (!workerUrl) return
+    await fetch(`${workerUrl.replace(/\/$/, '')}/auth/logout`, { method: 'POST', credentials: 'include' })
+    setSession({ signedIn: false })
+    if (!localStorage.getItem(TOKEN_STORAGE_KEY)) setUnlocked(false)
+  }
 
   function updateDraft(mutator: (next: TrackerData) => void) {
     setDraft((current) => {
@@ -102,6 +179,7 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
       localStorage.setItem(TOKEN_STORAGE_KEY, token.trim())
       setUnlocked(true)
       setLocalMode(false)
+      onUnlocked?.()
       setStatus('Token saved in this browser. You can edit and publish.')
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Token validation failed')
@@ -119,24 +197,22 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
   }
 
   async function saveAndPublish() {
-    const saved = localStorage.getItem(TOKEN_STORAGE_KEY)
-    if (!saved) {
-      setStatus('Add a GitHub token before publishing.')
+    const publisher = currentPublisher()
+    if (!publisher) {
+      setStatus('Sign in with Discord or add a GitHub token before publishing.')
       return
     }
     setBusy(true)
-    setStatus('Publishing tracker.json to GitHub…')
+    setStatus('Publishing tracker.json…')
     try {
-      const next = cloneTracker(draft)
-      next.updatedAt = new Date().toISOString()
-      const url = await publishTrackerJson(saved, trackerToJson(next))
+      const stamped = appendChangeLog(cloneTracker(draft), officerName(), 'publish', 'Published tracker.json')
+      const extraFiles = []
       if (pendingArchive) {
-        await publishRepoFile(
-          saved,
-          `public/data/seasons/${pendingArchive.seasonId}.json`,
-          `${JSON.stringify(pendingArchive, null, 2)}\n`,
-          `Archive season ${pendingArchive.seasonId}`,
-        )
+        extraFiles.push({
+          path: `public/data/seasons/${pendingArchive.seasonId}.json`,
+          contents: `${JSON.stringify(pendingArchive, null, 2)}\n`,
+          message: `Archive season ${pendingArchive.seasonId}`,
+        })
         let index: SeasonIndex = { seasons: [] }
         try {
           const response = await fetch(`/data/seasons/index.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -148,13 +224,32 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
           ...index.seasons.filter((entry) => entry.seasonId !== pendingArchive.seasonId),
           { seasonId: pendingArchive.seasonId, seasonStart: pendingArchive.seasonStart, archivedAt: pendingArchive.archivedAt },
         ]
-        await publishRepoFile(saved, 'public/data/seasons/index.json', `${JSON.stringify(index, null, 2)}\n`, 'Update season index')
+        extraFiles.push({
+          path: 'public/data/seasons/index.json',
+          contents: `${JSON.stringify(index, null, 2)}\n`,
+          message: 'Update season index',
+        })
         setPendingArchive(null)
       }
+      const url = await publisher.publish({
+        trackerJson: trackerToJson(stamped),
+        extraFiles,
+        updatedBy: officerName(),
+      })
       localStorage.removeItem(DRAFT_STORAGE_KEY)
-      onApply(next)
-      setDraft(next)
-      setStatus(`Published. GitHub Pages will refresh shortly. ${url}`)
+      onApply(stamped)
+      setDraft(stamped)
+      if (!postToDiscord) {
+        setStatus(`Published. GitHub Pages will refresh shortly. ${url}`)
+        return
+      }
+      try {
+        const result = await postDiscordUpdate('roster', undefined, stamped)
+        setStatus(`Published. Discord post ${result}. GitHub Pages will refresh shortly. ${url}`)
+      } catch (discordError) {
+        setDiscordRunStatus('failed')
+        setStatus(`Published. Discord post failed: ${discordError instanceof Error ? discordError.message : 'unknown error'}. ${url}`)
+      }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Publish failed')
     } finally {
@@ -180,13 +275,18 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
               Close
             </button>
           </div>
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-slate-300">
-            {TOKEN_GUIDE.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
+          {workerUrl ? (
+            <div className="mt-5">
+              <p className="text-slate-300">Officers sign in with Discord. The site never stores webhook URLs or GitHub tokens in the public build.</p>
+              <a className="btn btn-cyan mt-3 inline-block" href={`${workerUrl.replace(/\/$/, '')}/auth/login`}>
+                Sign in with Discord
+              </a>
+            </div>
+          ) : (
+            <p className="mt-5 text-slate-400">Discord officer login is not configured yet. The owner can still unlock with a GitHub token.</p>
+          )}
           <label className="mt-5 block text-sm uppercase tracking-[0.14em] text-slate-400">
-            Fine-grained GitHub token
+            Fine-grained GitHub token (owner fallback)
             <input
               className="mt-2 w-full"
               type="password"
@@ -227,16 +327,56 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
             <p className="font-display text-xs tracking-[0.2em] text-cyan-300">ADMIN EDITOR</p>
             <h2 className="font-display text-2xl">BERZ GANG TRACKER</h2>
             <p className="text-sm text-slate-400">
-              {unlocked ? 'Token unlocked · publishes to GitHub main' : 'Local testing mode · export JSON without a token'}
+              {session.signedIn
+                ? `Signed in as ${officerName()}`
+                : unlocked
+                  ? 'Token unlocked · publishes to GitHub main'
+                  : 'Local testing mode · export JSON without a token'}
             </p>
+            {session.officer ? (
+              <div className="mt-2 flex items-center gap-2 text-sm text-cyan-100">
+                {officerAvatarUrl(session.officer) ? (
+                  <img className="h-8 w-8 rounded-full" src={officerAvatarUrl(session.officer)} alt="" />
+                ) : null}
+                {officerName()}
+              </div>
+            ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
             <button className="btn btn-ghost" onClick={applyLocally} type="button">
               Apply locally
             </button>
-            <button className="btn btn-cyan" disabled={busy || !unlocked} onClick={saveAndPublish} type="button">
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input type="checkbox" checked={postToDiscord} onChange={(event) => setPostToDiscord(event.target.checked)} />
+              Post to Discord
+            </label>
+            <button className="btn btn-cyan" disabled={busy || (!unlocked && !session.signedIn)} onClick={saveAndPublish} type="button">
               Save & Publish to GitHub
             </button>
+            <button
+              className="btn btn-gold"
+              disabled={busy || (!unlocked && !session.signedIn)}
+              type="button"
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  const result = await postDiscordUpdate('roster')
+                  setStatus(`Discord update ${result}.`)
+                } catch (error) {
+                  setDiscordRunStatus('failed')
+                  setStatus(error instanceof Error ? error.message : 'Discord post failed')
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              Post update to Discord now
+            </button>
+            {session.signedIn ? (
+              <button className="btn btn-ghost" type="button" onClick={() => logoutOfficer()}>
+                Sign out
+              </button>
+            ) : null}
             <button className="btn btn-ghost" onClick={onClose} type="button">
               Close
             </button>
@@ -253,6 +393,8 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
               ['discord', 'Discord IDs'],
               ['reminder', 'Discord Reminder'],
               ['hub', 'Hub / Rules'],
+              ['former', 'Former Members'],
+              ['changelog', 'Change Log'],
               ['backup', 'Backup'],
             ] as [AdminTab, string][]
           ).map(([key, label]) => (
@@ -276,24 +418,43 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
               <button className={`btn ${rosterKey === 'academy' ? 'btn-cyan' : 'btn-ghost'}`} onClick={() => setRosterKey('academy')} type="button">
                 CHOZEN ACADEMY
               </button>
-              <button
-                className="btn btn-gold"
-                onClick={() =>
-                  updateDraft((next) => {
-                    next.rosters[rosterKey].push(emptyMember())
+            </div>
+            <PendingInvites
+              members={draft.pendingInvites ?? []}
+              admin
+              onRestore={(id) => setDraft((current) => restorePendingInvite(current, id, rosterKey))}
+            />
+            <AddMemberForm
+              data={draft}
+              roster={rosterKey}
+              onStatus={setStatus}
+              onAdd={(member, roster) => {
+                updateDraft((next) => {
+                  next.rosters[roster].push(member)
+                })
+                if (postToDiscord && currentPublisher()) {
+                  postDiscordUpdate('welcome', { member, roster }).catch((error: unknown) => {
+                    setDiscordRunStatus('failed')
+                    setStatus(error instanceof Error ? error.message : 'Welcome post failed')
                   })
                 }
-                type="button"
-              >
-                Add member
-              </button>
-            </div>
+              }}
+            />
+            <label className="text-xs uppercase tracking-[0.12em] text-slate-400">
+              Remove reason
+              <select className="mt-1 block" value={leaveReason} onChange={(event) => setLeaveReason(event.target.value as LeaveReason)}>
+                <option value="left">left</option>
+                <option value="kicked">kicked</option>
+                <option value="moved to Academy">moved to Academy</option>
+              </select>
+            </label>
             <div className="table-wrap">
               <table className="roster">
                 <thead>
                   <tr>
                     <th>Order</th>
                     <th>Name</th>
+                    <th>Alt of</th>
                     <th>Pilot ID</th>
                     <th>Discord Name</th>
                     <th>Discord User ID</th>
@@ -324,6 +485,21 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                       <td className="font-mono-num">{index + 1}</td>
                       <td>
                         <input value={member.name} onChange={(event) => updateMember(index, { name: event.target.value })} />
+                      </td>
+                      <td>
+                        <select
+                          value={member.altOf ?? ''}
+                          onChange={(event) => updateMember(index, { altOf: event.target.value || undefined })}
+                        >
+                          <option value="">Main</option>
+                          {[...draft.rosters.champions, ...draft.rosters.academy]
+                            .filter((entry) => entry.id !== member.id)
+                            .map((entry) => (
+                              <option key={entry.id} value={entry.id}>
+                                {entry.name}
+                              </option>
+                            ))}
+                        </select>
                       </td>
                       <td>
                         <input value={member.pilotId} onChange={(event) => updateMember(index, { pilotId: event.target.value })} />
@@ -419,6 +595,7 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                           <option>Vacation</option>
                           <option>Excused</option>
                           <option>Probation</option>
+                          <option>Pending invite</option>
                         </select>
                         <input type="date" value={member.statusStart ?? ''} onChange={(event) => updateMember(index, { statusStart: event.target.value })} />
                         <input type="date" value={member.statusEnd ?? ''} onChange={(event) => updateMember(index, { statusEnd: event.target.value })} />
@@ -449,14 +626,20 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                         </button>
                         <button
                           className="btn btn-danger"
-                          onClick={() =>
-                            updateDraft((next) => {
-                              next.rosters[rosterKey].splice(index, 1)
-                            })
-                          }
+                          onClick={() => {
+                            const next = retireMember(draft, member.id, leaveReason)
+                            setDraft(next)
+                            const former = next.formerMembers?.at(-1)
+                            if (postToDiscord && former && currentPublisher()) {
+                              postDiscordUpdate('left', { former }, next).catch((error: unknown) => {
+                                setDiscordRunStatus('failed')
+                                setStatus(error instanceof Error ? error.message : 'Leave post failed')
+                              })
+                            }
+                          }}
                           type="button"
                         >
-                          Delete
+                          Remove
                         </button>
                       </td>
                     </tr>
@@ -468,7 +651,13 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
         )}
 
         {tab === 'screenshots' && (
-          <ScreenshotUpdater data={draft} onApply={setDraft} onStatus={setStatus} />
+          <ScreenshotUpdater
+            data={draft}
+            onApply={setDraft}
+            onStatus={setStatus}
+            postToDiscord={postToDiscord}
+            onPostToDiscordChange={setPostToDiscord}
+          />
         )}
 
         {tab === 'bulk' && (
@@ -594,14 +783,14 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                     type="button"
                     disabled={!unlocked}
                     onClick={async () => {
-                      const saved = localStorage.getItem(TOKEN_STORAGE_KEY)
-                      if (!saved) {
-                        setStatus('Unlock with a token that has Actions write before posting.')
+                      const publisher = currentPublisher()
+                      if (!publisher) {
+                        setStatus('Sign in with Discord or unlock with a token before posting.')
                         return
                       }
                       try {
-                        await dispatchDiscordWorkflow(saved, 'history', historyPreview)
-                        setStatus('Season recap workflow started. Check GitHub Actions for the Discord result.')
+                        const result = await postDiscordUpdate('season_recap', { archive: pendingArchive ?? undefined })
+                        setStatus(`Season recap ${result}.`)
                       } catch (error) {
                         setStatus(error instanceof Error ? error.message : 'History post failed')
                       }
@@ -701,15 +890,27 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
                   type="button"
                   disabled={!unlocked}
                   onClick={async () => {
-                    const saved = localStorage.getItem(TOKEN_STORAGE_KEY)
-                    if (!saved) {
-                      setStatus('Unlock with a token that has Actions write before posting.')
+                    const publisher = currentPublisher()
+                    if (!publisher) {
+                      setStatus('Sign in with Discord or unlock with a token before posting.')
                       return
                     }
                     try {
-                      await dispatchDiscordWorkflow(saved, 'update', discordPreview)
-                      setStatus('Discord update workflow started. Check GitHub Actions for success or failure.')
+                      setDiscordRunStatus('queued')
+                      await publisher.postDiscord({
+                        channel: 'update',
+                        messageType: 'reminder',
+                        message: discordPreview,
+                        updatedBy: officerName(),
+                      })
+                      const result = await publisher.pollDiscord((status, url) => {
+                        setDiscordRunStatus(status)
+                        if (url) setDiscordRunUrl(url)
+                      })
+                      setDiscordRunStatus(result)
+                      setStatus(`Discord reminder ${result}.`)
                     } catch (error) {
+                      setDiscordRunStatus('failed')
                       setStatus(error instanceof Error ? error.message : 'Discord post failed')
                     }
                   }}
@@ -761,6 +962,23 @@ export function AdminPanel({ data, onClose, onApply }: Props) {
               </label>
             </div>
           </section>
+        )}
+
+        {discordRunStatus ? (
+          <p className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 text-cyan-100">
+            Discord post status: {discordRunStatus}
+            {discordRunUrl ? ` · ${discordRunUrl}` : ''}
+          </p>
+        ) : null}
+
+        {tab === 'changelog' && <ChangeLog entries={draft.changeLog ?? []} />}
+
+        {tab === 'former' && (
+          <FormerMembers
+            members={draft.formerMembers ?? []}
+            admin
+            onRestore={(id) => setDraft((current) => restoreFormerMember(current, id))}
+          />
         )}
 
         {tab === 'backup' && (

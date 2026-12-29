@@ -11,7 +11,7 @@ export function effectiveStatus(member: Member, today = todayIso()): MemberStatu
 
 export function isExemptFromOwed(member: Member, today = todayIso()): boolean {
   const status = effectiveStatus(member, today)
-  return status === 'Vacation' || status === 'Excused'
+  return status === 'Vacation' || status === 'Excused' || status === 'Pending invite'
 }
 
 export function normalizeMemberStatus(member: Member, today = todayIso()): Member {

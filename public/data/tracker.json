@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2026-12-29T02:12:56.212Z",
+  "updatedAt": "2026-12-29T03:15:00.000Z",
   "season": {
     "seasonStart": "2026-11-30",
     "trophiesPerDay": 60,
@@ -149,35 +149,35 @@
       {
         "id": "berzerkerplaysyt",
         "name": "berzerkerplaysyt",
-        "pilotId": "1PNBLE",
+        "pilotId": "G348XD",
         "discordName": "berzerkerplayswr",
         "discordUserId": "989976926275928144",
         "joinDate": "2024-05-24",
         "trophies": 0,
         "thoriumContributed": 4500,
-        "notes": "",
+        "notes": "Giovani's account · Clan leader",
         "status": "Active",
-        "rank": "Member",
+        "rank": "Clan leader",
         "consecutiveGreenSeasons": 0
       },
       {
         "id": "berzerkerplaysbr",
         "name": "berzerkerplaysbr",
-        "pilotId": "",
+        "pilotId": "1PNBLE",
         "discordName": "berzerkerplayswr",
         "discordUserId": "989976926275928144",
         "joinDate": "2025-09-16",
         "trophies": 3270,
         "thoriumContributed": 7000,
-        "notes": "",
+        "notes": "Giovani's account · Main (Pixonic BR account)",
         "status": "Active",
-        "rank": "Member",
+        "rank": "Main",
         "consecutiveGreenSeasons": 0
       },
       {
         "id": "d-k-m-tt",
-        "name": "D\u039b\u0413K \u25ce M\u039bTT\u039e\u0413",
-        "pilotId": "",
+        "name": "DΛГK ◎ MΛTTΞГ",
+        "pilotId": "GYA0X2",
         "discordName": "darkmatter08",
         "discordUserId": "950514520248418304",
         "joinDate": "2024-05-24",
@@ -195,7 +195,7 @@
       {
         "id": "epsilon",
         "name": "EPSILON",
-        "pilotId": "",
+        "pilotId": "RCFGFE",
         "discordName": "horizon_phoenix",
         "discordUserId": "666444294634340382",
         "joinDate": "2024-12-18",
@@ -205,17 +205,19 @@
         "thoriumAdjustment": 900,
         "inGameThorium": 3600,
         "aliases": [
-          "\u039eP V\u03a6\u0418 D\u03a6\u03a6M",
-          "EP Von Doom"
+          "ΞP VΦИ DΦΦM",
+          "EP Von Doom",
+          "EP VON DOOM"
         ],
         "status": "Active",
         "rank": "Member",
-        "consecutiveGreenSeasons": 0
+        "consecutiveGreenSeasons": 0,
+        "ingameName": "EP VON DOOM"
       },
       {
         "id": "mordingi",
         "name": "Mordingi",
-        "pilotId": "",
+        "pilotId": "LOLIR4",
         "discordName": "jon1492",
         "discordUserId": "662353229585055755",
         "joinDate": "2026-04-05",
@@ -229,7 +231,7 @@
       {
         "id": "aspectros",
         "name": "Aspectros",
-        "pilotId": "",
+        "pilotId": "DJYVR2",
         "discordName": "plant0691",
         "discordUserId": "1388348882823417886",
         "joinDate": "2026-05-21",
@@ -264,7 +266,8 @@
         ],
         "status": "Active",
         "rank": "Member",
-        "consecutiveGreenSeasons": 0
+        "consecutiveGreenSeasons": 0,
+        "ingameName": "Victor Von Doom"
       },
       {
         "id": "valcor-2-0",
@@ -281,12 +284,13 @@
         ],
         "status": "Active",
         "rank": "Member",
-        "consecutiveGreenSeasons": 0
+        "consecutiveGreenSeasons": 0,
+        "ingameName": "Valcor Von Doom"
       },
       {
         "id": "kichi",
         "name": "Kichi",
-        "pilotId": "",
+        "pilotId": "7OL5BC",
         "discordName": "james063732",
         "discordUserId": "1214799529648586766",
         "joinDate": "2025-07-06",
@@ -300,7 +304,7 @@
       {
         "id": "legolover",
         "name": "LegoLover",
-        "pilotId": "",
+        "pilotId": "9ME9XP",
         "discordName": "blue_bandit.",
         "discordUserId": "732660870546718793",
         "joinDate": "2026-01-03",
@@ -314,7 +318,8 @@
         ],
         "status": "Active",
         "rank": "Member",
-        "consecutiveGreenSeasons": 0
+        "consecutiveGreenSeasons": 0,
+        "ingameName": "Lego Von Doom"
       },
       {
         "id": "that-squirrel",
@@ -338,7 +343,7 @@
       {
         "id": "unkn0wn_us3r",
         "name": "Unkn0wn_Us3r",
-        "pilotId": "",
+        "pilotId": "FUWKEE",
         "discordName": "unkn0wn_l3g4cy",
         "discordUserId": "1171925299378802780",
         "joinDate": "2026-07-25",
@@ -359,7 +364,7 @@
       {
         "id": "lonely-reaper",
         "name": "Lonely Reaper",
-        "pilotId": "",
+        "pilotId": "P6DIKZ",
         "discordName": "lonelyreaper730",
         "discordUserId": "1173596867867717710",
         "joinDate": "2026-08-20",
@@ -376,7 +381,7 @@
       {
         "id": "destroyer2373",
         "name": "Destroyer2373",
-        "pilotId": "",
+        "pilotId": "N0MK4H",
         "discordName": "destroyeroftherealms",
         "discordUserId": "913929854804709398",
         "joinDate": "2026-09-11",
@@ -396,7 +401,7 @@
       {
         "id": "mr-macaroni",
         "name": "Mr.MACARONI",
-        "pilotId": "",
+        "pilotId": "J93GNX",
         "discordName": "jazz00541",
         "discordUserId": "1387858424741498943",
         "joinDate": "2025-12-05",
@@ -415,7 +420,7 @@
       {
         "id": "facility-op",
         "name": "Facility OP",
-        "pilotId": "",
+        "pilotId": "NUK78T",
         "discordName": "facility_op",
         "discordUserId": "721153363860914226",
         "joinDate": "2025-07-19",
@@ -432,7 +437,7 @@
       {
         "id": "doge_jab",
         "name": "Doge_Jab",
-        "pilotId": "",
+        "pilotId": "1JHFDZ",
         "discordName": "jabrityu",
         "discordUserId": "602675248285876245",
         "joinDate": "2026-07-26",
@@ -454,7 +459,7 @@
       {
         "id": "pilot-69l183",
         "name": "Pilot 69L183",
-        "pilotId": "",
+        "pilotId": "69L183",
         "discordName": "joelelamy_22549",
         "discordUserId": "1387089160774484028",
         "joinDate": "2026-06-30",
@@ -470,7 +475,7 @@
       {
         "id": "skullcrusher",
         "name": "SKULLCRUSHER",
-        "pilotId": "",
+        "pilotId": "2GXOB1",
         "discordName": "ash78_9",
         "discordUserId": "1234480412718530622",
         "joinDate": "2025-05-21",
@@ -486,7 +491,7 @@
       {
         "id": "flawless-radiant",
         "name": "Flawless Radiant",
-        "pilotId": "",
+        "pilotId": "SILPY7",
         "discordName": "ophix_11023",
         "discordUserId": "1198765747246211102",
         "joinDate": "2026-10-12",
@@ -502,7 +507,7 @@
       {
         "id": "fenex",
         "name": "FENEX",
-        "pilotId": "",
+        "pilotId": "P3S0R1",
         "discordName": "fenixwr2",
         "discordUserId": "1122583146135830619",
         "joinDate": "2026-10-29",
@@ -511,12 +516,16 @@
         "notes": "",
         "status": "Active",
         "rank": "Member",
-        "consecutiveGreenSeasons": 0
+        "consecutiveGreenSeasons": 0,
+        "ingameName": "F E N I X -_-",
+        "aliases": [
+          "F E N I X -_-"
+        ]
       },
       {
         "id": "some1",
         "name": "Some1",
-        "pilotId": "",
+        "pilotId": "1NGTUJ",
         "discordName": "vini7xg_04267",
         "discordUserId": "1207122862515691550",
         "joinDate": "2026-11-02",
@@ -530,9 +539,26 @@
         "consecutiveGreenSeasons": 0
       },
       {
+        "id": "dim-ok",
+        "name": "\u03a9IM OK:<",
+        "ingameName": "[BERZ] \u03a9IM OK:<",
+        "aliases": ["[BERZ] \u03a9IM OK:<", "DIM OK:<"],
+        "pilotId": "VDUYZ1",
+        "discordName": "",
+        "discordUserId": "",
+        "pendingDiscord": true,
+        "joinDate": "2026-12-28",
+        "trophies": 5013,
+        "thoriumContributed": 0,
+        "notes": "Thorium pending",
+        "status": "Active",
+        "rank": "Rookie",
+        "consecutiveGreenSeasons": 0
+      },
+      {
         "id": "k-o-m-a",
         "name": "[K-o-m-a]",
-        "pilotId": "",
+        "pilotId": "KZ7A3V",
         "discordName": "koma_swift",
         "discordUserId": "926548290055593995",
         "joinDate": "2026-11-03",
@@ -546,23 +572,9 @@
         "consecutiveGreenSeasons": 0
       },
       {
-        "id": "demeter",
-        "name": "Demeter",
-        "pilotId": "UT87E4",
-        "discordName": "",
-        "discordUserId": "",
-        "joinDate": "2026-12-26",
-        "trophies": -156,
-        "thoriumContributed": 0,
-        "notes": "Temp add by EPSILON (UT87E4), pending Discord",
-        "status": "Active",
-        "rank": "Member",
-        "consecutiveGreenSeasons": 0
-      },
-      {
         "id": "theking11",
         "name": "THEKING11",
-        "pilotId": "",
+        "pilotId": "1OFFON",
         "discordName": ".king11.",
         "discordUserId": "948318431294414958",
         "joinDate": "2026-11-06",
@@ -578,7 +590,7 @@
       {
         "id": "darkbot",
         "name": "DarkBot",
-        "pilotId": "",
+        "pilotId": "87QAO3",
         "discordName": "dkbt7cb",
         "discordUserId": "750469521822711849",
         "joinDate": "2026-11-11",
@@ -596,9 +608,23 @@
         "consecutiveGreenSeasons": 0
       },
       {
+        "id": "phoenix",
+        "name": "Phoenix",
+        "pilotId": "WZG9L8",
+        "discordName": "phoenlwr_990100",
+        "discordUserId": "1505187505664688189",
+        "joinDate": "2026-12-28",
+        "trophies": 0,
+        "thoriumContributed": 0,
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
+      },
+      {
         "id": "kobeymew",
         "name": "kobeymew",
-        "pilotId": "",
+        "pilotId": "ITMLJE",
         "discordName": "grovelling",
         "discordUserId": "702265320483717140",
         "joinDate": "2026-12-16",
@@ -614,7 +640,7 @@
       {
         "id": "infinity9069",
         "name": "infinity9069",
-        "pilotId": "",
+        "pilotId": "DIP91T",
         "discordName": "infinity9069",
         "discordUserId": "931098482666770472",
         "joinDate": "2026-11-23",
@@ -630,7 +656,10 @@
       {
         "id": "revived",
         "name": "Revived",
-        "pilotId": "",
+        "aliases": [
+          "Alex the Top Gamer"
+        ],
+        "pilotId": "IT7LV3",
         "discordName": "santiivr._81521",
         "discordUserId": "1452703646306275340",
         "joinDate": "2026-11-09",
@@ -650,7 +679,7 @@
       {
         "id": "aytugs",
         "name": "Aytugs",
-        "pilotId": "",
+        "pilotId": "MG3WH6",
         "discordName": "aytug3566",
         "discordUserId": "1122840568620404798",
         "joinDate": "2026-10-04",
@@ -666,7 +695,7 @@
       {
         "id": "ytfallenk1ng",
         "name": "ytfallenk1ng",
-        "pilotId": "",
+        "pilotId": "D4IFFZ",
         "discordName": "ytfallenk1ng",
         "discordUserId": "1081234141837795328",
         "joinDate": "2026-10-28",
@@ -675,12 +704,31 @@
         "notes": "",
         "status": "Active",
         "rank": "Member",
+        "consecutiveGreenSeasons": 0,
+        "ingameName": "_fallenking_",
+        "aliases": [
+          "_fallenking_"
+        ]
+      },
+      {
+        "id": "luna",
+        "name": "Luna!",
+        "pilotId": "EO0SUS",
+        "discordName": "",
+        "discordUserId": "",
+        "pendingDiscord": true,
+        "joinDate": "2026-12-28",
+        "trophies": 7870,
+        "thoriumContributed": 0,
+        "notes": "Thorium pending",
+        "status": "Active",
+        "rank": "Rookie",
         "consecutiveGreenSeasons": 0
       },
       {
         "id": "rudeltaktik",
         "name": "Rudeltaktik",
-        "pilotId": "",
+        "pilotId": "E2ZDUY",
         "discordName": "wolfpack611",
         "discordUserId": "715689789403430973",
         "joinDate": "2026-09-25",
@@ -696,7 +744,7 @@
       {
         "id": "i-will-conquire",
         "name": "I Will Conquire",
-        "pilotId": "",
+        "pilotId": "60OO57",
         "discordName": "hellfire2.0",
         "discordUserId": "708393907070828664",
         "joinDate": "2026-10-31",
@@ -708,23 +756,25 @@
         "status": "Active",
         "rank": "Member",
         "consecutiveGreenSeasons": 0
-      },
+      }
+    ],
+    "academy": [
       {
-        "id": "phoenix",
-        "name": "Phoenix",
-        "pilotId": "WZG9L8",
-        "discordName": "phoenlwr_990100",
-        "discordUserId": "1505187505664688189",
-        "joinDate": "2026-12-28",
+        "id": "darkbot770",
+        "name": "DarkBot770",
+        "altOf": "darkbot",
+        "pilotId": "",
+        "discordName": "dkbt7cb",
+        "discordUserId": "750469521822711849",
+        "joinDate": "2025-03-29",
         "trophies": 0,
         "thoriumContributed": 0,
-        "notes": "",
+        "notes": "Alt of DarkBot · Bronze league",
         "status": "Active",
         "rank": "Member",
         "consecutiveGreenSeasons": 0
       }
-    ],
-    "academy": []
+    ]
   },
   "birthdaysOnly": [
     {
@@ -741,15 +791,11 @@
       "name": "SInIsterAdamYT",
       "month": 12,
       "day": 28
-    },
-    {
-      "name": "Alex the Top Gamer",
-      "month": 1,
-      "day": 8
     }
   ],
   "discordInvite": "",
   "youtubeUrl": "https://youtube.com/@berzerkerplayswr",
+  "creatorPilotId": "1PNBLE",
   "seasonId": "2026-11",
   "promotionCriteria": {
     "minDaysInClan": 30,
@@ -764,5 +810,23 @@
     "gold": 200,
     "diamond": 300
   },
-  "clanRules": "# CHOZEN Clan Rules\n\n- 150 Thorium per day\n- 4,500 Thorium per season\n- 60 trophies per day\n- 1,800 trophies per season\n- Stay current so Thorium Owed stays under 50\n- Members owing 50+ Thorium must catch up\n- Claim free prizes in the webshop: https://wr.my.games/BERZERKERPLAYSWR (code BERZERKER)\n"
+  "clanRules": "# CHOZEN Clan Rules\n\n- 150 Thorium per day\n- 4,500 Thorium per season\n- 60 trophies per day\n- 1,800 trophies per season\n- Stay current so Thorium Owed stays under 50\n- Members owing 50+ Thorium must catch up\n- Claim free prizes in the webshop: https://wr.my.games/BERZERKERPLAYSWR (code BERZERKER)\n",
+  "pendingInvites": [
+    {
+      "id": "demeter",
+      "name": "Demeter",
+      "pilotId": "UT87E4",
+      "discordName": "",
+      "discordUserId": "",
+      "joinDate": "2026-12-26",
+      "trophies": -156,
+      "thoriumContributed": 0,
+      "notes": "Clan invite withdrawn by accident; cannot be re-sent for 12 to 24 hours",
+      "pendingDiscord": true,
+      "status": "Pending invite",
+      "rank": "Member",
+      "consecutiveGreenSeasons": 0,
+      "statusReason": "Clan invite withdrawn by accident; cannot be re-sent for 12 to 24 hours"
+    }
+  ]
 }

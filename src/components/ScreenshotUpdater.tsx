@@ -6,9 +6,11 @@ interface Props {
   data: TrackerData
   onApply: (next: TrackerData) => void
   onStatus: (message: string) => void
+  postToDiscord?: boolean
+  onPostToDiscordChange?: (value: boolean) => void
 }
 
-export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
+export function ScreenshotUpdater({ data, onApply, onStatus, postToDiscord = true, onPostToDiscordChange }: Props) {
   const [files, setFiles] = useState<File[]>([])
   const [rows, setRows] = useState<ReviewRow[]>([])
   const [reorder, setReorder] = useState(true)
@@ -169,16 +171,26 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
         </div>
       )}
       {rows.length > 0 && (
-        <button
-          className="btn btn-gold"
-          type="button"
-          onClick={() => {
-            onApply(applyReviewRows(data, rows, reorder))
-            onStatus('Screenshot updates applied to the editor. Save & Publish to GitHub when ready.')
-          }}
-        >
-          Apply screenshot updates
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-slate-300">
+            <input
+              type="checkbox"
+              checked={postToDiscord}
+              onChange={(event) => onPostToDiscordChange?.(event.target.checked)}
+            />
+            Post to Discord
+          </label>
+          <button
+            className="btn btn-gold"
+            type="button"
+            onClick={() => {
+              onApply(applyReviewRows(data, rows, reorder))
+              onStatus('Screenshot updates applied to the editor. Save & Publish to GitHub when ready.')
+            }}
+          >
+            Apply screenshot updates
+          </button>
+        </div>
       )}
     </section>
   )

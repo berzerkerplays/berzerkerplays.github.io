@@ -10,6 +10,11 @@ on:
         options:
           - update
           - history
+      messageType:
+        description: roster, reminder, welcome, left, or season_recap
+        required: false
+        type: string
+        default: roster
       message:
         description: Discord message body
         required: true
@@ -25,10 +30,12 @@ jobs:
       - name: Post webhook
         env:
           CHANNEL: ${{ inputs.channel }}
+          MESSAGE_TYPE: ${{ inputs.messageType }}
           MESSAGE: ${{ inputs.message }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_HISTORY_WEBHOOK_URL: ${{ secrets.DISCORD_HISTORY_WEBHOOK_URL }}
         run: |
+          echo "Posting Discord message type: ${MESSAGE_TYPE:-roster}"
           if [ "$CHANNEL" = "history" ]; then
             WEBHOOK="$DISCORD_HISTORY_WEBHOOK_URL"
             SECRET_NAME="DISCORD_HISTORY_WEBHOOK_URL"

@@ -36,9 +36,14 @@ function applyEntryFields(member: Member, entry: UpdateEntry): Member {
     next.name = entry.name
   }
   if (entry.aliases) next.aliases = [...new Set([...(next.aliases ?? []), ...entry.aliases])]
+  if (entry.ingameName !== undefined) next.ingameName = entry.ingameName
+  if (entry.altOf === null) delete next.altOf
+  else if (entry.altOf !== undefined) next.altOf = entry.altOf
   if (entry.pilotId !== undefined) next.pilotId = entry.pilotId
   if (entry.discordName !== undefined) next.discordName = entry.discordName
+  if (entry.discordDisplayName !== undefined) next.discordDisplayName = entry.discordDisplayName
   if (entry.discordUserId !== undefined) next.discordUserId = entry.discordUserId
+  if (entry.pendingDiscord !== undefined) next.pendingDiscord = entry.pendingDiscord
   if (entry.joinDate !== undefined) next.joinDate = entry.joinDate
   if (entry.notes !== undefined) next.notes = entry.notes
   if (entry.trophies !== undefined) next.trophies = entry.trophies
@@ -75,7 +80,14 @@ export function applyTrackerUpdate(source: TrackerData, update: TrackerUpdate): 
     const loc = locate(data, matched.match.memberId)
     if (!loc) continue
     const [removed] = data.rosters[loc.roster].splice(loc.index, 1)
-    diff.push({ action: 'remove', roster: loc.roster, name: removed.name, detail: `Removed from ${loc.roster}` })
+    if (!data.formerMembers) data.formerMembers = []
+    data.formerMembers.push({
+      ...removed,
+      leaveDate: typeof raw === 'object' && raw.leaveDate ? raw.leaveDate : new Date().toISOString().slice(0, 10),
+      leaveReason: typeof raw === 'object' && raw.leaveReason ? raw.leaveReason : 'left',
+      previousRoster: loc.roster,
+    })
+    diff.push({ action: 'remove', roster: loc.roster, name: removed.name, detail: `Moved to former members from ${loc.roster}` })
   }
 
   for (const entry of update.entries ?? []) {

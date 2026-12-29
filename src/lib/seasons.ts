@@ -19,7 +19,13 @@ function toArchiveMember(
 
 export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonArchive {
   const clock = seasonClock(data.season, now)
-  const computed = computeRoster(data.rosters.champions, data.season, clock)
+  const formerThisSeason = (data.formerMembers ?? []).filter(
+    (member) => member.previousRoster === 'champions' && member.leaveDate >= data.season.seasonStart,
+  )
+  const computed = [
+    ...computeRoster(data.rosters.champions, data.season, clock),
+    ...computeRoster(formerThisSeason, data.season, clock),
+  ]
   const standings = [...computed]
     .sort((a, b) => b.thoriumContributed - a.thoriumContributed || b.trophies - a.trophies)
     .map((member) => toArchiveMember(member, data.season.seasonThoriumTarget))
