@@ -1,6 +1,8 @@
 import { loadWorkerUrl } from './backendPublisher'
-import { formatBirthday, isBirthdayToday } from './birthdays'
-import { formatJoinDate, formatNumber, memberDisplayName } from './calculations'
+import { isBirthdayToday } from './birthdays'
+import { formatNumber } from './calculations'
+import { cardBirthdayText, cardHeaderName, cardIngameName, cardNumber, cardStreakLine } from './cardLayout'
+import { mainMember } from './alts'
 import { prospectInitials, resolveDiscordAvatar } from './discordAvatar'
 import { thoriumStreak } from './streaks'
 import type { ComputedMember, Member, SeasonArchive } from './types'
@@ -83,12 +85,14 @@ function drawCardFrame(input: {
   member: ComputedMember
   archives: SeasonArchive[]
   seasonTarget: number
+  birthday?: ComputedMember['birthday']
   photo: HTMLImageElement | null
   logo: HTMLImageElement | null
   coin: HTMLImageElement | null
   pulse: number
 }) {
   const { context, member, archives, seasonTarget, photo, logo, coin, pulse } = input
+  const birthday = input.birthday ?? member.birthday
   const width = CARD_WIDTH
   const height = CARD_HEIGHT
   const glow = 0.45 + pulse * 0.4
@@ -120,57 +124,76 @@ function drawCardFrame(input: {
   roundRect(context, 18, 18, width - 36, height - 36, 14)
   context.stroke()
 
-  const topY = 28
-  if (logo) {
-    context.save()
-    roundRect(context, 28, topY, 52, 52, 8)
-    context.clip()
-    context.drawImage(logo, 28, topY, 52, 52)
-    context.restore()
-    context.strokeStyle = '#e0102a'
-    context.lineWidth = 2
-    roundRect(context, 28, topY, 52, 52, 8)
-    context.stroke()
-  }
-
-  const name = member.discordName || memberDisplayName(member)
+  const topY = 26
+  const name = cardHeaderName(member)
   context.fillStyle = '#ffffff'
-  context.font = '800 22px Orbitron, Rajdhani, sans-serif'
-  const shownName = isBirthdayToday(member.birthday) ? `${name} 🥳🎂` : name
-  context.fillText(fitText(context, shownName, width - 180), 90, topY + 24)
+  context.font = '800 20px Orbitron, Rajdhani, sans-serif'
+  const shownName = isBirthdayToday(birthday) ? `${name} 🥳🎂` : name
+  context.fillText(fitText(context, shownName, width - 168), 28, topY + 24)
   context.fillStyle = '#ff6b6b'
-  context.font = '800 13px Rajdhani, sans-serif'
-  context.fillText((member.rank || 'MEMBER').toUpperCase(), 90, topY + 44)
+  context.font = '800 12px Rajdhani, sans-serif'
+  context.fillText((member.rank || 'MEMBER').toUpperCase(), 28, topY + 42)
 
   const streak = thoriumStreak(member, seasonTarget, archives)
   context.fillStyle = streak > 0 ? '#3a0d14' : '#1a0c0e'
   context.strokeStyle = streak > 0 ? '#e0102a' : '#7f1220'
   context.lineWidth = 2
-  roundRect(context, width - 92, topY + 8, 58, 36, 18)
+  roundRect(context, width - 128, topY + 8, 52, 34, 17)
   context.fill()
   context.stroke()
   context.fillStyle = '#ffffff'
-  context.font = '800 16px Rajdhani, sans-serif'
-  context.fillText(`🔥 ${streak}`, width - 84, topY + 32)
+  context.font = '800 15px Rajdhani, sans-serif'
+  context.fillText(`🔥 ${streak}`, width - 120, topY + 30)
+
+  if (logo) {
+    context.save()
+    roundRect(context, width - 70, topY, 44, 44, 8)
+    context.clip()
+    context.drawImage(logo, width - 70, topY, 44, 44)
+    context.restore()
+    context.strokeStyle = '#e0102a'
+    context.lineWidth = 2
+    roundRect(context, width - 70, topY, 44, 44, 8)
+    context.stroke()
+  }
 
   context.strokeStyle = '#e0102a'
   context.lineWidth = 2
   context.beginPath()
-  context.moveTo(28, 92)
-  context.lineTo(width - 28, 92)
+  context.moveTo(28, 84)
+  context.lineTo(width - 28, 84)
   context.stroke()
   context.strokeStyle = '#ff5a1f'
   context.beginPath()
-  context.moveTo(28, 96)
-  context.lineTo(width * 0.55, 96)
+  context.moveTo(28, 88)
+  context.lineTo(width * 0.55, 88)
   context.stroke()
 
   const photoX = 28
-  const photoY = 110
+  const photoY = 100
   const photoW = width - 56
-  const photoH = 230
+  const photoH = 214
   context.fillStyle = '#10161c'
   context.fillRect(photoX, photoY, photoW, photoH)
+
+  context.save()
+  context.beginPath()
+  context.rect(photoX, photoY, photoW, photoH)
+  context.clip()
+  const floor = context.createRadialGradient(width / 2, photoY + photoH + 6, 6, width / 2, photoY + photoH + 6, 78 + pulse * 10)
+  floor.addColorStop(0, `rgba(255, 70, 70, ${0.28 + pulse * 0.1})`)
+  floor.addColorStop(1, 'rgba(224, 16, 42, 0)')
+  context.fillStyle = floor
+  context.fillRect(photoX, photoY, photoW, photoH)
+  context.save()
+  context.translate(width / 2, photoY + photoH - 4)
+  context.scale(1, 0.26)
+  context.beginPath()
+  context.strokeStyle = `rgba(255, 110, 110, ${0.28 + pulse * 0.08})`
+  context.lineWidth = 2
+  context.arc(0, 0, 70, 0, Math.PI * 2)
+  context.stroke()
+  context.restore()
   if (photo) drawCover(context, photo, photoX, photoY, photoW, photoH)
   else {
     context.fillStyle = '#ffffff'
@@ -179,84 +202,122 @@ function drawCardFrame(input: {
     context.fillText(prospectInitials(member), photoX + photoW / 2, photoY + photoH / 2 + 12)
     context.textAlign = 'left'
   }
-
   const shaft = context.createLinearGradient(photoX, 0, photoX + photoW, 0)
-  shaft.addColorStop(0, `rgba(224, 16, 42, ${0.18 + pulse * 0.16})`)
-  shaft.addColorStop(0.18, 'rgba(224, 16, 42, 0)')
-  shaft.addColorStop(0.82, 'rgba(224, 16, 42, 0)')
-  shaft.addColorStop(1, `rgba(224, 16, 42, ${0.18 + pulse * 0.16})`)
+  shaft.addColorStop(0, `rgba(224, 16, 42, ${0.08 + pulse * 0.05})`)
+  shaft.addColorStop(0.14, 'rgba(224, 16, 42, 0)')
+  shaft.addColorStop(0.86, 'rgba(224, 16, 42, 0)')
+  shaft.addColorStop(1, `rgba(224, 16, 42, ${0.08 + pulse * 0.05})`)
   context.fillStyle = shaft
   context.fillRect(photoX, photoY, photoW, photoH)
-
-  const bloom = context.createRadialGradient(width / 2, photoY + photoH - 8, 8, width / 2, photoY + photoH - 8, 90 + pulse * 16)
-  bloom.addColorStop(0, `rgba(255, 70, 70, ${0.45 + pulse * 0.25})`)
-  bloom.addColorStop(1, 'rgba(224, 16, 42, 0)')
-  context.fillStyle = bloom
-  context.fillRect(photoX, photoY, photoW, photoH)
-
-  context.save()
-  context.translate(width / 2, photoY + photoH - 18)
-  context.scale(1, 0.28)
-  for (const [radius, alpha] of [
-    [78 + pulse * 6, 0.95],
-    [58, 0.75],
-    [38, 0.9],
-  ] as const) {
-    context.beginPath()
-    context.strokeStyle = `rgba(255, 110, 110, ${alpha})`
-    context.lineWidth = 3
-    context.shadowColor = '#e0102a'
-    context.shadowBlur = 10 + pulse * 8
-    context.arc(0, 0, radius, 0, Math.PI * 2)
-    context.stroke()
-  }
+  const peek = context.createRadialGradient(width / 2, photoY + photoH, 4, width / 2, photoY + photoH, 54)
+  peek.addColorStop(0, `rgba(255, 80, 80, ${0.16 + pulse * 0.08})`)
+  peek.addColorStop(1, 'rgba(224, 16, 42, 0)')
+  context.fillStyle = peek
+  context.fillRect(photoX, photoY + photoH - 36, photoW, 36)
   context.restore()
 
   context.strokeStyle = '#8f1222'
   context.lineWidth = 2
   context.strokeRect(photoX, photoY, photoW, photoH)
 
-  const stats = [
-    ['TROPHIES', `🏆 ${formatNumber(member.trophies)}`],
-    ['THORIUM', formatNumber(member.thoriumContributed)],
-    ['DAYS IN CLAN', `${member.daysInClan} ${member.tenureBadge}`],
-    ['JOIN DATE', formatJoinDate(member.joinDate)],
-    ['BIRTHDAY', member.birthday ? `🎂 ${formatBirthday(member.birthday)}` : 'none'],
-    ['PILOT ID', member.pilotId || 'none'],
-  ]
-  const boxX = 28
-  const boxY = 354
-  const boxW = width - 56
+  const statsY = 324
+  const statsH = 58
+  const statsW = width - 56
   context.fillStyle = 'rgba(8, 10, 14, 0.92)'
   context.strokeStyle = '#7a1220'
-  context.strokeRect(boxX, boxY, boxW, 168)
-  context.fillRect(boxX, boxY, boxW, 168)
-  stats.forEach((stat, index) => {
-    const col = index % 2
-    const row = Math.floor(index / 2)
-    const x = boxX + 10 + col * (boxW / 2)
-    const y = boxY + 12 + row * 52
-    context.fillStyle = '#12151b'
-    context.fillRect(x, y, boxW / 2 - 16, 46)
-    context.fillStyle = '#e0102a'
-    context.fillRect(x, y, 3, 46)
+  context.fillRect(28, statsY, statsW, statsH)
+  context.strokeRect(28, statsY, statsW, statsH)
+  const columns = [
+    { label: 'THORIUM', value: formatNumber(member.thoriumContributed), tone: member.thoriumTone, coin: true },
+    { label: 'TROPHIES', value: `🏆 ${formatNumber(member.trophies)}`, tone: 'neutral', coin: false },
+    { label: 'DAYS IN CLAN', value: `${member.tenureBadge} ${member.daysInClan}`, tone: 'neutral', coin: false },
+  ]
+  columns.forEach((column, index) => {
+    const x = 28 + index * (statsW / 3)
+    if (index > 0) {
+      context.strokeStyle = '#e0102a'
+      context.beginPath()
+      context.moveTo(x, statsY + 8)
+      context.lineTo(x, statsY + statsH - 8)
+      context.stroke()
+    }
     context.fillStyle = '#ff8a8a'
-    context.font = '800 11px Rajdhani, sans-serif'
-    context.fillText(stat[0], x + 10, y + 16)
-    context.fillStyle = member.thoriumTone === 'green' && stat[0] === 'THORIUM' ? '#4ade80' : member.thoriumTone === 'yellow' && stat[0] === 'THORIUM' ? '#facc15' : member.thoriumTone === 'red' && stat[0] === 'THORIUM' ? '#f87171' : '#ffffff'
+    context.font = '800 10px Rajdhani, sans-serif'
+    context.textAlign = 'center'
+    context.fillText(column.label, x + statsW / 6, statsY + 18)
+    context.fillStyle =
+      column.tone === 'green' ? '#4ade80' : column.tone === 'yellow' ? '#facc15' : column.tone === 'red' ? '#f87171' : '#ffffff'
     context.font = '800 16px Rajdhani, sans-serif'
-    if (stat[0] === 'THORIUM' && coin) {
-      context.drawImage(coin, x + 10, y + 22, 16, 16)
-      context.fillText(stat[1], x + 30, y + 36)
+    if (column.coin && coin) {
+      const textWidth = context.measureText(column.value).width
+      context.drawImage(coin, x + statsW / 6 - textWidth / 2 - 16, statsY + 26, 14, 14)
+      context.fillText(column.value, x + statsW / 6 + 6, statsY + 40)
     } else {
-      context.fillText(stat[1], x + 10, y + 36)
+      context.fillText(fitText(context, column.value, statsW / 3 - 12), x + statsW / 6, statsY + 40)
     }
   })
+  context.textAlign = 'left'
 
-  context.fillStyle = '#f1d4d4'
-  context.font = 'italic 15px Rajdhani, sans-serif'
-  const notes = member.notes || 'No notes yet.'
-  wrapText(context, notes, 32, 548, width - 64, 18)
+  const abilityY = 392
+  const abilityLines = [
+    cardStreakLine(streak),
+    `BIRTHDAY: ${cardBirthdayText(birthday)}${birthday?.unconfirmed ? ' (confirm date)' : ''}`,
+    member.notes ? `NOTES: ${member.notes}` : '',
+    (member.thoriumCarryOver ?? 0) > 0 ? `OWES: ${formatNumber(member.thoriumCarryOver ?? 0)} from last season` : '',
+  ].filter(Boolean)
+  const abilityH = 18 + abilityLines.length * 20
+  context.fillStyle = 'rgba(8, 10, 14, 0.92)'
+  context.strokeStyle = '#e0102a'
+  context.fillRect(28, abilityY, statsW, abilityH)
+  context.strokeRect(28, abilityY, statsW, abilityH)
+  context.fillStyle = '#ffffff'
+  context.font = '800 13px Rajdhani, sans-serif'
+  abilityLines.forEach((line, index) => {
+    context.fillText(fitText(context, line, statsW - 16), 36, abilityY + 20 + index * 20)
+  })
+
+  const footerY = Math.max(abilityY + abilityH + 16, 500)
+  context.strokeStyle = '#e0102a'
+  context.lineWidth = 2
+  context.beginPath()
+  context.moveTo(28, footerY)
+  context.lineTo(width - 28, footerY)
+  context.stroke()
+  if (logo) {
+    context.save()
+    context.beginPath()
+    context.arc(48, footerY + 28, 18, 0, Math.PI * 2)
+    context.clip()
+    context.drawImage(logo, 30, footerY + 10, 36, 36)
+    context.restore()
+    context.strokeStyle = '#e0102a'
+    context.lineWidth = 2
+    context.beginPath()
+    context.arc(48, footerY + 28, 18, 0, Math.PI * 2)
+    context.stroke()
+  }
+  context.strokeStyle = '#e0102a'
+  context.lineWidth = 1
+  context.beginPath()
+  context.moveTo(76, footerY + 10)
+  context.lineTo(76, footerY + 46)
+  context.stroke()
+  context.fillStyle = '#ffffff'
+  context.font = '800 12px Orbitron, Rajdhani, sans-serif'
+  context.fillText(fitText(context, `[BERZ] ${cardIngameName(member)}`, width - 160), 86, footerY + 24)
+  context.fillStyle = '#ff8a8a'
+  context.font = '700 12px Rajdhani, sans-serif'
+  context.fillText(`Pilot ID ${member.pilotId || 'none'}`, 86, footerY + 42)
+  context.strokeStyle = '#e0102a'
+  context.beginPath()
+  context.moveTo(width - 78, footerY + 10)
+  context.lineTo(width - 78, footerY + 46)
+  context.stroke()
+  context.fillStyle = '#ffffff'
+  context.font = '800 28px Orbitron, Rajdhani, sans-serif'
+  context.textAlign = 'right'
+  context.fillText(cardNumber(member.order), width - 32, footerY + 40)
+  context.textAlign = 'left'
 }
 
 function roundRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
@@ -276,20 +337,8 @@ function fitText(context: CanvasRenderingContext2D, text: string, maxWidth: numb
   return `${next}…`
 }
 
-function wrapText(context: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
-  const words = text.split(/\s+/)
-  let line = ''
-  let top = y
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word
-    if (context.measureText(next).width > maxWidth) {
-      context.fillText(line, x, top)
-      line = word
-      top += lineHeight
-      if (top > y + lineHeight) break
-    } else line = next
-  }
-  if (line) context.fillText(line, x, top)
+function resolvedBirthday(member: ComputedMember, lookupMembers: Member[]) {
+  return member.birthday ?? mainMember(lookupMembers, member)?.birthday
 }
 
 async function prepareCardAssets(member: ComputedMember) {
@@ -320,7 +369,15 @@ export async function renderCardPng(input: {
 }): Promise<Blob> {
   const assets = await prepareCardAssets(input.member)
   const { canvas, context } = makeCanvas()
-  drawCardFrame({ context, member: input.member, archives: input.archives, seasonTarget: input.seasonTarget, ...assets, pulse: 0.6 })
+  drawCardFrame({
+    context,
+    member: input.member,
+    archives: input.archives,
+    seasonTarget: input.seasonTarget,
+    birthday: resolvedBirthday(input.member, input.lookupMembers),
+    ...assets,
+    pulse: 0.6,
+  })
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw new Error('Could not make the PNG.')
   return blob
@@ -352,7 +409,15 @@ export async function renderCardGif(input: {
   const frames: ArrayBuffer[] = []
   for (let index = 0; index < FRAME_COUNT; index += 1) {
     const pulse = (Math.sin((index / FRAME_COUNT) * Math.PI * 2) + 1) / 2
-    drawCardFrame({ context, member: input.member, archives: input.archives, seasonTarget: input.seasonTarget, ...assets, pulse })
+    drawCardFrame({
+      context,
+      member: input.member,
+      archives: input.archives,
+      seasonTarget: input.seasonTarget,
+      birthday: resolvedBirthday(input.member, input.lookupMembers),
+      ...assets,
+      pulse,
+    })
     frames.push(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer.slice(0))
   }
   let bytes = await encodeGif(frames, canvas.width, canvas.height)

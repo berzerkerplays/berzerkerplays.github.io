@@ -157,6 +157,10 @@
         "trophies": 0,
         "thoriumContributed": 4500,
         "notes": "BERZ personal account",
+        "birthday": {
+          "month": 7,
+          "day": 7
+        },
         "status": "Active",
         "rank": "Clan leader",
         "consecutiveGreenSeasons": 0
@@ -171,6 +175,10 @@
         "trophies": 3270,
         "thoriumContributed": 7000,
         "notes": "BERZ mentor account",
+        "birthday": {
+          "month": 7,
+          "day": 7
+        },
         "status": "Active",
         "rank": "Main",
         "consecutiveGreenSeasons": 0,
