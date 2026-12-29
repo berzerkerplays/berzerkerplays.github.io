@@ -253,6 +253,20 @@ export default {
         return json({ ok: true, url: result.commit?.html_url, updatedBy }, 200, origin, allowed)
       }
 
+      if (url.pathname.startsWith('/api/discord-avatar/') && request.method === 'GET') {
+        const userId = url.pathname.slice('/api/discord-avatar/'.length)
+        if (!/^\d{5,25}$/.test(userId)) return json({ error: 'Bad Discord user id' }, 400, origin, allowed)
+        if (!env.DISCORD_BOT_TOKEN) return json({ avatarUrl: '' }, 200, origin, allowed)
+        const response = await fetch(`https://discord.com/api/users/${userId}`, {
+          headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
+        })
+        if (!response.ok) return json({ avatarUrl: '' }, 200, origin, allowed)
+        const user = await response.json()
+        const ext = String(user.avatar || '').startsWith('a_') ? 'gif' : 'png'
+        const avatarUrl = user.avatar ? `https://cdn.discordapp.com/avatars/${userId}/${user.avatar}.${ext}` : ''
+        return json({ avatarUrl }, 200, origin, allowed)
+      }
+
       if (url.pathname === '/api/discord-post' && request.method === 'POST') {
         if (origin && origin !== allowed) return json({ error: 'Origin not allowed' }, 403, origin, allowed)
         const officer = await requireOfficer(request, env)

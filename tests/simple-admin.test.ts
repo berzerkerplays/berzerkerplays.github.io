@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
-import { memberDisplayName, seasonClock, seasonEndInstant, seasonLengthDays, seasonStartInstant, tenureBadge, withDerivedDailyRates } from '../src/lib/calculations'
+import { memberDisplayName, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, tenureBadge, withDerivedDailyRates } from '../src/lib/calculations'
+import { applyReviewRows, buildReviewRows } from '../src/lib/screenshotApply'
+import { denyPendingInvite, restorePendingInvite } from '../src/lib/members'
+import { readFileSync } from 'node:fs'
+import type { TrackerData } from '../src/lib/types'
 import { streakLabel, thoriumStreak } from '../src/lib/streaks'
 import { formatSeasonCountdown, formatSeasonEndPt, formatUpdatedAtPt } from '../src/lib/time'
 
@@ -38,6 +42,47 @@ describe('season countdown', () => {
     const remaining = Date.parse('2027-01-01T00:00:00Z') - Date.parse('2026-12-29T04:48:00Z')
     expect(formatSeasonCountdown(remaining)).toBe('Season ends in 2d 19h 12m')
     expect(formatSeasonEndPt('2027-01-01')).toBe('Ends Dec 31, 4:00 PM PT')
+  })
+
+  it('opens the End Season window only in the last 5 days', () => {
+    const season = {
+      seasonStart: '2026-11-30',
+      seasonEnd: '2027-01-01',
+      trophiesPerDay: 58,
+      thoriumPerDay: 145,
+      seasonTrophyTarget: 1800,
+      seasonThoriumTarget: 4500,
+    }
+    expect(seasonEndWindowOpen(season, new Date('2026-12-26T23:59:00Z'))).toBe(false)
+    expect(seasonEndWindowOpen(season, new Date('2026-12-27T00:00:00Z'))).toBe(true)
+    expect(seasonEndWindowOpen(season, new Date('2026-12-29T04:48:00Z'))).toBe(true)
+  })
+})
+
+describe('pending invites', () => {
+  const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+
+  it('approves a prospect onto the roster and can deny another', () => {
+    const approved = restorePendingInvite(tracker, 'demeter', 'champions', '2026-12-29')
+    expect(approved.pendingInvites).toHaveLength(0)
+    expect(approved.rosters.champions.some((member) => member.id === 'demeter' && member.joinDate === '2026-12-29')).toBe(true)
+    const denied = denyPendingInvite(tracker, 'demeter')
+    expect(denied.pendingInvites).toHaveLength(0)
+    expect(denied.rosters.champions.some((member) => member.id === 'demeter')).toBe(false)
+  })
+
+  it('auto-accepts a pending prospect when a screenshot matches the Pilot ID or name', () => {
+    const rows = buildReviewRows(tracker, [
+      { name: 'Demeter', trophies: 120, thorium: 300, raw: 'Demeter', confidence: 90 },
+    ])
+    expect(rows[0].pendingId).toBe('demeter')
+    const next = applyReviewRows(tracker, rows, false)
+    const joined = next.rosters.champions.find((member) => member.id === 'demeter')
+    expect(next.pendingInvites).toHaveLength(0)
+    expect(joined?.joinDate).toBeTruthy()
+    expect(joined?.discordName).toBe('')
+    expect(joined?.pilotId).toBe('UT87E4')
+    expect(joined?.trophies).toBe(120)
   })
 })
 

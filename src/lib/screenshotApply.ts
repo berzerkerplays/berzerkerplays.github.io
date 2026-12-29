@@ -1,5 +1,6 @@
-import { cloneTracker } from './calculations'
-import { matchMember } from './matching'
+import { cloneTracker, todayIso } from './calculations'
+import { matchMember, normalizeName } from './matching'
+import { findPendingProspect, restorePendingInvite } from './members'
 import { applyInGameThorium, currentInGameThorium } from './thorium'
 import type { ParsedOcrRow, RosterKey, TrackerData } from './types'
 
@@ -18,6 +19,16 @@ export interface ReviewRow {
   confidence: number
   status: 'matched' | 'uncertain' | 'unmatched' | 'new' | 'conflict'
   conflictDetail?: string
+  pendingId?: string
+}
+
+function pendingMatch(data: TrackerData, screenshotName: string) {
+  const pending = findPendingProspect(data, { name: screenshotName, pilotId: screenshotName })
+  if (pending) return pending
+  const needle = normalizeName(screenshotName)
+  return (data.pendingInvites ?? []).find((member) =>
+    [member.name, member.discordName, member.pilotId].some((value) => value && normalizeName(value) === needle),
+  )
 }
 
 export function buildReviewRows(data: TrackerData, parsed: ParsedOcrRow[]): ReviewRow[] {
@@ -26,31 +37,47 @@ export function buildReviewRows(data: TrackerData, parsed: ParsedOcrRow[]): Revi
     const member = matched.match
       ? [...data.rosters.champions, ...data.rosters.academy].find((entry) => entry.id === matched.match?.memberId)
       : undefined
+    const pending = !member ? pendingMatch(data, row.name) : undefined
     const adjustment = member?.thoriumAdjustment ?? 0
     const newInGame = row.thorium
     return {
       id: `ocr-${index}-${row.name}`,
       screenshotName: row.name,
       memberId: matched.match && !matched.uncertain ? matched.match.memberId : '',
-      roster: matched.match && !matched.uncertain ? matched.match.roster : '',
-      oldTrophies: member?.trophies ?? null,
+      roster: matched.match && !matched.uncertain ? matched.match.roster : pending ? 'champions' : '',
+      oldTrophies: member?.trophies ?? pending?.trophies ?? null,
       newTrophies: row.trophies,
-      oldInGameThorium: member ? currentInGameThorium(member) : null,
+      oldInGameThorium: member ? currentInGameThorium(member) : pending ? currentInGameThorium(pending) : null,
       newInGameThorium: newInGame,
-      oldContributed: member?.thoriumContributed ?? null,
+      oldContributed: member?.thoriumContributed ?? pending?.thoriumContributed ?? null,
       newContributed: newInGame === null ? null : adjustment + newInGame,
       adjustment,
-      confidence: Math.round((row.confidence + (matched.match?.score ?? 0) * 100) / 2),
-      status: !matched.match ? 'new' : matched.uncertain ? 'uncertain' : 'matched',
+      confidence: Math.round((row.confidence + (matched.match?.score ?? (pending ? 1 : 0)) * 100) / 2),
+      status: pending ? 'matched' : !matched.match ? 'new' : matched.uncertain ? 'uncertain' : 'matched',
+      pendingId: pending?.id,
     }
   })
 }
 
 export function applyReviewRows(data: TrackerData, rows: ReviewRow[], reorder: boolean): TrackerData {
-  const next = cloneTracker(data)
+  let next = cloneTracker(data)
   const orderedIds: string[] = []
+  const importDate = todayIso()
 
   for (const row of rows) {
+    if (row.pendingId) {
+      const pending = (next.pendingInvites ?? []).find((member) => member.id === row.pendingId)
+      if (!pending) continue
+      next = restorePendingInvite(next, pending.id, 'champions', importDate)
+      const index = next.rosters.champions.findIndex((member) => member.id === pending.id)
+      if (index < 0) continue
+      let member = next.rosters.champions[index]
+      if (row.newTrophies !== null) member = { ...member, trophies: row.newTrophies }
+      if (row.newInGameThorium !== null) member = applyInGameThorium(member, row.newInGameThorium)
+      next.rosters.champions[index] = member
+      orderedIds.push(member.id)
+      continue
+    }
     if (!row.memberId) continue
     for (const roster of ['champions', 'academy'] as RosterKey[]) {
       const index = next.rosters[roster].findIndex((member) => member.id === row.memberId)

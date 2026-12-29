@@ -3,7 +3,7 @@ import { AdminPanel } from './components/AdminPanel'
 import { BirthdaysPanel } from './components/BirthdaysPanel'
 import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
-import { KpiBar } from './components/KpiBar'
+import { HeaderSeasonChips, RosterSummary } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
 import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
@@ -92,7 +92,6 @@ export default function App() {
       rows = rows.filter((member) => member.birthday?.month === birthdayMonth)
     }
     const sorted = [...rows]
-    if (filter === 'rank') sorted.sort((a, b) => b.daysInClan - a.daysInClan || a.order - b.order)
     if (pinnedId) {
       sorted.sort((a, b) => Number(b.id === pinnedId) - Number(a.id === pinnedId))
     }
@@ -113,7 +112,7 @@ export default function App() {
   return (
     <div className="relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6">
       <header className="panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="font-display text-xs tracking-[0.28em] text-amber-300">CHOZEN · WAR ROBOTS</p>
           <h1 className="font-display text-3xl text-cyan-200 md:text-4xl">BERZ GANG TRACKER</h1>
           <p className="text-lg text-slate-200">
@@ -123,6 +122,7 @@ export default function App() {
             {formatSeasonEndPt(resolvedSeasonEnd(data.season))}
             {usingDraft ? ' · local draft preview' : ''}
           </p>
+          <HeaderSeasonChips season={data.season} clock={clock} />
         </div>
         <div className="flex flex-col items-end gap-2">
           <ClanHub data={data} />
@@ -165,14 +165,6 @@ export default function App() {
             </button>
           </div>
 
-          <KpiBar
-            season={data.season}
-            clock={clock}
-            rosterCount={computed.length}
-            totalThorium={totals.thorium}
-            totalTrophies={totals.trophies}
-          />
-
           <Leaderboards members={computed} lookupMembers={lookupMembers} />
           <ThoriumLegends data={data} members={computed} archives={archives} />
           <BirthdaysPanel data={data} />
@@ -186,7 +178,6 @@ export default function App() {
                   ['owes', 'Owes'],
                   ['over', 'Over requirement'],
                   ['birthdays', 'Birthdays this month'],
-                  ['rank', 'Rank'],
                 ] as [FilterKey, string][]
               ).map(([key, label]) => (
                 <button
@@ -201,18 +192,9 @@ export default function App() {
             </div>
           </section>
 
-          <PendingInvites
-            members={data.pendingInvites ?? []}
-            admin={adminMode}
-            onChange={(id, patch) => {
-              const next = structuredClone(data)
-              next.pendingInvites = (next.pendingInvites ?? []).map((member) => (member.id === id ? { ...member, ...patch } : member))
-              next.updatedAt = new Date().toISOString()
-              localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
-              setData(next)
-              setUsingDraft(true)
-            }}
-          />
+          <PendingInvites members={data.pendingInvites ?? []} />
+
+          <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
 
           <RosterTable
             members={visible}

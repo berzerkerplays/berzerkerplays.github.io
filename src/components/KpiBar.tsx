@@ -1,21 +1,19 @@
-import type { ReactNode } from 'react'
 import { formatNumber } from '../lib/calculations'
 import type { SeasonClock, SeasonSettings } from '../lib/types'
 import { ThoriumIcon } from './ThoriumIcon'
 
-interface Props {
-  season: SeasonSettings
-  clock: SeasonClock
-  rosterCount: number
-  totalThorium: number
-  totalTrophies: number
+function formatStarted(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(year, month - 1, day)),
+  )
 }
 
-function Pair({ trophies, thorium }: { trophies: string | number; thorium: string | number }) {
+function TargetChip({ label, trophies, thorium }: { label: string; trophies: string | number; thorium: string | number }) {
   return (
-    <span className="kpi-value">
+    <span className="header-chip">
+      <span className="header-chip-label">{label}</span>
       <span>{trophies} 🏆</span>
-      <span className="kpi-sep">/</span>
       <span className="thorium-amount">
         {thorium} <ThoriumIcon />
       </span>
@@ -23,32 +21,37 @@ function Pair({ trophies, thorium }: { trophies: string | number; thorium: strin
   )
 }
 
-export function KpiBar({ season, clock, rosterCount, totalThorium, totalTrophies }: Props) {
-  const items: { label: string; value: ReactNode }[] = [
-    { label: 'Daily Targets', value: <Pair trophies={season.trophiesPerDay} thorium={season.thoriumPerDay} /> },
-    { label: "Today's Target", value: <Pair trophies={formatNumber(clock.todayTrophyTarget)} thorium={formatNumber(clock.todayThoriumTarget)} /> },
-    { label: 'End-of-Season Target', value: <Pair trophies={formatNumber(season.seasonTrophyTarget)} thorium={formatNumber(season.seasonThoriumTarget)} /> },
-    { label: 'Season Start', value: season.seasonStart },
-    { label: 'Roster Count', value: String(rosterCount) },
-    {
-      label: 'Total Thorium',
-      value: (
-        <span className="thorium-amount">
-          {formatNumber(totalThorium)} <ThoriumIcon />
-        </span>
-      ),
-    },
-    { label: 'Total Trophies', value: formatNumber(totalTrophies) },
-  ]
-
+export function HeaderSeasonChips({ season, clock }: { season: SeasonSettings; clock: SeasonClock }) {
   return (
-    <section className="kpi-grid">
-      {items.map((item) => (
-        <article key={item.label} className="panel kpi-card rounded-xl px-3 py-3">
-          <p className="kpi-label">{item.label}</p>
-          <div className="kpi-body font-mono-num text-cyan-200">{item.value}</div>
-        </article>
-      ))}
-    </section>
+    <div className="header-chips">
+      <span className="header-chip">Started {formatStarted(season.seasonStart)}</span>
+      <TargetChip label="Daily" trophies={season.trophiesPerDay} thorium={season.thoriumPerDay} />
+      <TargetChip label="Today" trophies={formatNumber(clock.todayTrophyTarget)} thorium={formatNumber(clock.todayThoriumTarget)} />
+      <TargetChip
+        label="Season"
+        trophies={formatNumber(season.seasonTrophyTarget)}
+        thorium={formatNumber(season.seasonThoriumTarget)}
+      />
+    </div>
+  )
+}
+
+export function RosterSummary({
+  rosterCount,
+  totalThorium,
+  totalTrophies,
+}: {
+  rosterCount: number
+  totalThorium: number
+  totalTrophies: number
+}) {
+  return (
+    <div className="roster-summary">
+      <span>{rosterCount} members</span>
+      <span className="thorium-amount">
+        {formatNumber(totalThorium)} <ThoriumIcon />
+      </span>
+      <span>{formatNumber(totalTrophies)} 🏆</span>
+    </div>
   )
 }

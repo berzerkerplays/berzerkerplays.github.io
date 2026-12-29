@@ -72,6 +72,10 @@ export function resolvedSeasonEnd(season: SeasonSettings): string {
   return season.seasonEnd || defaultSeasonEnd(season.seasonStart)
 }
 
+export function seasonEndWindowOpen(season: SeasonSettings, now = new Date()): boolean {
+  return seasonEndInstant(resolvedSeasonEnd(season)) - now.getTime() <= 5 * DAY_MS
+}
+
 export function seasonLengthDays(season: SeasonSettings): number {
   const start = seasonStartInstant(season.seasonStart)
   const end = seasonEndInstant(resolvedSeasonEnd(season))
