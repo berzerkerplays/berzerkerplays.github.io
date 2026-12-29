@@ -1,3 +1,4 @@
+import { applyPalette, GIFEncoder, quantize } from 'gifenc'
 import { loadWorkerUrl } from './backendPublisher'
 import { isBirthdayToday } from './birthdays'
 import { formatNumber } from './calculations'
@@ -18,7 +19,7 @@ export function cardFileName(discordName: string, extension: 'gif' | 'png'): str
   return `CHOZEN-${safe}-card.${extension}`
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image()
     image.crossOrigin = 'anonymous'
@@ -28,16 +29,33 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
+async function loadImage(src: string): Promise<HTMLImageElement> {
+  try {
+    const response = await fetch(src, { mode: 'cors', credentials: 'omit' })
+    if (!response.ok) throw new Error('Could not load image')
+    const blob = await response.blob()
+    const objectUrl = URL.createObjectURL(blob)
+    try {
+      return await loadImageElement(objectUrl)
+    } finally {
+      URL.revokeObjectURL(objectUrl)
+    }
+  } catch {
+    return loadImageElement(src)
+  }
+}
+
 async function loadExportImage(src: string): Promise<HTMLImageElement | null> {
   if (!src) return null
+  const absolute = src.startsWith('/') ? new URL(src, window.location.origin).href : src
   try {
-    return await loadImage(src)
+    return await loadImage(absolute)
   } catch {
-    if (!/^https?:\/\//i.test(src)) return null
+    if (!/^https?:\/\//i.test(absolute)) return null
     try {
       const workerUrl = await loadWorkerUrl()
       if (!workerUrl) return null
-      return await loadImage(`${workerUrl.replace(/\/$/, '')}/api/image-proxy?url=${encodeURIComponent(src)}`)
+      return await loadImage(`${workerUrl.replace(/\/$/, '')}/api/image-proxy?url=${encodeURIComponent(absolute)}`)
     } catch {
       return null
     }
@@ -56,27 +74,20 @@ function drawCover(context: CanvasRenderingContext2D, image: HTMLImageElement, x
   context.restore()
 }
 
-function drawHexGrid(context: CanvasRenderingContext2D, width: number, height: number) {
+function drawHoloSheen(context: CanvasRenderingContext2D, width: number, height: number, sweep: number) {
+  const travel = width + height
+  const origin = -height + sweep * (travel + height)
+  const sheen = context.createLinearGradient(origin, 0, origin + width * 0.72, height)
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0)')
+  sheen.addColorStop(0.28, 'rgba(255, 70, 170, 0.16)')
+  sheen.addColorStop(0.42, 'rgba(80, 220, 255, 0.22)')
+  sheen.addColorStop(0.52, 'rgba(255, 230, 90, 0.2)')
+  sheen.addColorStop(0.64, 'rgba(170, 90, 255, 0.16)')
+  sheen.addColorStop(1, 'rgba(255, 255, 255, 0)')
   context.save()
-  context.strokeStyle = 'rgba(26, 51, 56, 0.9)'
-  context.lineWidth = 1
-  const size = 16
-  for (let row = -1; row < height / (size * 1.5) + 1; row += 1) {
-    for (let col = -1; col < width / (size * 1.75) + 1; col += 1) {
-      const cx = col * size * 1.75 + (row % 2 === 0 ? 0 : size * 0.87)
-      const cy = row * size * 1.5
-      context.beginPath()
-      for (let i = 0; i < 6; i += 1) {
-        const angle = (Math.PI / 180) * (60 * i - 30)
-        const px = cx + size * Math.cos(angle)
-        const py = cy + size * Math.sin(angle)
-        if (i === 0) context.moveTo(px, py)
-        else context.lineTo(px, py)
-      }
-      context.closePath()
-      context.stroke()
-    }
-  }
+  context.globalCompositeOperation = 'screen'
+  context.fillStyle = sheen
+  context.fillRect(0, 0, width, height)
   context.restore()
 }
 
@@ -90,8 +101,9 @@ function drawCardFrame(input: {
   logo: HTMLImageElement | null
   coin: HTMLImageElement | null
   pulse: number
+  holoSweep?: number
 }) {
-  const { context, member, archives, seasonTarget, photo, logo, coin, pulse } = input
+  const { context, member, archives, seasonTarget, photo, logo, coin, pulse, holoSweep } = input
   const birthday = input.birthday ?? member.birthday
   const width = CARD_WIDTH
   const height = CARD_HEIGHT
@@ -116,7 +128,6 @@ function drawCardFrame(input: {
   context.clip()
   context.fillStyle = '#0b0d11'
   context.fillRect(16, 16, width - 32, height - 32)
-  drawHexGrid(context, width, height)
   context.restore()
 
   context.strokeStyle = 'rgba(140, 12, 28, 0.95)'
@@ -202,18 +213,6 @@ function drawCardFrame(input: {
     context.fillText(prospectInitials(member), photoX + photoW / 2, photoY + photoH / 2 + 12)
     context.textAlign = 'left'
   }
-  const shaft = context.createLinearGradient(photoX, 0, photoX + photoW, 0)
-  shaft.addColorStop(0, `rgba(224, 16, 42, ${0.08 + pulse * 0.05})`)
-  shaft.addColorStop(0.14, 'rgba(224, 16, 42, 0)')
-  shaft.addColorStop(0.86, 'rgba(224, 16, 42, 0)')
-  shaft.addColorStop(1, `rgba(224, 16, 42, ${0.08 + pulse * 0.05})`)
-  context.fillStyle = shaft
-  context.fillRect(photoX, photoY, photoW, photoH)
-  const peek = context.createRadialGradient(width / 2, photoY + photoH, 4, width / 2, photoY + photoH, 54)
-  peek.addColorStop(0, `rgba(255, 80, 80, ${0.16 + pulse * 0.08})`)
-  peek.addColorStop(1, 'rgba(224, 16, 42, 0)')
-  context.fillStyle = peek
-  context.fillRect(photoX, photoY + photoH - 36, photoW, 36)
   context.restore()
 
   context.strokeStyle = '#8f1222'
@@ -318,6 +317,8 @@ function drawCardFrame(input: {
   context.textAlign = 'right'
   context.fillText(cardNumber(member.order), width - 32, footerY + 40)
   context.textAlign = 'left'
+
+  if (typeof holoSweep === 'number') drawHoloSheen(context, width, height, holoSweep)
 }
 
 function roundRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
@@ -383,19 +384,46 @@ export async function renderCardPng(input: {
   return blob
 }
 
-function encodeGif(frames: ArrayBuffer[], width: number, height: number): Promise<Uint8Array> {
+function encodeGifMain(frames: ArrayBuffer[], width: number, height: number): Uint8Array {
+  const gif = GIFEncoder()
+  for (const frame of frames) {
+    const data = new Uint8ClampedArray(frame)
+    const palette = quantize(data, 256)
+    const index = applyPalette(data, palette)
+    gif.writeFrame(index, width, height, { palette, delay: FRAME_DELAY, repeat: 0 })
+  }
+  gif.finish()
+  return gif.bytes()
+}
+
+function encodeGifWorker(frames: ArrayBuffer[], width: number, height: number): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('../workers/gifEncode.worker.ts', import.meta.url), { type: 'module' })
+    const timer = window.setTimeout(() => {
+      worker.terminate()
+      reject(new Error('GIF worker timed out'))
+    }, 20_000)
     worker.onmessage = (event: MessageEvent<Uint8Array>) => {
+      window.clearTimeout(timer)
       worker.terminate()
       resolve(event.data)
     }
-    worker.onerror = () => {
+    worker.onerror = (event) => {
+      window.clearTimeout(timer)
       worker.terminate()
-      reject(new Error('Could not make the GIF.'))
+      reject(new Error(event.message || 'Could not make the GIF.'))
     }
-    worker.postMessage({ frames, width, height, delay: FRAME_DELAY }, frames)
+    const copies = frames.map((frame) => frame.slice(0))
+    worker.postMessage({ frames: copies, width, height, delay: FRAME_DELAY }, copies)
   })
+}
+
+async function encodeGif(frames: ArrayBuffer[], width: number, height: number): Promise<Uint8Array> {
+  try {
+    return await encodeGifWorker(frames, width, height)
+  } catch {
+    return encodeGifMain(frames, width, height)
+  }
 }
 
 export async function renderCardGif(input: {
@@ -417,8 +445,13 @@ export async function renderCardGif(input: {
       birthday: resolvedBirthday(input.member, input.lookupMembers),
       ...assets,
       pulse,
+      holoSweep: index / FRAME_COUNT,
     })
-    frames.push(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer.slice(0))
+    try {
+      frames.push(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer.slice(0))
+    } catch {
+      throw new Error('Could not read the card image. The photo may be blocked by the browser.')
+    }
   }
   let bytes = await encodeGif(frames, canvas.width, canvas.height)
   if (bytes.byteLength > MAX_GIF_BYTES) {
@@ -431,25 +464,56 @@ export async function renderCardGif(input: {
   return new Blob([copy], { type: 'image/gif' })
 }
 
-export async function saveOrShareFile(blob: Blob, filename: string) {
-  const file = new File([blob], filename, { type: blob.type })
+function needsTabFallback(): boolean {
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)
+  return ios || safari
+}
+
+export function beginCardFileExport(): Window | null {
+  if (!needsTabFallback()) return null
+  try {
+    return window.open('about:blank', '_blank')
+  } catch {
+    return null
+  }
+}
+
+export async function saveOrShareFile(blob: Blob, filename: string, preview?: Window | null): Promise<'shared' | 'downloaded' | 'opened'> {
+  const file = new File([blob], filename, { type: blob.type })
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: filename })
-      return
+      preview?.close()
+      return 'shared'
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return
+      if (error instanceof Error && error.name === 'AbortError') {
+        preview?.close()
+        return 'shared'
+      }
     }
   }
   const url = URL.createObjectURL(blob)
+  if (preview && !preview.closed) {
+    preview.location.href = url
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    return 'opened'
+  }
   const link = document.createElement('a')
-  if (!ios && 'download' in link) {
+  if (!needsTabFallback() && 'download' in link) {
     link.href = url
     link.download = filename
     link.click()
-  } else {
-    window.open(url, '_blank', 'noopener')
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+    return 'downloaded'
   }
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+  const opened = window.open(url, '_blank')
+  if (!opened) {
+    link.href = url
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.click()
+  }
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return 'opened'
 }

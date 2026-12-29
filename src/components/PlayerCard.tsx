@@ -5,7 +5,7 @@ import { formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculati
 import { cardBirthdayText, cardHeaderName, cardIngameName, cardNumber } from '../lib/cardLayout'
 import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
-import { cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
+import { beginCardFileExport, cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
 import { saveCardPhoto } from '../lib/cardPhoto'
 import { BirthdayField } from './BirthdayField'
 import { CardPhoto } from './CardPhoto'
@@ -60,11 +60,10 @@ function CardPhotoWindow({ member }: { member: ComputedMember }) {
         <span />
         <span />
       </div>
+      <div className="player-card-floor-glow" aria-hidden="true" />
       <div className="player-card-photo">
         <CardPhoto member={member} fill />
       </div>
-      <div className="player-card-shafts" aria-hidden="true" />
-      <div className="player-card-floor-peek" aria-hidden="true" />
     </div>
   )
 }
@@ -106,6 +105,7 @@ export function PlayerCard({
   const displayName = member.discordName || memberDisplayName(member)
 
   async function downloadCard(kind: 'gif' | 'png') {
+    const exportTarget = beginCardFileExport()
     setExportBusy(kind)
     setExportStatus('')
     try {
@@ -113,8 +113,10 @@ export function PlayerCard({
         kind === 'gif'
           ? await renderCardGif({ member, lookupMembers, archives, seasonTarget })
           : await renderCardPng({ member, lookupMembers, archives, seasonTarget })
-      await saveOrShareFile(blob, cardFileName(displayName, kind))
+      const saved = await saveOrShareFile(blob, cardFileName(displayName, kind), exportTarget)
+      if (saved === 'opened') setExportStatus(kind === 'gif' ? 'GIF opened in a new tab.' : 'PNG opened in a new tab.')
     } catch (error) {
+      exportTarget?.close()
       setExportStatus(error instanceof Error ? error.message : 'Could not make the card file.')
     } finally {
       setExportBusy('')
