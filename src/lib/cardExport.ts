@@ -2,7 +2,7 @@ import { applyPalette, GIFEncoder, quantize } from 'gifenc'
 import { loadWorkerUrl } from './backendPublisher'
 import { isBirthdayToday } from './birthdays'
 import { formatNumber } from './calculations'
-import { cardBirthdayText, cardHeaderName, cardIngameName, cardNumber, cardStreakLine } from './cardLayout'
+import { cardBirthdayText, cardDiscordName, cardStreakBadge, cardTagName } from './cardLayout'
 import { mainMember } from './alts'
 import { prospectInitials, resolveDiscordAvatar } from './discordAvatar'
 import { thoriumStreak } from './streaks'
@@ -136,54 +136,48 @@ function drawCardFrame(input: {
   context.stroke()
 
   const topY = 26
-  const name = cardHeaderName(member)
-  context.fillStyle = '#ffffff'
-  context.font = '800 24px Rajdhani, sans-serif'
-  const shownName = isBirthdayToday(birthday) ? `${name} 🥳🎂` : name
-  context.fillText(fitText(context, shownName, width - 168), 28, topY + 24)
-  context.fillStyle = '#ff6b6b'
-  context.font = '800 12px Rajdhani, sans-serif'
-  context.fillText((member.rank || 'MEMBER').toUpperCase(), 28, topY + 42)
-
-  const streak = thoriumStreak(member, seasonTarget, archives)
-  context.fillStyle = streak > 0 ? '#3a0d14' : '#1a0c0e'
-  context.strokeStyle = streak > 0 ? '#e0102a' : '#7f1220'
-  context.lineWidth = 2
-  roundRect(context, width - 128, topY + 8, 52, 34, 17)
-  context.fill()
-  context.stroke()
-  context.fillStyle = '#ffffff'
-  context.font = '800 15px Rajdhani, sans-serif'
-  context.fillText(`🔥 ${streak}`, width - 120, topY + 30)
-
   if (logo) {
     context.save()
-    roundRect(context, width - 70, topY, 44, 44, 8)
+    roundRect(context, 28, topY, 48, 48, 8)
     context.clip()
-    context.drawImage(logo, width - 70, topY, 44, 44)
+    context.drawImage(logo, 28, topY, 48, 48)
     context.restore()
     context.strokeStyle = '#e0102a'
     context.lineWidth = 2
-    roundRect(context, width - 70, topY, 44, 44, 8)
+    roundRect(context, 28, topY, 48, 48, 8)
     context.stroke()
   }
+
+  const name = cardTagName(member)
+  context.fillStyle = '#ffffff'
+  context.font = '800 20px Rajdhani, sans-serif'
+  const shownName = isBirthdayToday(birthday) ? `${name} 🥳🎂` : name
+  context.fillText(fitText(context, shownName, width - 120), 86, topY + 20)
+  context.fillStyle = '#ff6b6b'
+  context.font = '800 12px Rajdhani, sans-serif'
+  context.fillText(fitText(context, `${cardDiscordName(member)} · ${(member.rank || 'Member').toUpperCase()}`, width - 120), 86, topY + 36)
+  context.fillStyle = '#fecaca'
+  context.font = '700 12px Rajdhani, sans-serif'
+  context.fillText(`Pilot ID ${member.pilotId || 'none'}`, 86, topY + 52)
+
+  const streak = thoriumStreak(member, seasonTarget, archives)
 
   context.strokeStyle = '#e0102a'
   context.lineWidth = 2
   context.beginPath()
-  context.moveTo(28, 84)
-  context.lineTo(width - 28, 84)
+  context.moveTo(28, 90)
+  context.lineTo(width - 28, 90)
   context.stroke()
   context.strokeStyle = '#ff5a1f'
   context.beginPath()
-  context.moveTo(28, 88)
-  context.lineTo(width * 0.55, 88)
+  context.moveTo(28, 94)
+  context.lineTo(width * 0.55, 94)
   context.stroke()
 
   const photoX = 28
-  const photoY = 100
+  const photoY = 106
   const photoW = width - 56
-  const photoH = 214
+  const photoH = 208
   context.fillStyle = '#10161c'
   context.fillRect(photoX, photoY, photoW, photoH)
 
@@ -259,7 +253,6 @@ function drawCardFrame(input: {
 
   const abilityY = 392
   const abilityLines = [
-    cardStreakLine(streak),
     `BIRTHDAY: ${cardBirthdayText(birthday)}${birthday?.unconfirmed ? ' (confirm date)' : ''}`,
     member.notes ? `NOTES: ${member.notes}` : '',
     (member.thoriumCarryOver ?? 0) > 0 ? `OWES: ${formatNumber(member.thoriumCarryOver ?? 0)} from last season` : '',
@@ -275,47 +268,28 @@ function drawCardFrame(input: {
     context.fillText(fitText(context, line, statsW - 16), 36, abilityY + 20 + index * 20)
   })
 
-  const footerY = Math.max(abilityY + abilityH + 16, 500)
-  context.strokeStyle = '#e0102a'
-  context.lineWidth = 2
-  context.beginPath()
-  context.moveTo(28, footerY)
-  context.lineTo(width - 28, footerY)
-  context.stroke()
-  if (logo) {
-    context.save()
-    context.beginPath()
-    context.arc(48, footerY + 28, 18, 0, Math.PI * 2)
-    context.clip()
-    context.drawImage(logo, 30, footerY + 10, 36, 36)
-    context.restore()
-    context.strokeStyle = '#e0102a'
-    context.lineWidth = 2
-    context.beginPath()
-    context.arc(48, footerY + 28, 18, 0, Math.PI * 2)
-    context.stroke()
-  }
+  const footerY = Math.max(abilityY + abilityH + 28, 546)
+  const badge = cardStreakBadge(streak)
+  context.font = '800 15px Rajdhani, sans-serif'
+  const badgeW = Math.max(148, context.measureText(badge).width + 28)
+  const badgeX = (width - badgeW) / 2
   context.strokeStyle = '#e0102a'
   context.lineWidth = 1
   context.beginPath()
-  context.moveTo(76, footerY + 10)
-  context.lineTo(76, footerY + 46)
+  context.moveTo(32, footerY + 16)
+  context.lineTo(badgeX - 12, footerY + 16)
+  context.moveTo(badgeX + badgeW + 12, footerY + 16)
+  context.lineTo(width - 32, footerY + 16)
   context.stroke()
-  context.fillStyle = '#ffffff'
-  context.font = '700 14px Rajdhani, sans-serif'
-  context.fillText(fitText(context, `[BERZ] ${cardIngameName(member)}`, width - 160), 86, footerY + 24)
-  context.fillStyle = '#ff8a8a'
-  context.font = '700 12px Rajdhani, sans-serif'
-  context.fillText(`Pilot ID ${member.pilotId || 'none'}`, 86, footerY + 42)
+  context.fillStyle = streak > 0 ? '#3a0d14' : '#1a0c0e'
   context.strokeStyle = '#e0102a'
-  context.beginPath()
-  context.moveTo(width - 78, footerY + 10)
-  context.lineTo(width - 78, footerY + 46)
+  context.lineWidth = 1.5
+  roundRect(context, badgeX, footerY, badgeW, 32, 16)
+  context.fill()
   context.stroke()
   context.fillStyle = '#ffffff'
-  context.font = '800 28px Orbitron, Rajdhani, sans-serif'
-  context.textAlign = 'right'
-  context.fillText(cardNumber(member.order), width - 32, footerY + 40)
+  context.textAlign = 'center'
+  context.fillText(badge, width / 2, footerY + 21)
   context.textAlign = 'left'
 
   if (typeof holoSweep === 'number') drawHoloSheen(context, width, height, holoSweep)
@@ -346,8 +320,8 @@ async function prepareCardAssets(member: ComputedMember) {
   await document.fonts.ready
   await Promise.all([
     document.fonts.load('700 14px Rajdhani'),
-    document.fonts.load('800 24px Rajdhani'),
-    document.fonts.load('800 28px Orbitron'),
+    document.fonts.load('800 20px Rajdhani'),
+    document.fonts.load('800 15px Rajdhani'),
   ])
   const photoSrc = member.cardPhoto || (await resolveDiscordAvatar(member))
   const [photo, logo, coin] = await Promise.all([
