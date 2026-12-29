@@ -1,0 +1,175 @@
+import type {
+  ComputedMember,
+  Member,
+  SeasonClock,
+  SeasonSettings,
+  Tone,
+  TrackerData,
+} from './types'
+
+const DAY_MS = 86_400_000
+
+export function localMidnight(isoDate: string): number {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return new Date(year, month - 1, day).getTime()
+}
+
+export function todayIso(now = new Date()): string {
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+export function daysInclusive(fromIso: string, toIso: string): number {
+  return Math.floor((localMidnight(toIso) - localMidnight(fromIso)) / DAY_MS) + 1
+}
+
+export function tenureBadge(daysInClan: number): string {
+  if (daysInClan > 730) return '🔥'
+  if (daysInClan > 365) return '🚀'
+  if (daysInClan > 100) return '⭐️'
+  return ''
+}
+
+export function trophyTone(value: number, target: number): Tone {
+  if (target <= 0) return value >= 0 ? 'green' : 'red'
+  if (value >= target) return 'green'
+  if (value >= target * 0.5) return 'yellow'
+  return 'red'
+}
+
+export function thoriumTone(contributed: number, target: number, owed: number): Tone {
+  if (owed > 700) return 'red'
+  if (owed > 300) return 'orange'
+  return trophyTone(contributed, target)
+}
+
+export function seasonClock(season: SeasonSettings, now = new Date()): SeasonClock {
+  const today = todayIso(now)
+  const seasonDaysPassed = Math.max(0, daysInclusive(season.seasonStart, today))
+  const totalSeasonDays = Math.ceil(season.seasonThoriumTarget / season.thoriumPerDay)
+  const seasonDaysLeft = Math.max(0, totalSeasonDays - seasonDaysPassed)
+  return {
+    todayIso: today,
+    seasonDaysPassed,
+    totalSeasonDays,
+    seasonDaysLeft,
+    todayTrophyTarget: Math.min(seasonDaysPassed * season.trophiesPerDay, season.seasonTrophyTarget),
+    todayThoriumTarget: Math.min(seasonDaysPassed * season.thoriumPerDay, season.seasonThoriumTarget),
+  }
+}
+
+export function thoriumOwed(
+  daysInClan: number,
+  thoriumContributed: number,
+  season: SeasonSettings,
+  clock: SeasonClock,
+): number {
+  const owedDaysTotal = Math.min(daysInClan + clock.seasonDaysLeft, clock.totalSeasonDays)
+  const totalRequired = Math.min(owedDaysTotal * season.thoriumPerDay, season.seasonThoriumTarget)
+  return Math.max(0, totalRequired - thoriumContributed)
+}
+
+export function computeMember(
+  member: Member,
+  order: number,
+  season: SeasonSettings,
+  clock: SeasonClock,
+): ComputedMember {
+  const daysInClan = daysInclusive(member.joinDate, clock.todayIso)
+  const seasonDays = Math.min(daysInClan, clock.seasonDaysPassed)
+  const rowTrophyTarget = Math.min(seasonDays * season.trophiesPerDay, season.seasonTrophyTarget)
+  const rowThoriumTarget = Math.min(seasonDays * season.thoriumPerDay, season.seasonThoriumTarget)
+  const owed = thoriumOwed(daysInClan, member.thoriumContributed, season, clock)
+  const tTone = trophyTone(member.trophies, rowTrophyTarget)
+  const hTone = thoriumTone(member.thoriumContributed, rowThoriumTarget, owed)
+  const lowContributor = owed >= 50
+  return {
+    ...member,
+    order,
+    daysInClan,
+    tenureBadge: tenureBadge(daysInClan),
+    seasonDays,
+    thoriumOwed: owed,
+    rowTrophyTarget,
+    rowThoriumTarget,
+    trophyTone: tTone,
+    thoriumTone: hTone,
+    onTrack: !lowContributor && tTone !== 'red' && hTone !== 'red' && hTone !== 'orange',
+    lowContributor,
+  }
+}
+
+export function computeRoster(
+  members: Member[],
+  season: SeasonSettings,
+  clock: SeasonClock,
+): ComputedMember[] {
+  return members.map((member, index) => computeMember(member, index + 1, season, clock))
+}
+
+export function resolveDiscordId(member: Member, userMap: Record<string, string>): string {
+  if (member.discordUserId) return member.discordUserId
+  if (member.discordName && userMap[member.discordName]) return userMap[member.discordName]
+  return ''
+}
+
+export function displayDiscord(member: Member): string {
+  return member.discordName || member.name
+}
+
+export function topBy(
+  members: ComputedMember[],
+  key: 'trophies' | 'thoriumContributed',
+  count = 3,
+): ComputedMember[] {
+  return [...members].sort((a, b) => b[key] - a[key] || a.order - b.order).slice(0, count)
+}
+
+export function lowContributors(members: ComputedMember[]): ComputedMember[] {
+  return members.filter((member) => member.thoriumOwed >= 50)
+}
+
+export function rosterTotals(members: ComputedMember[]) {
+  return members.reduce(
+    (acc, member) => {
+      acc.trophies += member.trophies
+      acc.thorium += member.thoriumContributed
+      acc.owed += member.thoriumOwed
+      return acc
+    },
+    { trophies: 0, thorium: 0, owed: 0 },
+  )
+}
+
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('en-US').format(value)
+}
+
+export function formatJoinDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  return `${month}/${day}/${year}`
+}
+
+export function cloneTracker(data: TrackerData): TrackerData {
+  return structuredClone(data)
+}
+
+export function newMemberId(): string {
+  return `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+export function emptyMember(): Member {
+  return {
+    id: newMemberId(),
+    name: '',
+    pilotId: '',
+    discordName: '',
+    discordUserId: '',
+    joinDate: todayIso(),
+    trophies: 0,
+    thoriumContributed: 0,
+    notes: '',
+  }
+}
