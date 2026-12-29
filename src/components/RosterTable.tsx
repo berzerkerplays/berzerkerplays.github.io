@@ -1,7 +1,8 @@
 import { altLabel } from '../lib/alts'
 import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
 import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
-import type { ComputedMember, Member } from '../lib/types'
+import { streakLabel, thoriumStreak } from '../lib/streaks'
+import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { HelpTip } from './HelpTip'
 import { ThoriumCell } from './ThoriumCell'
 import { ThoriumIcon } from './ThoriumIcon'
@@ -10,7 +11,7 @@ interface Props {
   members: ComputedMember[]
   lookupMembers?: Member[]
   seasonThoriumTarget: number
-  prestigeTiers?: import('../lib/types').PrestigeTiers
+  archives?: SeasonArchive[]
   emptyMessage?: string
   pinnedId?: string
   onPin?: (id: string) => void
@@ -23,7 +24,7 @@ export function RosterTable({
   members,
   lookupMembers,
   seasonThoriumTarget,
-  prestigeTiers,
+  archives = [],
   emptyMessage = 'No members match this view.',
   pinnedId = '',
   onPin,
@@ -66,6 +67,7 @@ export function RosterTable({
           )}
           {members.map((member) => {
             const altTag = altLabel(rosterLookup, member)
+            const streak = streakLabel(thoriumStreak(member, seasonThoriumTarget, archives))
             return (
               <tr
                 key={member.id}
@@ -96,6 +98,7 @@ export function RosterTable({
                     {member.ingameName && member.ingameName !== member.name ? (
                       <span className="ml-2 text-xs font-normal text-slate-500">{member.ingameName}</span>
                     ) : null}
+                    {streak ? <span className="ml-2">{streak}</span> : null}
                   </button>
                   {member.birthday ? (
                     <span className="ml-2 text-pink-200">
@@ -115,7 +118,7 @@ export function RosterTable({
                     </span>
                   ) : null}
                 </td>
-                <td className="font-mono-num text-cyan-200">{member.pilotId || '—'}</td>
+                <td className="font-mono-num text-cyan-200">{member.pilotId || 'none'}</td>
                 <td className="font-mono-num">{formatJoinDate(member.joinDate)}</td>
                 <td className="font-mono-num" title={TENURE_LEGEND}>
                   {member.daysInClan} {member.tenureBadge}
@@ -124,7 +127,7 @@ export function RosterTable({
                   {formatNumber(member.trophies)}
                 </td>
                 <td>
-                  <ThoriumCell member={member} seasonTarget={seasonThoriumTarget} tiers={prestigeTiers} />
+                  <ThoriumCell member={member} seasonTarget={seasonThoriumTarget} />
                 </td>
                 <td className="font-mono-num">{member.seasonDays}</td>
                 <td className="max-w-xs text-slate-300" title={member.notes}>
@@ -136,7 +139,7 @@ export function RosterTable({
                       onChange={(event) => onNotesChange?.(member.id, event.target.value)}
                     />
                   ) : (
-                    member.notes || '—'
+                    member.notes || 'none'
                   )}
                 </td>
               </tr>

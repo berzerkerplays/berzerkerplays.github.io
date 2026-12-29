@@ -805,13 +805,6 @@
     "requireSeasonTrophyGoal": true,
     "consecutiveGreenSeasons": 1
   },
-  "prestigeTiers": {
-    "done": 100,
-    "bronze": 125,
-    "silver": 150,
-    "gold": 200,
-    "diamond": 300
-  },
   "clanRules": "# CHOZEN Clan Rules\n\n- 150 Thorium per day\n- 4,500 Thorium per season\n- 60 trophies per day\n- 1,800 trophies per season\n- Stay current so Thorium Owed stays under 50\n- Members owing 50+ Thorium must catch up\n- Claim free prizes in the webshop: https://wr.my.games/BERZERKERPLAYSWR (code BERZERKER)\n",
   "pendingInvites": [
     {
@@ -826,6 +819,9 @@
       "notes": "Clan invite withdrawn by accident; cannot be re-sent for 12 to 24 hours",
       "pendingDiscord": true,
       "status": "Pending invite",
+      "voteYes": 0,
+      "voteNo": 0,
+      "prospectStatus": "Voting",
       "rank": "Member",
       "consecutiveGreenSeasons": 0,
       "statusReason": "Clan invite withdrawn by accident; cannot be re-sent for 12 to 24 hours"

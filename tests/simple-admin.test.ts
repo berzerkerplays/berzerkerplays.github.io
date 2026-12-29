@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
 import { memberDisplayName, seasonLengthDays, tenureBadge, withDerivedDailyRates } from '../src/lib/calculations'
+import { streakLabel, thoriumStreak } from '../src/lib/streaks'
 import { formatUpdatedAtPt } from '../src/lib/time'
 
 describe('season daily rates', () => {
@@ -42,5 +43,14 @@ describe('tenure badges', () => {
     expect(tenureBadge(469)).toBe('🔥 1Y')
     expect(tenureBadge(949)).toBe('💎 2Y')
     expect(tenureBadge(1100)).toBe('👑 3Y')
+  })
+})
+
+describe('thorium streak', () => {
+  it('counts the current season only after the minimum is met', () => {
+    expect(thoriumStreak({ id: 'a', pilotId: 'ABC123', thoriumContributed: 4500 }, 4500, [])).toBe(1)
+    expect(thoriumStreak({ id: 'a', pilotId: 'ABC123', thoriumContributed: 100 }, 4500, [])).toBe(0)
+    expect(streakLabel(3)).toBe('🔥 3')
+    expect(streakLabel(0)).toBe('')
   })
 })

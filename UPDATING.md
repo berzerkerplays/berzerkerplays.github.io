@@ -92,8 +92,6 @@ It never adds the adjustment twice.
 
 Partial reads can be split across files, or nested under `"reads": [ {...}, {...} ]`. The script merges those partial updates in order.
 
-Prestige tiers live in `tracker.json` as `prestigeTiers` percentages of the season Thorium target.
-
 ## GitHub Actions
 
 Push a file to `updates/*.json` on `main`, or run **Apply tracker update** with `workflow_dispatch` and paste the JSON. The workflow runs the script, commits `public/data/tracker.json`, and triggers the Pages deploy.

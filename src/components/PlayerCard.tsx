@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { altLabel, altsOf, mainMember } from '../lib/alts'
 import { formatBirthday } from '../lib/birthdays'
 import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
-import { prestigeBadge } from '../lib/prestige'
-import type { ComputedMember, Member, PrestigeTiers, SeasonArchive } from '../lib/types'
+import { streakLabel, thoriumStreak } from '../lib/streaks'
+import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { BirthdayField } from './BirthdayField'
 import { HelpTip } from './HelpTip'
-import { PrestigePill } from './ThoriumCell'
 import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
@@ -14,7 +13,6 @@ interface Props {
   lookupMembers: Member[]
   archives: SeasonArchive[]
   seasonTarget: number
-  prestigeTiers?: PrestigeTiers
   adminMode?: boolean
   onSave?: (patch: Partial<Member>) => void
   onOpenMember?: (id: string) => void
@@ -26,13 +24,12 @@ export function PlayerCard({
   lookupMembers,
   archives,
   seasonTarget,
-  prestigeTiers,
   adminMode = false,
   onSave,
   onOpenMember,
   onClose,
 }: Props) {
-  const badge = prestigeBadge(member, seasonTarget, prestigeTiers)
+  const streak = streakLabel(thoriumStreak(member, seasonTarget, archives))
   const history = archives
     .map((archive) => ({
       seasonId: archive.seasonId,
@@ -59,7 +56,7 @@ export function PlayerCard({
             ) : null}
             {member.aliases?.length ? <p className="text-sm text-slate-400">aka {member.aliases.join(', ')}</p> : null}
             {altTag ? <p className="mt-1 text-amber-200">{altTag}{main ? ` · ${main.name}` : ''}</p> : null}
-            {badge ? <div className="mt-2"><PrestigePill badge={badge} /></div> : null}
+            {streak ? <p className="mt-1">{streak}</p> : null}
           </div>
           <div className="flex gap-2">
             {adminMode ? (
@@ -166,7 +163,7 @@ export function PlayerCard({
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Pilot ID</dt>
                 <dd className="mt-1 flex items-center gap-2 font-mono-num">
-                  {member.pilotId || '—'}
+                  {member.pilotId || 'none'}
                   {member.pilotId ? (
                     <button
                       className="btn btn-ghost"
@@ -180,7 +177,7 @@ export function PlayerCard({
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Discord</dt>
-                <dd>{member.discordDisplayName || member.discordName || '—'}</dd>
+                <dd>{member.discordDisplayName || member.discordName || 'none'}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Join Date</dt>
@@ -197,7 +194,7 @@ export function PlayerCard({
                     ? `${formatBirthday(member.birthday)}${member.birthday.unconfirmed ? ' (confirm date)' : ''}`
                     : main?.birthday
                       ? `${formatBirthday(main.birthday)} · main account`
-                      : '—'}
+                      : 'none'}
                 </dd>
               </div>
             </dl>

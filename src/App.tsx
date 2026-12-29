@@ -3,14 +3,10 @@ import { AdminPanel } from './components/AdminPanel'
 import { BirthdaysPanel } from './components/BirthdaysPanel'
 import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
-import { ChangeLog } from './components/ChangeLog'
-import { ClanRules } from './components/ClanRules'
-import { FormerMembers } from './components/FormerMembers'
 import { KpiBar } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
 import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
-import { PromotionPanel } from './components/PromotionPanel'
 import { RosterTable } from './components/RosterTable'
 import { ThoriumLegends } from './components/ThoriumLegends'
 import { computeRoster, rosterTotals, seasonClock } from './lib/calculations'
@@ -19,9 +15,9 @@ import { DRAFT_STORAGE_KEY, TOKEN_STORAGE_KEY } from './lib/github'
 import { trackerToJson } from './lib/io'
 import { parseTrackerJson } from './lib/io'
 import { readPinnedMemberId, writePinnedMemberId } from './lib/pins'
-import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, SortKey, TrackerData } from './lib/types'
+import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from './lib/types'
 
-type PublicTab = 'roster' | 'history' | 'rules' | 'former'
+type PublicTab = 'roster' | 'history'
 
 async function loadTracker(): Promise<TrackerData> {
   const response = await fetch(`/data/tracker.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -50,7 +46,6 @@ export default function App() {
   const [rosterKey, setRosterKey] = useState<RosterKey>('champions')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<FilterKey>('all')
-  const [sort, setSort] = useState<SortKey>('order')
   const [adminOpen, setAdminOpen] = useState(false)
   const [usingDraft, setUsingDraft] = useState(false)
   const [tab, setTab] = useState<PublicTab>('roster')
@@ -78,15 +73,11 @@ export default function App() {
   }, [])
 
   const clock = useMemo(() => (data ? seasonClock(data.season) : null), [data])
+  const birthdayMonth = clock ? Number(clock.todayIso.slice(5, 7)) : 1
   const computed = useMemo(() => {
     if (!data || !clock) return []
     return computeRoster(data.rosters[rosterKey], data.season, clock)
   }, [data, clock, rosterKey])
-
-  const chozenRoster = useMemo(() => {
-    if (!data || !clock) return []
-    return computeRoster(data.rosters.champions, data.season, clock)
-  }, [data, clock])
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -96,18 +87,18 @@ export default function App() {
         value.toLowerCase().includes(needle),
       )
     })
-    if (filter === 'onTrack') rows = rows.filter((member) => member.onTrack)
-    if (filter === 'low') rows = rows.filter((member) => member.lowContributor)
+    if (filter === 'owes') rows = rows.filter((member) => member.thoriumOwed > 0)
+    if (filter === 'over') rows = rows.filter((member) => data && member.thoriumContributed > data.season.seasonThoriumTarget)
+    if (filter === 'birthdays') {
+      rows = rows.filter((member) => member.birthday?.month === birthdayMonth)
+    }
     const sorted = [...rows]
-    if (sort === 'trophies') sorted.sort((a, b) => b.trophies - a.trophies || a.order - b.order)
-    if (sort === 'thorium') sorted.sort((a, b) => b.thoriumContributed - a.thoriumContributed || a.order - b.order)
-    if (sort === 'owed') sorted.sort((a, b) => b.thoriumOwed - a.thoriumOwed || a.order - b.order)
-    if (sort === 'days') sorted.sort((a, b) => b.daysInClan - a.daysInClan || a.order - b.order)
+    if (filter === 'rank') sorted.sort((a, b) => b.daysInClan - a.daysInClan || a.order - b.order)
     if (pinnedId) {
       sorted.sort((a, b) => Number(b.id === pinnedId) - Number(a.id === pinnedId))
     }
     return sorted
-  }, [computed, query, filter, sort, pinnedId])
+  }, [computed, query, filter, pinnedId, data, birthdayMonth])
 
   useEffect(() => {
     if (!query.trim() || visible.length !== 1) return
@@ -176,12 +167,6 @@ export default function App() {
         <button className={`btn ${tab === 'history' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('history')}>
           CLAN HISTORY
         </button>
-        <button className={`btn ${tab === 'rules' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('rules')}>
-          CLAN RULES
-        </button>
-        <button className={`btn ${tab === 'former' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('former')}>
-          FORMER MEMBERS
-        </button>
       </div>
 
       {tab === 'roster' && (
@@ -204,38 +189,51 @@ export default function App() {
           />
 
           <Leaderboards members={computed} lookupMembers={lookupMembers} />
-          {rosterKey === 'champions' && <ThoriumLegends data={data} members={chozenRoster} />}
+          <ThoriumLegends data={data} members={computed} archives={archives} />
           <BirthdaysPanel data={data} />
-          {rosterKey === 'champions' && <PromotionPanel data={data} members={chozenRoster} />}
 
-          <section className="panel flex flex-wrap items-end gap-3 rounded-2xl p-4">
-            <label className="text-xs uppercase tracking-[0.14em] text-slate-400">
-              Filter
-              <select className="mt-1 block" value={filter} onChange={(event) => setFilter(event.target.value as FilterKey)}>
-                <option value="all">All</option>
-                <option value="onTrack">On Track</option>
-                <option value="low">Low Contributors</option>
-              </select>
-            </label>
-            <label className="text-xs uppercase tracking-[0.14em] text-slate-400">
-              Sort
-              <select className="mt-1 block" value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
-                <option value="order">War Robots order</option>
-                <option value="trophies">Trophies</option>
-                <option value="thorium">Thorium contributed</option>
-                <option value="owed">Thorium owed</option>
-                <option value="days">Days in Clan</option>
-              </select>
-            </label>
+          <section className="panel rounded-2xl p-4">
+            <p className="mb-3 text-lg text-slate-100">Show players</p>
+            <div className="filter-chips">
+              {(
+                [
+                  ['all', 'All'],
+                  ['owes', 'Owes'],
+                  ['over', 'Over requirement'],
+                  ['birthdays', 'Birthdays this month'],
+                  ['rank', 'Rank'],
+                ] as [FilterKey, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  className={`filter-chip ${filter === key ? 'filter-chip-on' : ''}`}
+                  type="button"
+                  onClick={() => setFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </section>
 
-          <PendingInvites members={data.pendingInvites ?? []} />
+          <PendingInvites
+            members={data.pendingInvites ?? []}
+            admin={adminMode}
+            onChange={(id, patch) => {
+              const next = structuredClone(data)
+              next.pendingInvites = (next.pendingInvites ?? []).map((member) => (member.id === id ? { ...member, ...patch } : member))
+              next.updatedAt = new Date().toISOString()
+              localStorage.setItem(DRAFT_STORAGE_KEY, trackerToJson(next))
+              setData(next)
+              setUsingDraft(true)
+            }}
+          />
 
           <RosterTable
             members={visible}
             lookupMembers={lookupMembers}
             seasonThoriumTarget={data.season.seasonThoriumTarget}
-            prestigeTiers={data.prestigeTiers}
+            archives={archives}
             emptyMessage={
               rosterKey === 'academy' && data.rosters.academy.length === 0
                 ? 'CHOZEN ACADEMY is ready for overflow members.'
@@ -263,14 +261,7 @@ export default function App() {
         </>
       )}
 
-      {tab === 'history' && (
-        <>
-          <ClanHistory archives={archives} />
-          <ChangeLog entries={data.changeLog ?? []} />
-        </>
-      )}
-      {tab === 'rules' && <ClanRules markdown={data.clanRules || 'Clan rules have not been published yet.'} />}
-      {tab === 'former' && <FormerMembers members={data.formerMembers ?? []} />}
+      {tab === 'history' && <ClanHistory archives={archives} />}
 
       <footer className="pb-8 text-center text-sm text-slate-500">
         Public clan tracker · no login · data from GitHub Pages
@@ -282,7 +273,6 @@ export default function App() {
           lookupMembers={lookupMembers}
           archives={archives}
           seasonTarget={data.season.seasonThoriumTarget}
-          prestigeTiers={data.prestigeTiers}
           adminMode={adminMode}
           onOpenMember={(id) => {
             const next = [...computeRoster(data.rosters.champions, data.season, clock), ...computeRoster(data.rosters.academy, data.season, clock)].find((member) => member.id === id)

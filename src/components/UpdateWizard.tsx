@@ -118,8 +118,8 @@ export function UpdateWizard({
                 <li key={row.id} className={`rounded-xl px-4 py-3 text-lg ${bad ? 'diff-bad' : 'diff-good'}`}>
                   <strong>{member?.name || row.screenshotName}</strong>
                   <span className="ml-2">
-                    Trophies {row.oldTrophies ?? '—'} → {row.newTrophies ?? '—'} ·{' '}
-                    <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /> {row.oldInGameThorium ?? '—'} → {row.newInGameThorium ?? '—'}
+                    Trophies {row.oldTrophies ?? 'none'} → {row.newTrophies ?? 'none'} ·{' '}
+                    <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /> {row.oldInGameThorium ?? 'none'} → {row.newInGameThorium ?? 'none'}
                   </span>
                   {bad ? <span className="ml-2">Needs a check</span> : <span className="ml-2">OK</span>}
                 </li>

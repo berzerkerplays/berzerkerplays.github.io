@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { formatNumber } from '../lib/calculations'
-import { prestigeBadge, type PrestigeBadge } from '../lib/prestige'
 import { currentAdjustment, currentInGameThorium } from '../lib/thorium'
-import type { ComputedMember, PrestigeTiers } from '../lib/types'
+import type { ComputedMember } from '../lib/types'
 import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
   member: ComputedMember
   seasonTarget: number
-  tiers?: PrestigeTiers
 }
 
 function owedTone(owed: number): string {
@@ -17,26 +15,18 @@ function owedTone(owed: number): string {
   return 'pill-yellow'
 }
 
-export function PrestigePill({ badge }: { badge: PrestigeBadge }) {
-  return <span className={`thorium-pill ${badge.className}`}>{badge.label}</span>
-}
-
-export function ThoriumCell({ member, seasonTarget, tiers }: Props) {
+export function ThoriumCell({ member, seasonTarget }: Props) {
   const [open, setOpen] = useState(false)
   const inGame = currentInGameThorium(member)
   const adjustment = currentAdjustment(member)
   const progress = seasonTarget > 0 ? Math.min(100, Math.max(0, (member.thoriumContributed / seasonTarget) * 100)) : 0
-  const badge = prestigeBadge(member, seasonTarget, tiers)
   const breakdown = [
     `In-game Thorium: ${formatNumber(inGame)}`,
     `Adjustment / carryover: ${formatNumber(adjustment)}`,
     `Contributed total: ${formatNumber(member.thoriumContributed)}`,
     `Season target: ${formatNumber(seasonTarget)}`,
     `Owed: ${formatNumber(member.thoriumOwed)}`,
-    badge ? `Prestige: ${badge.label}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n')
+  ].join('\n')
 
   return (
     <div
@@ -56,10 +46,10 @@ export function ThoriumCell({ member, seasonTarget, tiers }: Props) {
         <span className={`thorium-amount font-mono-num tone-${member.thoriumTone}`}>
           {formatNumber(member.thoriumContributed)} <ThoriumIcon />
         </span>
-        {badge ? (
-          <PrestigePill badge={badge} />
-        ) : (
+        {member.thoriumOwed > 0 ? (
           <span className={`thorium-pill ${owedTone(member.thoriumOwed)}`}>Owes {formatNumber(member.thoriumOwed)}</span>
+        ) : (
+          <span className="thorium-pill pill-done">Done</span>
         )}
       </div>
       <div className="thorium-bar" aria-hidden="true">
