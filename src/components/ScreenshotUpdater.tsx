@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { applyReviewRows, buildReviewRows, type ReviewRow } from '../lib/screenshotApply'
+import { PLAYER_TITLES } from '../lib/titles'
 import type { TrackerData } from '../lib/types'
 
 interface Props {
@@ -119,6 +120,7 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
                 <th>Old in-game <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /></th>
                 <th>New in-game <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /></th>
                 <th>New contributed</th>
+                <th>Title</th>
                 <th>Confidence</th>
               </tr>
             </thead>
@@ -157,6 +159,16 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
                     />
                   </td>
                   <td className="font-mono-num">{row.newContributed ?? 'none'}</td>
+                  <td>
+                    <select value={row.newTitle} onChange={(event) => updateRow(row.id, { newTitle: event.target.value })}>
+                      <option value="">Keep current</option>
+                      {PLAYER_TITLES.map((title) => (
+                        <option key={title.id} value={title.id}>
+                          {title.name}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
                   <td className="font-mono-num" title={row.conflictDetail}>{row.confidence}%{row.conflictDetail ? ` · ${row.conflictDetail}` : ''}</td>
                 </tr>
               ))}

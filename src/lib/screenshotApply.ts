@@ -21,6 +21,8 @@ export interface ReviewRow {
   status: 'matched' | 'uncertain' | 'unmatched' | 'new' | 'conflict'
   conflictDetail?: string
   pendingId?: string
+  oldTitle: string
+  newTitle: string
 }
 
 function pendingMatch(data: TrackerData, screenshotName: string) {
@@ -56,6 +58,8 @@ export function buildReviewRows(data: TrackerData, parsed: ParsedOcrRow[]): Revi
       confidence: Math.round((row.confidence + (matched.match?.score ?? (pending ? 1 : 0)) * 100) / 2),
       status: pending ? 'matched' : !matched.match ? 'new' : matched.uncertain ? 'uncertain' : 'matched',
       pendingId: pending?.id,
+      oldTitle: member?.title ?? pending?.title ?? '',
+      newTitle: row.title ?? '',
     }
   })
 }
@@ -75,6 +79,7 @@ export function applyReviewRows(data: TrackerData, rows: ReviewRow[], reorder: b
       let member = next.rosters.champions[index]
       if (row.newTrophies !== null) member = { ...member, trophies: row.newTrophies }
       if (row.newInGameThorium !== null) member = applyInGameThorium(member, row.newInGameThorium)
+      if (row.newTitle) member = { ...member, title: row.newTitle }
       next.rosters.champions[index] = member
       orderedIds.push(member.id)
       continue
@@ -86,6 +91,7 @@ export function applyReviewRows(data: TrackerData, rows: ReviewRow[], reorder: b
       let member = next.rosters[roster][index]
       if (row.newTrophies !== null) member = { ...member, trophies: row.newTrophies }
       if (row.newInGameThorium !== null) member = applyInGameThorium(member, row.newInGameThorium)
+      if (row.newTitle) member = { ...member, title: row.newTitle }
       if (row.screenshotName && !member.aliases?.includes(row.screenshotName) && row.screenshotName !== member.name) {
         member = { ...member, aliases: [...(member.aliases ?? []), row.screenshotName] }
       }

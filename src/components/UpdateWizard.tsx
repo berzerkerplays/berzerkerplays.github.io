@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { applyReviewRows, buildReviewRows, type ReviewRow } from '../lib/screenshotApply'
+import { findTitle, PLAYER_TITLES } from '../lib/titles'
 import type { TrackerData } from '../lib/types'
 
 interface Props {
@@ -114,6 +115,23 @@ export function UpdateWizard({
                     Trophies {row.oldTrophies ?? 'none'} → {row.newTrophies ?? 'none'} ·{' '}
                     <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /> {row.oldInGameThorium ?? 'none'} → {row.newInGameThorium ?? 'none'}
                   </span>
+                  <label className="mt-2 block text-base">
+                    Title {findTitle(row.oldTitle)?.name || 'none'} →
+                    <select
+                      className="ml-2"
+                      value={row.newTitle}
+                      onChange={(event) =>
+                        setRows((current) => current.map((entry) => (entry.id === row.id ? { ...entry, newTitle: event.target.value } : entry)))
+                      }
+                    >
+                      <option value="">Keep current</option>
+                      {PLAYER_TITLES.map((title) => (
+                        <option key={title.id} value={title.id}>
+                          {title.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   {bad ? <span className="ml-2">Needs a check</span> : <span className="ml-2">OK</span>}
                 </li>
               )

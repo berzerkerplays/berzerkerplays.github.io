@@ -187,6 +187,7 @@ export interface ParsedOcrRow {
   thorium: number | null
   raw: string
   confidence: number
+  title?: string
 }
 
 export interface OcrWord {

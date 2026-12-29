@@ -1,3 +1,4 @@
+import { findTitle, matchChosenTitle, matchTitle } from './titles'
 import type { OcrWord, ParsedOcrRow } from './types'
 
 const RANK_WORDS = new Set(
@@ -90,7 +91,7 @@ export function parseOcrRows(nameWords: OcrWord[], numberWords: OcrWord[], image
   const nameRows = clusterRows(nameWords.filter((word) => word.x < nameMaxX))
   const numberRows = clusterRows(numberWords)
   const usedNumbers = new Set<number>()
-  const parsed: ParsedOcrRow[] = []
+  const parsed: Array<ParsedOcrRow & { y: number }> = []
 
   for (const row of nameRows) {
     const named = parseNameWords(row, nameMaxX)
@@ -110,19 +111,65 @@ export function parseOcrRows(nameWords: OcrWord[], numberWords: OcrWord[], image
     const numbers = bestIndex >= 0 ? parseNumberWords(numberRows[bestIndex]) : { trophies: null, thorium: null, confidence: 0 }
     if (bestIndex >= 0) usedNumbers.add(bestIndex)
     if (numbers.trophies === null && numbers.thorium === null && named.confidence < 50) continue
+    const rowText = row.map((word) => word.text).join(' ')
     parsed.push({
       name: named.name,
       trophies: numbers.trophies,
       thorium: numbers.thorium,
       raw: `${named.name} ${numbers.trophies ?? ''} ${numbers.thorium ?? ''}`.trim(),
       confidence: Math.round((named.confidence * 0.55 + numbers.confidence * 0.45) || named.confidence),
+      title: matchTitle(rowText),
+      y,
     })
   }
 
-  return parsed
+  for (const row of nameRows) {
+    if (parseNameWords(row, nameMaxX)) continue
+    const title = matchTitle(row.map((word) => word.text).join(' '))
+    if (!title) continue
+    const y = row.reduce((sum, word) => sum + word.y, 0) / row.length
+    const owner = [...parsed].reverse().find((entry) => y >= entry.y && y - entry.y < 90)
+    if (owner && !owner.title) owner.title = title
+  }
+
+  return parsed.map((row) => ({
+    name: row.name,
+    trophies: row.trophies,
+    thorium: row.thorium,
+    raw: row.raw,
+    confidence: row.confidence,
+    title: row.title,
+  }))
+}
+
+export function parseProfileOcr(text: string): ParsedOcrRow[] {
+  const title = matchChosenTitle(text)
+  if (!title) return []
+  const lines = text
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const name = lines.find((line) => {
+    if (/chosen|titles|pilot|league|honor|level/i.test(line)) return false
+    if (matchTitle(line) && line.split(/\s+/).length <= 3) return false
+    return /[\p{L}\p{N}]/u.test(line) && line.length >= 2
+  })
+  if (!name) return []
+  return [
+    {
+      name: name.replace(/^\s*\[BERZ\]\s*/i, '').trim() || name,
+      trophies: null,
+      thorium: null,
+      raw: text,
+      confidence: 70,
+      title,
+    },
+  ]
 }
 
 export function parseOcrText(text: string): ParsedOcrRow[] {
+  const profile = parseProfileOcr(text)
+  if (profile.length) return profile
   return text
     .split(/\n+/)
     .map((line) => line.trim())
@@ -131,16 +178,26 @@ export function parseOcrText(text: string): ParsedOcrRow[] {
       const numbers = [...line.matchAll(/-?\d[\d,]*/g)].map((match) => Number(match[0].replaceAll(',', '')))
       const withoutLevel = numbers[0] === 30 || numbers[0] === 40 ? numbers.slice(1) : numbers
       if (withoutLevel.length < 2) return []
-      const name = line.replace(/-?\d[\d,]*/g, ' ').replace(/\b(30|40)\b/g, ' ').replace(/\s+/g, ' ').trim()
-      if (!name || isRankWord(name)) return []
+      const title = matchTitle(line)
+      const name = line
+        .replace(/-?\d[\d,]*/g, ' ')
+        .replace(/\b(30|40)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+      const titleName = findTitle(title)?.name
+      const nameWithoutTitle = titleName
+        ? name.replace(new RegExp(titleName.replace(/[-\s]+/g, '[\\s-]+'), 'ig'), ' ').replace(/\s+/g, ' ').trim()
+        : name
+      if (!nameWithoutTitle || isRankWord(nameWithoutTitle)) return []
       const values = withoutLevel[0] === 0 && withoutLevel.length >= 3 ? withoutLevel.slice(1) : withoutLevel
       return [
         {
-          name,
+          name: nameWithoutTitle,
           trophies: values[0] ?? null,
           thorium: values[1] ?? null,
           raw: line,
           confidence: 60,
+          title,
         },
       ]
     })
