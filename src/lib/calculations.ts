@@ -48,10 +48,20 @@ export function trophyTone(value: number, target: number): Tone {
   return 'red'
 }
 
-export function thoriumTone(contributed: number, target: number, owed: number): Tone {
-  if (owed > 700) return 'red'
-  if (owed > 300) return 'orange'
-  return trophyTone(contributed, target)
+export function ceilThorium(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0
+  return Math.ceil(value / 50) * 50
+}
+
+export function snapThoriumTarget(value: number): number {
+  if (!Number.isFinite(value) || value < 50) return 50
+  return Math.ceil(value / 50) * 50
+}
+
+export function thoriumTone(contributed: number, seasonTarget: number, todayTarget: number): Tone {
+  if (contributed >= seasonTarget) return 'green'
+  if (contributed >= todayTarget) return 'yellow'
+  return 'red'
 }
 
 export function seasonStartInstant(seasonStart: string): number {
@@ -84,9 +94,11 @@ export function seasonLengthDays(season: SeasonSettings): number {
 
 export function withDerivedDailyRates(season: SeasonSettings, days = seasonLengthDays(season)): SeasonSettings {
   const length = Math.max(1, days)
+  const seasonThoriumTarget = snapThoriumTarget(season.seasonThoriumTarget)
   return {
     ...season,
-    thoriumPerDay: Math.max(1, Math.round(season.seasonThoriumTarget / length)),
+    seasonThoriumTarget,
+    thoriumPerDay: Math.max(50, ceilThorium(seasonThoriumTarget / length)),
     trophiesPerDay: Math.max(1, Math.round(season.seasonTrophyTarget / length)),
   }
 }
@@ -107,7 +119,10 @@ export function seasonClock(season: SeasonSettings, now = new Date()): SeasonClo
     totalSeasonDays,
     seasonDaysLeft,
     todayTrophyTarget: Math.min(seasonDaysPassed * season.trophiesPerDay, season.seasonTrophyTarget),
-    todayThoriumTarget: Math.min(seasonDaysPassed * season.thoriumPerDay, season.seasonThoriumTarget),
+    todayThoriumTarget: Math.min(
+      ceilThorium((seasonDaysPassed * season.seasonThoriumTarget) / totalSeasonDays),
+      season.seasonThoriumTarget,
+    ),
   }
 }
 
@@ -118,8 +133,12 @@ export function thoriumOwed(
   clock: SeasonClock,
 ): number {
   const owedDaysTotal = Math.min(daysInClan + clock.seasonDaysLeft, clock.totalSeasonDays)
-  const totalRequired = Math.min(owedDaysTotal * season.thoriumPerDay, season.seasonThoriumTarget)
-  return Math.max(0, totalRequired - thoriumContributed)
+  const rawRequired = Math.min(
+    (owedDaysTotal * season.seasonThoriumTarget) / clock.totalSeasonDays,
+    season.seasonThoriumTarget,
+  )
+  const totalRequired = Math.min(ceilThorium(rawRequired), season.seasonThoriumTarget)
+  return ceilThorium(Math.max(0, totalRequired - thoriumContributed))
 }
 
 export function computeMember(
@@ -131,10 +150,10 @@ export function computeMember(
   const daysInClan = daysInclusive(member.joinDate, clock.todayIso)
   const seasonDays = Math.min(daysInClan, clock.seasonDaysPassed)
   const rowTrophyTarget = Math.min(seasonDays * season.trophiesPerDay, season.seasonTrophyTarget)
-  const rowThoriumTarget = Math.min(seasonDays * season.thoriumPerDay, season.seasonThoriumTarget)
+  const rowThoriumTarget = clock.todayThoriumTarget
   const owed = thoriumOwed(daysInClan, member.thoriumContributed, season, clock)
   const tTone = trophyTone(member.trophies, rowTrophyTarget)
-  const hTone = thoriumTone(member.thoriumContributed, rowThoriumTarget, owed)
+  const hTone = thoriumTone(member.thoriumContributed, season.seasonThoriumTarget, clock.todayThoriumTarget)
   const lowContributor = owed >= 50 && !isExemptFromOwed(member, clock.todayIso)
   return {
     ...member,
@@ -147,7 +166,7 @@ export function computeMember(
     rowThoriumTarget,
     trophyTone: tTone,
     thoriumTone: hTone,
-    onTrack: !lowContributor && tTone !== 'red' && hTone !== 'red' && hTone !== 'orange',
+    onTrack: !lowContributor && tTone !== 'red' && hTone !== 'red',
     lowContributor,
   }
 }

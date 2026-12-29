@@ -52,10 +52,6 @@ export function SimpleMemberEditor({
             <input className="mt-1 w-full" type="number" value={draft.thoriumContributed} onChange={(event) => setDraft({ ...draft, thoriumContributed: Number(event.target.value) })} />
           </label>
           <label className="text-sm text-slate-300">
-            Rank
-            <input className="mt-1 w-full" value={draft.rank ?? ''} onChange={(event) => setDraft({ ...draft, rank: event.target.value })} />
-          </label>
-          <label className="text-sm text-slate-300">
             Alt of
             <select className="mt-1 w-full" value={draft.altOf ?? ''} onChange={(event) => setDraft({ ...draft, altOf: event.target.value || undefined })}>
               <option value="">Main account</option>

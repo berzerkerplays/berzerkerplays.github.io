@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
-import { memberDisplayName, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, tenureBadge, withDerivedDailyRates } from '../src/lib/calculations'
+import { ceilThorium, memberDisplayName, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, tenureBadge, thoriumOwed, thoriumTone, withDerivedDailyRates } from '../src/lib/calculations'
 import { applyReviewRows, buildReviewRows } from '../src/lib/screenshotApply'
 import { denyPendingInvite, restorePendingInvite } from '../src/lib/members'
 import { readFileSync } from 'node:fs'
@@ -22,7 +22,7 @@ describe('season daily rates', () => {
     expect(seasonEndInstant(season.seasonEnd)).toBe(Date.parse('2027-01-01T00:00:00Z'))
     expect(seasonLengthDays(season)).toBe(31)
     expect(withDerivedDailyRates(season)).toMatchObject({
-      thoriumPerDay: 145,
+      thoriumPerDay: 150,
       trophiesPerDay: 58,
     })
     expect(
@@ -31,9 +31,32 @@ describe('season daily rates', () => {
       thoriumPerDay: 200,
       trophiesPerDay: 80,
     })
-    const clock = seasonClock(season, new Date('2026-12-29T04:48:00Z'))
+    const clock = seasonClock(withDerivedDailyRates(season), new Date('2026-12-29T04:48:00Z'))
     expect(clock.seasonDaysPassed).toBe(29)
-    expect(clock.todayThoriumTarget).toBe(29 * 145)
+    expect(clock.todayThoriumTarget).toBe(4250)
+  })
+
+  it('rounds Thorium targets and owed amounts up to the next 50', () => {
+    expect(ceilThorium(4205)).toBe(4250)
+    expect(ceilThorium(4200)).toBe(4200)
+    expect(ceilThorium(0)).toBe(0)
+    expect(snapThoriumTarget(3510)).toBe(3550)
+    expect(snapThoriumTarget(12)).toBe(50)
+    const season = withDerivedDailyRates({
+      seasonStart: '2026-11-30',
+      seasonEnd: '2027-01-01',
+      trophiesPerDay: 58,
+      thoriumPerDay: 150,
+      seasonTrophyTarget: 1800,
+      seasonThoriumTarget: 3500,
+    })
+    const clock = seasonClock(season, new Date('2026-12-29T04:48:00Z'))
+    expect(season.thoriumPerDay).toBe(150)
+    expect(clock.todayThoriumTarget).toBe(3300)
+    expect(thoriumOwed(900, 3270, season, clock) % 50).toBe(0)
+    expect(thoriumTone(3500, 3500, clock.todayThoriumTarget)).toBe('green')
+    expect(thoriumTone(3300, 3500, clock.todayThoriumTarget)).toBe('yellow')
+    expect(thoriumTone(3299, 3500, clock.todayThoriumTarget)).toBe('red')
   })
 })
 

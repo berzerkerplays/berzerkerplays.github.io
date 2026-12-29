@@ -48,7 +48,6 @@ export function PlayerCard({
       <div className="panel mx-auto mt-10 max-w-2xl rounded-2xl p-5" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-display text-xs tracking-[0.18em] text-cyan-300">{member.rank || 'Member'}</p>
             <h2 className="font-display text-2xl">{memberDisplayName(member)}</h2>
             {member.ingameName && member.ingameName !== member.name ? (
               <p className="text-sm text-slate-400">In game: {member.ingameName}</p>
@@ -105,10 +104,6 @@ export function PlayerCard({
                 <label className="text-sm text-slate-300">
                   <span className="thorium-amount">Thorium <ThoriumIcon /></span>
                   <input className="mt-1 w-full" type="number" value={draft.thoriumContributed} onChange={(event) => setDraft({ ...draft, thoriumContributed: Number(event.target.value) })} />
-                </label>
-                <label className="text-sm text-slate-300">
-                  Rank
-                  <input className="mt-1 w-full" value={draft.rank ?? ''} onChange={(event) => setDraft({ ...draft, rank: event.target.value })} />
                 </label>
                 <label className="text-sm text-slate-300">
                   Alt of

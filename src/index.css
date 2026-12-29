@@ -331,7 +331,20 @@ table.roster tbody tr.pinned-row {
 .thorium-bar span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #22d3ee, #f5b942);
+  background: #64748b;
+}
+
+.thorium-bar-green { background: #4ade80; }
+.thorium-bar-yellow { background: #facc15; }
+.thorium-bar-red { background: #f87171; }
+
+.thorium-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .thorium-progress {

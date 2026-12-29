@@ -39,8 +39,8 @@ describe('season archive', () => {
     const next = resetSeasonStats(tracker, '2026-12-30')
     const dark = next.rosters.champions.find((member) => member.name === 'DΛГK ◎ MΛTTΞГ')
     expect(dark?.trophies).toBe(0)
-    expect(dark?.thoriumAdjustment).toBe(7500)
-    expect(dark?.thoriumContributed).toBe(7500)
+    expect(dark?.thoriumAdjustment).toBe(8500)
+    expect(dark?.thoriumContributed).toBe(8500)
   })
 
   it('keeps former CHOZEN members in the season standings', () => {

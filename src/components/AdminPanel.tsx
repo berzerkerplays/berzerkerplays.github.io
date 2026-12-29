@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
-import { cloneTracker, computeRoster, seasonClock, seasonEndWindowOpen, seasonLengthDays, withDerivedDailyRates } from '../lib/calculations'
+import { cloneTracker, computeRoster, seasonClock, seasonEndWindowOpen, seasonLengthDays, snapThoriumTarget, withDerivedDailyRates } from '../lib/calculations'
 import { buildDiscordReminder } from '../lib/discord'
 import { buildDiscordPayload, type DiscordMessageType } from '../lib/discordMessages'
 import {
@@ -29,7 +29,7 @@ import { ChangeLog } from './ChangeLog'
 import { PendingInvites } from './PendingInvites'
 import { ScreenshotUpdater } from './ScreenshotUpdater'
 import { SimpleMemberEditor } from './SimpleMemberEditor'
-import type { FormerMember, LeaveReason, Member, MemberStatus, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from '../lib/types'
+import type { FormerMember, LeaveReason, Member, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from '../lib/types'
 
 interface Props {
   data: TrackerData
@@ -651,9 +651,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                         Thorium <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" />
                       </span>
                     </th>
-                    <th>Adj</th>
-                    <th>Rank</th>
-                    <th>Status</th>
                     <th>Notes</th>
                     <th>Actions</th>
                   </tr>
@@ -707,32 +704,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                         />
                       </td>
                       <td>
-                        <input
-                          className="w-20"
-                          type="number"
-                          value={member.thoriumAdjustment ?? 0}
-                          onChange={(event) => updateMember(index, { thoriumAdjustment: Number(event.target.value) })}
-                        />
-                      </td>
-                      <td>
-                        <input value={member.rank ?? ''} onChange={(event) => updateMember(index, { rank: event.target.value })} />
-                      </td>
-                      <td className="space-y-1">
-                        <select
-                          value={member.status ?? 'Active'}
-                          onChange={(event) => updateMember(index, { status: event.target.value as MemberStatus })}
-                        >
-                          <option>Active</option>
-                          <option>Vacation</option>
-                          <option>Excused</option>
-                          <option>Probation</option>
-                          <option>Pending invite</option>
-                        </select>
-                        <input type="date" value={member.statusStart ?? ''} onChange={(event) => updateMember(index, { statusStart: event.target.value })} />
-                        <input type="date" value={member.statusEnd ?? ''} onChange={(event) => updateMember(index, { statusEnd: event.target.value })} />
-                        <input placeholder="Reason" value={member.statusReason ?? ''} onChange={(event) => updateMember(index, { statusReason: event.target.value })} />
-                      </td>
-                      <td>
                         <input value={member.notes} onChange={(event) => updateMember(index, { notes: event.target.value })} />
                       </td>
                       <td className="space-x-1">
@@ -741,19 +712,6 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
                         </button>
                         <button className="btn btn-ghost" onClick={() => moveMember(index, 1)} type="button">
                           Down
-                        </button>
-                        <button
-                          className="btn btn-ghost"
-                          onClick={() =>
-                            updateDraft((next) => {
-                              const other: RosterKey = rosterKey === 'champions' ? 'academy' : 'champions'
-                              const [moved] = next.rosters[rosterKey].splice(index, 1)
-                              next.rosters[other].push(moved)
-                            })
-                          }
-                          type="button"
-                        >
-                          Move
                         </button>
                         <button
                           className="btn btn-danger"
@@ -873,18 +831,53 @@ export function AdminPanel({ data, onClose, onApply, onUnlocked }: Props) {
             </label>
             <label className="text-sm text-slate-300">
               <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /> Thorium per Season
-              <input
-                className="mt-1 w-full text-lg"
-                type="number"
-                value={draft.season.seasonThoriumTarget}
-                onChange={(event) =>
-                  updateDraft((next) => {
-                    const days = seasonLengthDays(next.season)
-                    next.season.seasonThoriumTarget = Number(event.target.value)
-                    next.season = withDerivedDailyRates(next.season, days)
-                  })
-                }
-              />
+              <div className="mt-1 flex items-center gap-2">
+                <button
+                  className="btn btn-ghost btn-big"
+                  type="button"
+                  onClick={() =>
+                    updateDraft((next) => {
+                      const days = seasonLengthDays(next.season)
+                      next.season.seasonThoriumTarget = snapThoriumTarget(next.season.seasonThoriumTarget - 50)
+                      next.season = withDerivedDailyRates(next.season, days)
+                    })
+                  }
+                >
+                  -50
+                </button>
+                <input
+                  className="w-full text-lg"
+                  type="number"
+                  min={50}
+                  step={50}
+                  value={draft.season.seasonThoriumTarget}
+                  onChange={(event) =>
+                    updateDraft((next) => {
+                      next.season.seasonThoriumTarget = Number(event.target.value)
+                    })
+                  }
+                  onBlur={(event) =>
+                    updateDraft((next) => {
+                      const days = seasonLengthDays(next.season)
+                      next.season.seasonThoriumTarget = snapThoriumTarget(Number(event.target.value))
+                      next.season = withDerivedDailyRates(next.season, days)
+                    })
+                  }
+                />
+                <button
+                  className="btn btn-ghost btn-big"
+                  type="button"
+                  onClick={() =>
+                    updateDraft((next) => {
+                      const days = seasonLengthDays(next.season)
+                      next.season.seasonThoriumTarget = snapThoriumTarget(next.season.seasonThoriumTarget + 50)
+                      next.season = withDerivedDailyRates(next.season, days)
+                    })
+                  }
+                >
+                  +50
+                </button>
+              </div>
             </label>
             <label className="text-sm text-slate-300">
               🏆 Trophies per Season

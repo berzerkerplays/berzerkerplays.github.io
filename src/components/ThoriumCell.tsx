@@ -53,7 +53,7 @@ export function ThoriumCell({ member, seasonTarget }: Props) {
         )}
       </div>
       <div className="thorium-bar" aria-hidden="true">
-        <span style={{ width: `${progress}%` }} />
+        <span className={`thorium-bar-${member.thoriumTone}`} style={{ width: `${progress}%` }} />
       </div>
       <p className="thorium-progress font-mono-num">
         <span className="thorium-amount">

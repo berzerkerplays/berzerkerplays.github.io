@@ -184,10 +184,6 @@ export function AddMemberForm({ data, roster, onAdd, onApprovePending, onDenyPen
             <input className="mt-1 w-full" type="number" value={form.inGameThorium} onChange={(event) => setForm({ ...form, inGameThorium: Number(event.target.value) })} />
           </label>
           <label className="text-sm text-slate-300">
-            Rank
-            <input className="mt-1 w-full" value={form.rank} onChange={(event) => setForm({ ...form, rank: event.target.value })} />
-          </label>
-          <label className="text-sm text-slate-300">
             Alt of
             <select className="mt-1 w-full" value={form.altOf} onChange={(event) => setForm({ ...form, altOf: event.target.value })}>
               <option value="">Main account</option>

@@ -118,10 +118,8 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
                 <th>New trophies</th>
                 <th>Old in-game <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /></th>
                 <th>New in-game <img className="thorium-icon" src="/img/thorium-coin.png" alt="Thorium" /></th>
-                <th>Adj</th>
                 <th>New contributed</th>
                 <th>Confidence</th>
-                <th>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -158,10 +156,8 @@ export function ScreenshotUpdater({ data, onApply, onStatus }: Props) {
                       onChange={(event) => updateRow(row.id, { newInGameThorium: event.target.value === '' ? null : Number(event.target.value) })}
                     />
                   </td>
-                  <td className="font-mono-num">{row.adjustment}</td>
                   <td className="font-mono-num">{row.newContributed ?? 'none'}</td>
-                  <td className="font-mono-num">{row.confidence}%</td>
-                  <td title={row.conflictDetail}>{row.status}{row.conflictDetail ? ` · ${row.conflictDetail}` : ''}</td>
+                  <td className="font-mono-num" title={row.conflictDetail}>{row.confidence}%{row.conflictDetail ? ` · ${row.conflictDetail}` : ''}</td>
                 </tr>
               ))}
             </tbody>
