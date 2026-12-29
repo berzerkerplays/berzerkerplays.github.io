@@ -684,13 +684,19 @@ table.roster tbody tr.pinned-row {
 .player-card-title {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  margin: 0.18rem 0 0;
+  gap: 0.4rem;
+  margin: 0.28rem 0 0;
   color: #f5d76e;
-  font-size: 0.78rem;
+  font-family: Rajdhani, sans-serif;
+  font-size: 1.02rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.player-card-title img {
+  width: 1.45rem;
+  height: 1.45rem;
 }
 
 .player-card-title img,
@@ -880,10 +886,13 @@ label.btn {
 .player-card-ability {
   position: relative;
   z-index: 3;
-  display: grid;
-  gap: 0.28rem;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0.35rem;
   margin: 0.45rem 0.75rem 0;
-  padding: 0.5rem 0.6rem;
+  padding: 0.55rem 0.65rem;
   border: 1px solid #e0102a;
   background: rgba(8, 10, 14, 0.9);
   box-shadow: 0 0 10px rgba(224, 16, 42, 0.18);

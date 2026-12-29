@@ -2,7 +2,7 @@ import { applyPalette, GIFEncoder, quantize } from 'gifenc'
 import { loadWorkerUrl } from './backendPublisher'
 import { isBirthdayToday } from './birthdays'
 import { formatNumber } from './calculations'
-import { cardBirthdayText, cardDiscordName, cardStreakBadge, cardTagName } from './cardLayout'
+import { cardBirthdayText, cardDiscordLine, cardPilotLine, cardStreakBadge, cardTagName } from './cardLayout'
 import { mainMember } from './alts'
 import { prospectInitials, resolveDiscordAvatar } from './discordAvatar'
 import { thoriumStreak } from './streaks'
@@ -155,25 +155,17 @@ function drawCardFrame(input: {
   context.fillStyle = '#ffffff'
   context.font = '800 20px Rajdhani, sans-serif'
   const shownName = isBirthdayToday(birthday) ? `${name} 🥳🎂` : name
-  context.fillText(fitText(context, shownName, width - 120), 86, topY + 18)
-  let lineY = topY + 34
+  context.fillText(fitText(context, shownName, width - 120), 86, topY + 20)
   if (title) {
-    if (titleIcon) context.drawImage(titleIcon, 86, lineY - 12, 16, 16)
+    if (titleIcon) context.drawImage(titleIcon, 86, topY + 28, 22, 22)
     context.fillStyle = '#f5d76e'
-    context.font = '800 12px Rajdhani, sans-serif'
-    context.fillText(title.name, titleIcon ? 106 : 86, lineY)
-    lineY += 16
+    context.font = '800 16px Rajdhani, sans-serif'
+    context.fillText(title.name, titleIcon ? 114 : 86, topY + 45)
   }
-  context.fillStyle = '#ff6b6b'
-  context.font = '800 12px Rajdhani, sans-serif'
-  context.fillText(fitText(context, `${cardDiscordName(member)} · ${(member.rank || 'Member').toUpperCase()}`, width - 120), 86, lineY)
-  context.fillStyle = '#fecaca'
-  context.font = '700 12px Rajdhani, sans-serif'
-  context.fillText(`Pilot ID ${member.pilotId || 'none'}`, 86, lineY + 14)
 
   const streak = thoriumStreak(member, seasonTarget, archives)
 
-  const headerBottom = title ? 104 : 90
+  const headerBottom = title ? 92 : 82
   context.strokeStyle = '#e0102a'
   context.lineWidth = 2
   context.beginPath()
@@ -189,7 +181,7 @@ function drawCardFrame(input: {
   const photoX = 28
   const photoY = headerBottom + 16
   const photoW = width - 56
-  const photoH = title ? 196 : 208
+  const photoH = 200
   context.fillStyle = '#10161c'
   context.fillRect(photoX, photoY, photoW, photoH)
 
@@ -225,7 +217,7 @@ function drawCardFrame(input: {
   context.lineWidth = 2
   context.strokeRect(photoX, photoY, photoW, photoH)
 
-  const statsY = 324
+  const statsY = photoY + photoH + 10
   const statsH = 58
   const statsW = width - 56
   context.fillStyle = 'rgba(8, 10, 14, 0.92)'
@@ -263,24 +255,26 @@ function drawCardFrame(input: {
   })
   context.textAlign = 'left'
 
-  const abilityY = 392
+  const abilityY = statsY + statsH + 10
+  const footerY = 546
+  const abilityH = footerY - abilityY - 16
   const abilityLines = [
+    `PILOT ID: ${cardPilotLine(member)}`,
+    `DISCORD: ${cardDiscordLine(member)}`,
     `BIRTHDAY: ${cardBirthdayText(birthday)}${birthday?.unconfirmed ? ' (confirm date)' : ''}`,
-    member.notes ? `NOTES: ${member.notes}` : '',
+    `NOTES: ${member.notes?.trim() || 'none'}`,
     (member.thoriumCarryOver ?? 0) > 0 ? `OWES: ${formatNumber(member.thoriumCarryOver ?? 0)} from last season` : '',
   ].filter(Boolean)
-  const abilityH = 18 + abilityLines.length * 20
   context.fillStyle = 'rgba(8, 10, 14, 0.92)'
   context.strokeStyle = '#e0102a'
   context.fillRect(28, abilityY, statsW, abilityH)
   context.strokeRect(28, abilityY, statsW, abilityH)
   context.fillStyle = '#ffffff'
   context.font = '800 13px Rajdhani, sans-serif'
+  const rowGap = abilityH / (abilityLines.length + 1)
   abilityLines.forEach((line, index) => {
-    context.fillText(fitText(context, line, statsW - 16), 36, abilityY + 20 + index * 20)
+    context.fillText(fitText(context, line, statsW - 16), 36, abilityY + rowGap * (index + 1) + 4)
   })
-
-  const footerY = Math.max(abilityY + abilityH + 28, 546)
   const badge = cardStreakBadge(streak)
   context.font = '800 15px Rajdhani, sans-serif'
   const badgeW = Math.max(148, context.measureText(badge).width + 28)
