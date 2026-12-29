@@ -119,6 +119,14 @@ const tracker = {
     seasonThoriumTarget: 3500,
   },
   discordUserMap,
+  calendar: {
+    events: [
+      { id: 'clan-meeting', title: 'Clan Meeting Trophy Count!', type: 'meeting', repeat: 'weekly', weekdays: [3, 5], time: '15:10', timeZone: 'America/Los_Angeles' },
+      { id: 'officer-meeting', title: 'Officer Meeting', type: 'officer', repeat: 'weekly', weekdays: [5], time: '16:00', timeZone: 'America/Los_Angeles' },
+      { id: 'livestream-extermination', title: 'BERZ Livestream Extermination', type: 'livestream', repeat: 'weekly', weekdays: [3], time: '18:00', timeZone: 'America/Los_Angeles' },
+      { id: 'livestream', title: 'BERZ Livestream', type: 'livestream', repeat: 'weekly', weekdays: [6], time: '08:00', timeZone: 'America/Los_Angeles' },
+    ],
+  },
   rosters: {
     champions: championsRoster,
     academy: [],
@@ -127,5 +135,27 @@ const tracker = {
 
 const outPath = join(root, 'public/data/tracker.json')
 mkdirSync(dirname(outPath), { recursive: true })
+try {
+  const previous = JSON.parse(readFileSync(outPath, 'utf8'))
+  const previousMembers = [
+    ...(previous.rosters?.champions || []),
+    ...(previous.rosters?.academy || []),
+    ...(previous.pendingInvites || []),
+    ...(previous.formerMembers || []),
+  ]
+  const restore = (member) => {
+    if (member.cardPhoto) return member
+    const pilot = String(member.pilotId || '').trim().toUpperCase()
+    const discord = String(member.discordUserId || '').trim()
+    const match =
+      previousMembers.find((entry) => entry.cardPhoto && pilot && String(entry.pilotId || '').trim().toUpperCase() === pilot) ||
+      previousMembers.find((entry) => entry.cardPhoto && discord && String(entry.discordUserId || '').trim() === discord)
+    return match?.cardPhoto ? { ...member, cardPhoto: match.cardPhoto } : member
+  }
+  tracker.rosters.champions = tracker.rosters.champions.map(restore)
+  tracker.rosters.academy = tracker.rosters.academy.map(restore)
+} catch {
+  // First seed has no previous tracker to preserve.
+}
 writeFileSync(outPath, `${JSON.stringify(tracker, null, 2)}\n`)
 console.log(`Wrote ${championsRoster.length} CHAMPIONS and ${Object.keys(discordUserMap).length} Discord IDs to ${outPath}`)

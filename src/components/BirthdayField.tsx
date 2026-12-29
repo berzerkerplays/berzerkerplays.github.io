@@ -23,7 +23,7 @@ export function BirthdayField({
       <input
         className="mt-1 w-full text-lg"
         value={text}
-        placeholder="Jan 15"
+        placeholder="Add birthday"
         onChange={(event) => {
           const next = event.target.value
           setText(next)

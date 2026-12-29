@@ -189,19 +189,6 @@ async function putBinaryFile(env, path, bytes, message) {
   })
 }
 
-async function deleteRepoFile(env, path, message) {
-  try {
-    const current = await github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}?ref=${env.GITHUB_BRANCH}`)
-    await github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`, {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, sha: current.sha, branch: env.GITHUB_BRANCH }),
-    })
-  } catch {
-    // Missing files are already gone.
-  }
-}
-
 function decodeBase64(text) {
   const binary = atob(text)
   const bytes = new Uint8Array(binary.length)
@@ -215,6 +202,45 @@ function imageKind(bytes) {
   }
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpg'
   return ''
+}
+
+function photoMembers(tracker) {
+  return [
+    ...(tracker.rosters?.champions || []),
+    ...(tracker.rosters?.academy || []),
+    ...(tracker.pendingInvites || []),
+    ...(tracker.formerMembers || []),
+  ]
+}
+
+function findStoredPhoto(tracker, member) {
+  const pilot = String(member.pilotId || '').trim().toUpperCase()
+  const discord = String(member.discordUserId || '').trim()
+  const members = photoMembers(tracker)
+  if (pilot) {
+    const byPilot = members.find((entry) => entry.cardPhoto && String(entry.pilotId || '').trim().toUpperCase() === pilot)
+    if (byPilot?.cardPhoto) return byPilot.cardPhoto
+  }
+  if (discord) {
+    const byDiscord = members.find((entry) => entry.cardPhoto && String(entry.discordUserId || '').trim() === discord)
+    if (byDiscord?.cardPhoto) return byDiscord.cardPhoto
+  }
+  return ''
+}
+
+function preservePublishedPhotos(current, incoming) {
+  const apply = (member) => {
+    const cardPhoto = findStoredPhoto(current, member)
+    if (cardPhoto) member.cardPhoto = cardPhoto
+    else delete member.cardPhoto
+    return member
+  }
+  incoming.rosters = incoming.rosters || {}
+  incoming.rosters.champions = (incoming.rosters.champions || []).map(apply)
+  incoming.rosters.academy = (incoming.rosters.academy || []).map(apply)
+  incoming.pendingInvites = (incoming.pendingInvites || []).map(apply)
+  incoming.formerMembers = (incoming.formerMembers || []).map(apply)
+  return incoming
 }
 
 function findMember(tracker, memberId, pilotId) {
@@ -305,6 +331,9 @@ export default {
         const officer = await requireOfficer(request, env)
         const payload = await request.json()
         const tracker = JSON.parse(payload.trackerJson)
+        const currentResponse = await github(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/public/data/tracker.json?ref=${env.GITHUB_BRANCH}`)
+        const currentText = new TextDecoder().decode(Uint8Array.from(atob(String(currentResponse.content || '').replace(/\n/g, '')), (c) => c.charCodeAt(0)))
+        preservePublishedPhotos(JSON.parse(currentText), tracker)
         const updatedBy = officer.globalName || officer.username
         tracker.updatedBy = updatedBy
         tracker.updatedAt = new Date().toISOString()
@@ -324,6 +353,9 @@ export default {
           `Update clan tracker data (Updated by ${updatedBy})`,
         )
         for (const file of payload.extraFiles || []) {
+          if (String(file.path || '').startsWith('public/img/cards/')) {
+            return json({ error: 'Card photos can only change with Replace or Remove Photo.' }, 400, origin, allowed)
+          }
           await putFile(env, file.path, file.contents, `${file.message} (Updated by ${updatedBy})`)
         }
         return json({ ok: true, url: result.commit?.html_url, updatedBy }, 200, origin, allowed)
@@ -344,9 +376,6 @@ export default {
         if (!member) return json({ error: 'Player not found.' }, 404, origin, allowed)
         const updatedBy = officer.globalName || officer.username
         if (payload.remove) {
-          const previous = String(member.cardPhoto || '')
-          const previousPath = previous.startsWith('/img/cards/') ? `public${previous.split('?')[0]}` : ''
-          if (previousPath) await deleteRepoFile(env, previousPath, `Remove card photo for ${pilotId} (Updated by ${updatedBy})`)
           delete member.cardPhoto
         } else {
           const bytes = decodeBase64(String(payload.imageBase64 || ''))
@@ -366,6 +395,28 @@ export default {
           `Update card photo for ${pilotId} (Updated by ${updatedBy})`,
         )
         return json({ ok: true, cardPhoto: member.cardPhoto || '', updatedBy }, 200, origin, allowed)
+      }
+
+      if (url.pathname === '/api/image-proxy' && request.method === 'GET') {
+        const target = url.searchParams.get('url') || ''
+        let parsed
+        try {
+          parsed = new URL(target)
+        } catch {
+          return json({ error: 'Bad image URL' }, 400, origin, allowed)
+        }
+        const host = parsed.hostname
+        const allowedHost = host === 'cdn.discordapp.com' || host === 'media.discordapp.net' || host === 'berzerkerplays.github.io'
+        if (parsed.protocol !== 'https:' || !allowedHost) return json({ error: 'Image host not allowed' }, 403, origin, allowed)
+        const upstream = await fetch(parsed.toString())
+        return new Response(upstream.body, {
+          status: upstream.status,
+          headers: {
+            'Content-Type': upstream.headers.get('Content-Type') || 'image/png',
+            'Cache-Control': 'public, max-age=300',
+            ...corsHeaders(origin, allowed),
+          },
+        })
       }
 
       if (url.pathname.startsWith('/api/discord-avatar/') && request.method === 'GET') {

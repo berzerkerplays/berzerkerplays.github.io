@@ -28,6 +28,23 @@ export interface BirthdayOnly extends Birthday {
   name: string
 }
 
+export type CalendarEventType = 'meeting' | 'officer' | 'livestream' | 'birthday' | 'season' | 'other'
+
+export interface CalendarEvent {
+  id: string
+  title: string
+  type: CalendarEventType
+  repeat: 'once' | 'weekly'
+  date?: string
+  weekdays?: number[]
+  time: string
+  timeZone?: string
+}
+
+export interface CalendarData {
+  events: CalendarEvent[]
+}
+
 export interface Member {
   id: string
   name: string
@@ -45,6 +62,8 @@ export interface Member {
   trophies: number
   thoriumContributed: number
   thoriumAdjustment?: number
+  thoriumCarryOver?: number
+  naughtyManual?: boolean
   inGameThorium?: number
   notes: string
   birthday?: Birthday
@@ -127,6 +146,7 @@ export interface TrackerData {
   season: SeasonSettings
   discordUserMap: Record<string, string>
   birthdaysOnly?: BirthdayOnly[]
+  calendar?: CalendarData
   formerMembers?: FormerMember[]
   pendingInvites?: Member[]
   changeLog?: ChangeLogEntry[]

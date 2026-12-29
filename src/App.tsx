@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AddMemberForm } from './components/AddMemberForm'
-import { BirthdaysPanel } from './components/BirthdaysPanel'
+import { CalendarPanel } from './components/CalendarPanel'
 import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
 import { HeaderSeasonChips, RosterSummary } from './components/KpiBar'
@@ -14,6 +14,7 @@ import { RosterTable } from './components/RosterTable'
 import { SeasonPanel } from './components/SeasonPanel'
 import { UpdateWizard } from './components/UpdateWizard'
 import { createBackendPublisher, fetchOfficerSession, loadWorkerUrl, type OfficerSession } from './lib/backendPublisher'
+import { attachKnownCardPhoto, preserveCardPhotos } from './lib/cardPhotos'
 import { cloneTracker, computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant, seasonEndWindowOpen } from './lib/calculations'
 import { buildDiscordPayload } from './lib/discordMessages'
 import { DRAFT_STORAGE_KEY } from './lib/github'
@@ -127,6 +128,14 @@ export default function App() {
   }, [computed, filter, data])
 
   const totals = rosterTotals(computed)
+  const selectedLive = useMemo(() => {
+    if (!selected || !data || !clock) return null
+    const rows = [
+      ...computeRoster(data.rosters.champions, data.season, clock),
+      ...computeRoster(data.rosters.academy, data.season, clock),
+    ]
+    return rows.find((member) => member.id === selected.id) ?? null
+  }, [selected, data, clock])
 
   function officerName() {
     return session.officer?.globalName || session.officer?.username || 'officer'
@@ -150,7 +159,7 @@ export default function App() {
     setBusy(true)
     setStatus('')
     try {
-      const stamped = appendChangeLog(cloneTracker(data), officerName(), 'publish', 'Saved the clan list')
+      const stamped = appendChangeLog(preserveCardPhotos(data, cloneTracker(data)), officerName(), 'publish', 'Saved the clan list')
       const extraFiles = []
       if (pendingArchive) {
         extraFiles.push({
@@ -361,15 +370,18 @@ export default function App() {
             onStatus={setStatus}
             onAdd={(member, roster) => {
               const next = cloneTracker(data)
-              next.rosters[roster].push(member)
-              commit(next)
+              next.rosters[roster].push(attachKnownCardPhoto(data, member))
+              commit(preserveCardPhotos(data, next))
               setPanel('')
             }}
             onApprovePending={(id, patch, roster) => {
               const next = restorePendingInvite(cloneTracker(data), id, roster, patch.joinDate || todayIso())
               const index = next.rosters[roster].findIndex((member) => member.id === id)
-              if (index >= 0) next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
-              commit(next)
+              if (index >= 0) {
+                const current = next.rosters[roster][index]
+                next.rosters[roster][index] = { ...current, ...patch, cardPhoto: current.cardPhoto || patch.cardPhoto }
+              }
+              commit(preserveCardPhotos(data, next))
               setPanel('')
             }}
             onDenyPending={(id) => {
@@ -450,7 +462,7 @@ export default function App() {
           </div>
 
           <Leaderboards members={computed} lookupMembers={lookupMembers} />
-          <BirthdaysPanel
+          <CalendarPanel
             data={data}
             officerMode={editing}
             onChangeBirthday={(memberId, birthday) => {
@@ -464,9 +476,17 @@ export default function App() {
               }
               commit(next)
             }}
-            onRemoveBirthdayOnly={(name) => {
+            onChangeBirthdayOnly={(name, birthday) => {
               const next = cloneTracker(data)
-              next.birthdaysOnly = (next.birthdaysOnly ?? []).filter((entry) => entry.name !== name)
+              const list = next.birthdaysOnly ?? []
+              next.birthdaysOnly = birthday
+                ? list.map((entry) => (entry.name === name ? { ...entry, ...birthday } : entry))
+                : list.filter((entry) => entry.name !== name)
+              commit(next)
+            }}
+            onChangeEvents={(events) => {
+              const next = cloneTracker(data)
+              next.calendar = { events }
               commit(next)
             }}
           />
@@ -518,9 +538,9 @@ export default function App() {
         Public clan tracker · no login · data from GitHub Pages
       </footer>
 
-      {selected && (
+      {selectedLive && (
         <PlayerCard
-          member={selected}
+          member={selectedLive}
           lookupMembers={lookupMembers}
           archives={archives}
           seasonTarget={data.season.seasonThoriumTarget}
@@ -528,7 +548,7 @@ export default function App() {
           onPhotoChange={(cardPhoto) => {
             const next = cloneTracker(data)
             for (const roster of ['champions', 'academy'] as const) {
-              const index = next.rosters[roster].findIndex((member) => member.id === selected.id)
+              const index = next.rosters[roster].findIndex((member) => member.id === selectedLive.id)
               if (index >= 0) {
                 if (cardPhoto) next.rosters[roster][index].cardPhoto = cardPhoto
                 else delete next.rosters[roster][index].cardPhoto
@@ -540,9 +560,10 @@ export default function App() {
           onSave={(patch) => {
             const next = cloneTracker(data)
             for (const roster of ['champions', 'academy'] as const) {
-              const index = next.rosters[roster].findIndex((member) => member.id === selected.id)
+              const index = next.rosters[roster].findIndex((member) => member.id === selectedLive.id)
               if (index >= 0) {
-                next.rosters[roster][index] = { ...next.rosters[roster][index], ...patch }
+                const current = next.rosters[roster][index]
+                next.rosters[roster][index] = { ...current, ...patch, cardPhoto: current.cardPhoto }
                 const member = next.rosters[roster][index]
                 if (member.discordName && member.discordUserId) next.discordUserMap[member.discordName] = member.discordUserId
               }
@@ -550,7 +571,7 @@ export default function App() {
             commit(next)
           }}
           onRemove={() => {
-            commit(retireMember(cloneTracker(data), selected.id, 'left'))
+            commit(retireMember(cloneTracker(data), selectedLive.id, 'left'))
             setSelected(null)
           }}
           onClose={() => setSelected(null)}

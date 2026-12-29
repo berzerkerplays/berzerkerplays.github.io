@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { altLabel, mainMember } from '../lib/alts'
-import { formatBirthday } from '../lib/birthdays'
+import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
 import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
 import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
+import { cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
 import { saveCardPhoto } from '../lib/cardPhoto'
 import { BirthdayField } from './BirthdayField'
 import { CardPhoto } from './CardPhoto'
@@ -22,12 +23,6 @@ interface Props {
   onClose: () => void
 }
 
-function statusLabel(tone: ComputedMember['thoriumTone']): string {
-  if (tone === 'green') return 'Season done'
-  if (tone === 'yellow') return 'On pace'
-  return 'Behind'
-}
-
 export function PlayerCard({
   member,
   lookupMembers,
@@ -43,9 +38,29 @@ export function PlayerCard({
   const altTag = altLabel(lookupMembers, member)
   const main = mainMember(lookupMembers, member)
   const [draft, setDraft] = useState<Member>(member)
+  const [editingCard, setEditingCard] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [photoStatus, setPhotoStatus] = useState('')
+  const [exportBusy, setExportBusy] = useState<'gif' | 'png' | ''>('')
+  const [exportStatus, setExportStatus] = useState('')
   const birthday = member.birthday ?? main?.birthday
+  const displayName = member.discordName || memberDisplayName(member)
+
+  async function downloadCard(kind: 'gif' | 'png') {
+    setExportBusy(kind)
+    setExportStatus('')
+    try {
+      const blob =
+        kind === 'gif'
+          ? await renderCardGif({ member, lookupMembers, archives, seasonTarget })
+          : await renderCardPng({ member, lookupMembers, archives, seasonTarget })
+      await saveOrShareFile(blob, cardFileName(displayName, kind))
+    } catch (error) {
+      setExportStatus(error instanceof Error ? error.message : 'Could not make the card file.')
+    } finally {
+      setExportBusy('')
+    }
+  }
 
   async function changePhoto(file?: File, remove = false) {
     setPhotoBusy(true)
@@ -62,24 +77,26 @@ export function PlayerCard({
   }
 
   return (
-    <Modal title={member.discordName || memberDisplayName(member)} onClose={onClose}>
-      <article className="player-card">
+    <Modal title={displayName} onClose={onClose} variant="card">
+      <article className={`player-card ${editingCard ? 'player-card-editing' : ''}`}>
         <div className="player-card-top">
           <img className="player-card-logo" src="/img/berzerker-logo.jpg" alt="BERZERKER" />
+          <div className="player-card-identity">
+            <h2 className="player-card-name">
+              <span>{displayName}</span>
+              {isBirthdayToday(birthday) ? <span className="birthday-today-badge">🥳🎂</span> : null}
+            </h2>
+            <p className="player-card-rank">{member.rank || 'Member'}</p>
+            {altTag ? <p className="player-card-alt">{altTag}</p> : null}
+          </div>
           <div className={`player-card-streak ${streak > 0 ? 'player-card-streak-on' : ''}`} title="Season Thorium streak">
             🔥 {streak}
           </div>
-          <div className="player-card-avatar">
-            <CardPhoto member={member} size={104} />
-          </div>
-          <p className="font-display text-xs tracking-[0.18em] text-amber-300">{member.rank || 'Member'}</p>
-          <h2 className="font-display text-2xl text-cyan-100">{member.discordName || memberDisplayName(member)}</h2>
-          {altTag ? <p className="text-sm text-amber-200">{altTag}</p> : null}
         </div>
 
-        {editRoster ? (
-          <div className="grid gap-3 p-4 sm:grid-cols-2">
-            <div className="flex flex-wrap gap-2 sm:col-span-2">
+        {editingCard ? (
+          <div className="player-card-edit">
+            <div className="flex flex-wrap gap-2">
               <label className="btn btn-gold">
                 {member.cardPhoto ? 'Replace photo' : 'Upload photo'}
                 <input
@@ -100,52 +117,85 @@ export function PlayerCard({
                 </button>
               ) : null}
             </div>
-            {photoStatus ? <p className="text-sm text-amber-200 sm:col-span-2">{photoStatus}</p> : null}
-            <label className="text-sm text-slate-300">
+            {photoStatus ? <p className="text-sm text-red-200">{photoStatus}</p> : null}
+            <label className="text-sm text-slate-200">
               Discord name
               <input className="mt-1 w-full" value={draft.discordName} onChange={(event) => setDraft({ ...draft, discordName: event.target.value })} />
             </label>
-            <label className="text-sm text-slate-300">
+            <label className="text-sm text-slate-200">
               Discord User ID
               <input className="mt-1 w-full" value={draft.discordUserId} onChange={(event) => setDraft({ ...draft, discordUserId: event.target.value })} />
             </label>
-            <label className="text-sm text-slate-300">
+            <label className="text-sm text-slate-200">
               Pilot ID
               <input className="mt-1 w-full" value={draft.pilotId} onChange={(event) => setDraft({ ...draft, pilotId: event.target.value })} />
             </label>
-            <label className="text-sm text-slate-300">
+            <label className="text-sm text-slate-200">
               Rank
               <input className="mt-1 w-full" value={draft.rank ?? ''} onChange={(event) => setDraft({ ...draft, rank: event.target.value })} />
             </label>
-            <label className="text-sm text-slate-300">
+            <label className="text-sm text-slate-200">
               Join date
               <input className="mt-1 w-full" type="date" value={draft.joinDate} onChange={(event) => setDraft({ ...draft, joinDate: event.target.value })} />
             </label>
             <BirthdayField value={draft.birthday} onChange={(birthdayValue) => setDraft({ ...draft, birthday: birthdayValue })} />
-            <label className="text-sm text-slate-300">
+            <label className="text-sm text-slate-200">
               Trophies
               <input className="mt-1 w-full" type="number" value={draft.trophies} onChange={(event) => setDraft({ ...draft, trophies: Number(event.target.value) })} />
             </label>
-            <label className="text-sm text-slate-300">
-              <span className="thorium-amount">Thorium <ThoriumIcon /></span>
+            <label className="text-sm text-slate-200">
+              <span className="thorium-amount"><ThoriumIcon /> Thorium</span>
               <input className="mt-1 w-full" type="number" value={draft.thoriumContributed} onChange={(event) => setDraft({ ...draft, thoriumContributed: Number(event.target.value) })} />
             </label>
-            <label className="text-sm text-slate-300 sm:col-span-2">
+            <label className="text-sm text-slate-200">
+              Carry-over from last season
+              <input
+                className="mt-1 w-full"
+                type="number"
+                min={0}
+                step={50}
+                value={draft.thoriumCarryOver ?? 0}
+                onChange={(event) => setDraft({ ...draft, thoriumCarryOver: Math.max(0, Number(event.target.value) || 0) })}
+              />
+            </label>
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={() => setDraft({ ...draft, thoriumCarryOver: 0 })}
+            >
+              Clear carry-over
+            </button>
+            <label className="flex items-center gap-2 text-sm text-slate-200">
+              <input
+                type="checkbox"
+                checked={Boolean(draft.naughtyManual)}
+                onChange={(event) => setDraft({ ...draft, naughtyManual: event.target.checked })}
+              />
+              Misconduct on Naughty List
+            </label>
+            <label className="text-sm text-slate-200">
               Notes
               <input className="mt-1 w-full" value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} />
             </label>
-            <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 className="btn btn-cyan"
                 type="button"
                 onClick={() => {
-                  onSave?.({ ...draft, name: draft.name.trim() || draft.discordName.trim() })
-                  onClose()
+                  onSave?.({ ...draft, name: draft.name.trim() || draft.discordName.trim(), cardPhoto: member.cardPhoto })
+                  setEditingCard(false)
                 }}
               >
                 Save
               </button>
-              <button className="btn btn-ghost" type="button" onClick={onClose}>
+              <button
+                className="btn btn-ghost"
+                type="button"
+                onClick={() => {
+                  setDraft(member)
+                  setEditingCard(false)
+                }}
+              >
                 Cancel
               </button>
               <button
@@ -161,14 +211,29 @@ export function PlayerCard({
           </div>
         ) : (
           <>
+            <div className="player-card-window">
+              <div className="player-card-shafts" aria-hidden="true" />
+              <div className="player-card-bloom" aria-hidden="true" />
+              <div className="player-card-photo">
+                <CardPhoto member={member} fill />
+              </div>
+              <div className="player-card-platform" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+            </div>
+
             <dl className="player-card-stats">
               <div className="player-card-stat">
-                <dt>Pilot ID</dt>
-                <dd className="font-mono-num">{member.pilotId || 'none'}</dd>
+                <dt>Trophies</dt>
+                <dd className="font-mono-num">🏆 {formatNumber(member.trophies)}</dd>
               </div>
               <div className="player-card-stat">
-                <dt>Join date</dt>
-                <dd className="font-mono-num">{formatJoinDate(member.joinDate)}</dd>
+                <dt>Thorium</dt>
+                <dd className={`thorium-amount font-mono-num tone-${member.thoriumTone}`}>
+                  <ThoriumIcon /> {formatNumber(member.thoriumContributed)}
+                </dd>
               </div>
               <div className="player-card-stat">
                 <dt>Days in clan</dt>
@@ -177,34 +242,53 @@ export function PlayerCard({
                 </dd>
               </div>
               <div className="player-card-stat">
+                <dt>Join date</dt>
+                <dd className="font-mono-num">{formatJoinDate(member.joinDate)}</dd>
+              </div>
+              <div className="player-card-stat">
                 <dt>Birthday</dt>
                 <dd>
                   {birthday
-                    ? `${formatBirthday(birthday)}${member.birthday?.unconfirmed ? ' (confirm date)' : ''}`
+                    ? `🎂 ${formatBirthday(birthday)}${member.birthday?.unconfirmed ? ' (confirm date)' : ''}`
                     : 'none'}
                 </dd>
               </div>
               <div className="player-card-stat">
-                <dt>Trophies</dt>
-                <dd className="font-mono-num">{formatNumber(member.trophies)} 🏆</dd>
-              </div>
-              <div className="player-card-stat">
-                <dt>Thorium</dt>
-                <dd className={`thorium-amount font-mono-num tone-${member.thoriumTone}`}>
-                  {formatNumber(member.thoriumContributed)} <ThoriumIcon />
-                </dd>
-                <p className={`text-xs uppercase tracking-[0.08em] tone-${member.thoriumTone}`}>{statusLabel(member.thoriumTone)}</p>
-              </div>
-              <div className="player-card-stat" style={{ gridColumn: '1 / -1' }}>
-                <dt>Notes</dt>
-                <dd>{member.notes || 'none'}</dd>
+                <dt>Pilot ID</dt>
+                <dd className="font-mono-num">{member.pilotId || 'none'}</dd>
               </div>
             </dl>
-            <div className="px-4 pb-4">
-              <button className="btn btn-ghost w-full" type="button" onClick={onClose}>
-                Close
+            {(member.thoriumCarryOver ?? 0) > 0 ? (
+              <p className="player-card-carry">Owes {formatNumber(member.thoriumCarryOver ?? 0)} from last season</p>
+            ) : null}
+            <p className="player-card-flavor">{member.notes || 'No notes yet.'}</p>
+            <div className="player-card-downloads">
+              <button className="btn player-card-download" type="button" disabled={Boolean(exportBusy)} onClick={() => void downloadCard('gif')}>
+                ⬇ Download GIF
+              </button>
+              <button className="btn btn-ghost" type="button" disabled={Boolean(exportBusy)} onClick={() => void downloadCard('png')}>
+                Download PNG
               </button>
             </div>
+            {exportBusy ? (
+              <p className="player-card-spinner">
+                <span className="player-card-spin" aria-hidden="true" />
+                {exportBusy === 'gif' ? 'Making your GIF...' : 'Making your PNG...'}
+              </p>
+            ) : null}
+            {exportStatus ? <p className="player-card-export-status">{exportStatus}</p> : null}
+            {editRoster ? (
+              <button
+                className="btn player-card-edit-btn"
+                type="button"
+                onClick={() => {
+                  setDraft(member)
+                  setEditingCard(true)
+                }}
+              >
+                Edit
+              </button>
+            ) : null}
           </>
         )}
       </article>

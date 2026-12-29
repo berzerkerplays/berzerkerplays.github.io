@@ -1,4 +1,5 @@
-import { computeRoster, defaultSeasonEnd, seasonClock, topBy, withDerivedDailyRates } from './calculations'
+import { preserveCardPhotos } from './cardPhotos'
+import { ceilThorium, computeRoster, defaultSeasonEnd, memberThoriumRequirement, seasonClock, topBy, withDerivedDailyRates } from './calculations'
 import type { SeasonArchive, SeasonArchiveMember, TrackerData } from './types'
 
 function toArchiveMember(
@@ -68,23 +69,26 @@ export function resetSeasonStats(data: TrackerData, nextStart: string): TrackerD
   next.season = withDerivedDailyRates(next.season)
   next.seasonId = nextStart.slice(0, 7)
   const resetMember = (member: (typeof next.rosters.champions)[number]) => {
-    const carryover = Math.max(0, member.thoriumContributed - data.season.seasonThoriumTarget)
+    const requirement = memberThoriumRequirement(data.season, member.thoriumCarryOver ?? 0)
+    const excess = Math.max(0, member.thoriumContributed - requirement)
+    const shortfall = ceilThorium(Math.max(0, requirement - member.thoriumContributed))
     const green =
       member.trophies >= data.season.seasonTrophyTarget &&
-      member.thoriumContributed >= data.season.seasonThoriumTarget
+      member.thoriumContributed >= requirement
     return {
       ...member,
       trophies: 0,
       inGameThorium: 0,
-      thoriumAdjustment: carryover,
-      thoriumContributed: carryover,
+      thoriumAdjustment: excess,
+      thoriumContributed: excess,
+      thoriumCarryOver: shortfall,
       consecutiveGreenSeasons: green ? (member.consecutiveGreenSeasons ?? 0) + 1 : 0,
     }
   }
   next.rosters.champions = next.rosters.champions.map(resetMember)
   next.rosters.academy = next.rosters.academy.map(resetMember)
   next.updatedAt = new Date().toISOString()
-  return next
+  return preserveCardPhotos(data, next)
 }
 
 export function buildSeasonRecap(archive: SeasonArchive, siteUrl: string): string {

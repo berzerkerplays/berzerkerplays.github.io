@@ -34,7 +34,14 @@ export function parseBirthdayInput(value: string): Birthday | null {
 
 export function isBirthdayToday(birthday: Birthday | undefined, now = new Date()): boolean {
   if (!birthday) return false
-  return birthday.month === now.getMonth() + 1 && birthday.day === now.getDate()
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(now)
+  const month = Number(parts.find((part) => part.type === 'month')?.value)
+  const day = Number(parts.find((part) => part.type === 'day')?.value)
+  return birthday.month === month && birthday.day === day
 }
 
 export interface BirthdayListItem {

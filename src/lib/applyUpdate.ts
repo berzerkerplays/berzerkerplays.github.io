@@ -1,3 +1,4 @@
+import { attachKnownCardPhoto, preserveCardPhotos } from './cardPhotos'
 import { cloneTracker, emptyMember, newMemberId, todayIso } from './calculations'
 import { findBirthdayOnlyIndex, matchMember, normalizeName } from './matching'
 import { applyInGameThorium, applyThoriumAdjustment } from './thorium'
@@ -138,7 +139,7 @@ export function applyTrackerUpdate(source: TrackerData, update: TrackerUpdate): 
       },
       entry,
     )
-    data.rosters[roster].push(member)
+    data.rosters[roster].push(attachKnownCardPhoto(source, member))
     diff.push({ action: 'add', roster, name: member.name, detail: describeMember(member) })
   }
 
@@ -174,7 +175,7 @@ export function applyTrackerUpdate(source: TrackerData, update: TrackerUpdate): 
   }
 
   data.updatedAt = new Date().toISOString()
-  return { data, diff }
+  return { data: preserveCardPhotos(source, data), diff }
 }
 
 export function validateUpdate(update: TrackerUpdate): void {

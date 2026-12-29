@@ -21,16 +21,16 @@ export function ClanHistory({ archives }: Props) {
             <div>
               <p className="text-xs uppercase tracking-[0.14em] text-amber-200">Top Trophies</p>
               {archive.topTrophies.map((member) => (
-                <p key={member.id}>{member.name} · {formatNumber(member.trophies)}</p>
+                <p key={member.id}>{member.name} · 🏆 {formatNumber(member.trophies)}</p>
               ))}
             </div>
             <div>
               <p className="thorium-amount text-xs uppercase tracking-[0.14em] text-cyan-200">
-                Thorium Legends <ThoriumIcon />
+                <ThoriumIcon /> Thorium Legends
               </p>
               {(archive.topGivers ?? archive.topThorium).map((member) => (
                 <p key={member.id} className="thorium-amount">
-                  {member.name} · {formatNumber(member.thoriumContributed)} <ThoriumIcon />
+                  {member.name} · <ThoriumIcon /> {formatNumber(member.thoriumContributed)}
                 </p>
               ))}
             </div>

@@ -1,3 +1,4 @@
+import { preserveCardPhotos } from './cardPhotos'
 import { cloneTracker, todayIso } from './calculations'
 import { matchMember, normalizeName } from './matching'
 import { findPendingProspect, restorePendingInvite } from './members'
@@ -106,5 +107,5 @@ export function applyReviewRows(data: TrackerData, rows: ReviewRow[], reorder: b
   }
 
   next.updatedAt = new Date().toISOString()
-  return next
+  return preserveCardPhotos(data, next)
 }
