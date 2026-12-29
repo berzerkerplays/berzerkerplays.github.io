@@ -1,40 +1,5 @@
 import { formatNumber } from '../lib/calculations'
-import type { SeasonClock, SeasonSettings } from '../lib/types'
 import { ThoriumIcon } from './ThoriumIcon'
-
-function formatStarted(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number)
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(year, month - 1, day)),
-  )
-}
-
-function TargetChip({ label, trophies, thorium }: { label: string; trophies: string | number; thorium: string | number }) {
-  return (
-    <span className="header-chip">
-      <span className="header-chip-label">{label}</span>
-      <span>🏆 {trophies}</span>
-      <span className="thorium-amount">
-        <ThoriumIcon /> {thorium}
-      </span>
-    </span>
-  )
-}
-
-export function HeaderSeasonChips({ season, clock }: { season: SeasonSettings; clock: SeasonClock }) {
-  return (
-    <div className="header-chips">
-      <span className="header-chip">Started {formatStarted(season.seasonStart)}</span>
-      <TargetChip label="Daily" trophies={season.trophiesPerDay} thorium={season.thoriumPerDay} />
-      <TargetChip label="Today" trophies={formatNumber(clock.todayTrophyTarget)} thorium={formatNumber(clock.todayThoriumTarget)} />
-      <TargetChip
-        label="Season"
-        trophies={formatNumber(season.seasonTrophyTarget)}
-        thorium={formatNumber(season.seasonThoriumTarget)}
-      />
-    </div>
-  )
-}
 
 export function RosterSummary({
   rosterCount,

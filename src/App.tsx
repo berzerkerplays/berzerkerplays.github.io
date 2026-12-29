@@ -3,7 +3,7 @@ import { AddMemberForm } from './components/AddMemberForm'
 import { CalendarPanel } from './components/CalendarPanel'
 import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
-import { HeaderSeasonChips, RosterSummary } from './components/KpiBar'
+import { RosterSummary } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
 import { Modal } from './components/Modal'
 import { OfficerBar } from './components/OfficerBar'
@@ -285,7 +285,6 @@ export default function App() {
             {formatSeasonEndPt(resolvedSeasonEnd(data.season))}
             {usingDraft ? ' · not saved yet' : ''}
           </p>
-          <HeaderSeasonChips season={data.season} clock={clock} />
         </div>
         <div className="flex flex-col items-end gap-2">
           <ClanHub data={data} />
@@ -515,20 +514,22 @@ export default function App() {
 
           <PendingInvites members={data.pendingInvites ?? []} />
 
-          <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
-
-          <RosterTable
-            members={visible}
-            lookupMembers={lookupMembers}
-            seasonThoriumTarget={data.season.seasonThoriumTarget}
-            archives={archives}
-            emptyMessage={
-              rosterKey === 'academy' && data.rosters.academy.length === 0
-                ? 'CHOZEN ACADEMY is ready for overflow members.'
-                : 'No members match this view.'
-            }
-            onOpen={setSelected}
-          />
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl tracking-[0.16em] text-cyan-200 md:text-3xl">THE CHOZEN LINEUP</h2>
+            <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
+            <RosterTable
+              members={visible}
+              lookupMembers={lookupMembers}
+              seasonThoriumTarget={data.season.seasonThoriumTarget}
+              archives={archives}
+              emptyMessage={
+                rosterKey === 'academy' && data.rosters.academy.length === 0
+                  ? 'CHOZEN ACADEMY is ready for overflow members.'
+                  : 'No members match this view.'
+              }
+              onOpen={setSelected}
+            />
+          </section>
         </>
       )}
 

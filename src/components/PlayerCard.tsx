@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { altLabel, mainMember } from '../lib/alts'
-import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
-import { formatJoinDate, formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
+import { isBirthdayToday } from '../lib/birthdays'
+import { formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
+import { cardBirthdayText, cardHeaderName, cardIngameName, cardNumber } from '../lib/cardLayout'
 import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
-import { cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
+import { beginCardFileExport, cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
 import { saveCardPhoto } from '../lib/cardPhoto'
 import { BirthdayField } from './BirthdayField'
 import { CardPhoto } from './CardPhoto'
@@ -21,6 +22,63 @@ interface Props {
   onPhotoChange?: (cardPhoto: string) => void
   onRemove?: () => void
   onClose: () => void
+}
+
+function CardHeader({
+  member,
+  birthdayToday,
+  streak,
+  altTag,
+}: {
+  member: ComputedMember
+  birthdayToday: boolean
+  streak: number
+  altTag: string | null
+}) {
+  return (
+    <div className="player-card-top">
+      <div className="player-card-identity">
+        <h2 className="player-card-name">
+          <span>{cardHeaderName(member)}</span>
+          {birthdayToday ? <span className="birthday-today-badge">🥳🎂</span> : null}
+        </h2>
+        <p className="player-card-rank">{member.rank || 'Member'}</p>
+        {altTag ? <p className="player-card-alt">{altTag}</p> : null}
+      </div>
+      <div className={`player-card-streak ${streak > 0 ? 'player-card-streak-on' : ''}`} title="Season Thorium streak">
+        🔥 {streak}
+      </div>
+      <img className="player-card-logo" src="/img/berzerker-logo.jpg" alt="BERZERKER" />
+    </div>
+  )
+}
+
+function CardPhotoWindow({ member }: { member: ComputedMember }) {
+  return (
+    <div className="player-card-window">
+      <div className="player-card-floor" aria-hidden="true">
+        <span />
+        <span />
+      </div>
+      <div className="player-card-floor-glow" aria-hidden="true" />
+      <div className="player-card-photo">
+        <CardPhoto member={member} fill />
+      </div>
+    </div>
+  )
+}
+
+function CardFooter({ member }: { member: ComputedMember }) {
+  return (
+    <div className="player-card-footer">
+      <img className="player-card-footer-logo" src="/img/berzerker-logo.jpg" alt="" />
+      <div className="player-card-footer-id">
+        <p className="player-card-footer-name">[BERZ] {cardIngameName(member)}</p>
+        <p className="player-card-footer-pilot">Pilot ID {member.pilotId || 'none'}</p>
+      </div>
+      <p className="player-card-footer-number">{cardNumber(member.order)}</p>
+    </div>
+  )
 }
 
 export function PlayerCard({
@@ -47,6 +105,7 @@ export function PlayerCard({
   const displayName = member.discordName || memberDisplayName(member)
 
   async function downloadCard(kind: 'gif' | 'png') {
+    const exportTarget = beginCardFileExport()
     setExportBusy(kind)
     setExportStatus('')
     try {
@@ -54,8 +113,10 @@ export function PlayerCard({
         kind === 'gif'
           ? await renderCardGif({ member, lookupMembers, archives, seasonTarget })
           : await renderCardPng({ member, lookupMembers, archives, seasonTarget })
-      await saveOrShareFile(blob, cardFileName(displayName, kind))
+      const saved = await saveOrShareFile(blob, cardFileName(displayName, kind), exportTarget)
+      if (saved === 'opened') setExportStatus(kind === 'gif' ? 'GIF opened in a new tab.' : 'PNG opened in a new tab.')
     } catch (error) {
+      exportTarget?.close()
       setExportStatus(error instanceof Error ? error.message : 'Could not make the card file.')
     } finally {
       setExportBusy('')
@@ -79,20 +140,8 @@ export function PlayerCard({
   return (
     <Modal title={displayName} onClose={onClose} variant="card">
       <article className={`player-card ${editingCard ? 'player-card-editing' : ''}`}>
-        <div className="player-card-top">
-          <img className="player-card-logo" src="/img/berzerker-logo.jpg" alt="BERZERKER" />
-          <div className="player-card-identity">
-            <h2 className="player-card-name">
-              <span>{displayName}</span>
-              {isBirthdayToday(birthday) ? <span className="birthday-today-badge">🥳🎂</span> : null}
-            </h2>
-            <p className="player-card-rank">{member.rank || 'Member'}</p>
-            {altTag ? <p className="player-card-alt">{altTag}</p> : null}
-          </div>
-          <div className={`player-card-streak ${streak > 0 ? 'player-card-streak-on' : ''}`} title="Season Thorium streak">
-            🔥 {streak}
-          </div>
-        </div>
+        <CardHeader member={member} birthdayToday={isBirthdayToday(birthday)} streak={streak} altTag={altTag} />
+        <CardPhotoWindow member={member} />
 
         {editingCard ? (
           <div className="player-card-edit">
@@ -211,24 +260,7 @@ export function PlayerCard({
           </div>
         ) : (
           <>
-            <div className="player-card-window">
-              <div className="player-card-shafts" aria-hidden="true" />
-              <div className="player-card-bloom" aria-hidden="true" />
-              <div className="player-card-photo">
-                <CardPhoto member={member} fill />
-              </div>
-              <div className="player-card-platform" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-            </div>
-
             <dl className="player-card-stats">
-              <div className="player-card-stat">
-                <dt>Trophies</dt>
-                <dd className="font-mono-num">🏆 {formatNumber(member.trophies)}</dd>
-              </div>
               <div className="player-card-stat">
                 <dt>Thorium</dt>
                 <dd className={`thorium-amount font-mono-num tone-${member.thoriumTone}`}>
@@ -236,32 +268,43 @@ export function PlayerCard({
                 </dd>
               </div>
               <div className="player-card-stat">
-                <dt>Days in clan</dt>
-                <dd title={TENURE_LEGEND}>
-                  {member.daysInClan} {member.tenureBadge}
+                <dt>Trophies</dt>
+                <dd className="font-mono-num">🏆 {formatNumber(member.trophies)}</dd>
+              </div>
+              <div className="player-card-stat">
+                <dt>Days in Clan</dt>
+                <dd className="font-mono-num" title={TENURE_LEGEND}>
+                  {member.tenureBadge} {member.daysInClan}
                 </dd>
-              </div>
-              <div className="player-card-stat">
-                <dt>Join date</dt>
-                <dd className="font-mono-num">{formatJoinDate(member.joinDate)}</dd>
-              </div>
-              <div className="player-card-stat">
-                <dt>Birthday</dt>
-                <dd>
-                  {birthday
-                    ? `🎂 ${formatBirthday(birthday)}${member.birthday?.unconfirmed ? ' (confirm date)' : ''}`
-                    : 'none'}
-                </dd>
-              </div>
-              <div className="player-card-stat">
-                <dt>Pilot ID</dt>
-                <dd className="font-mono-num">{member.pilotId || 'none'}</dd>
               </div>
             </dl>
-            {(member.thoriumCarryOver ?? 0) > 0 ? (
-              <p className="player-card-carry">Owes {formatNumber(member.thoriumCarryOver ?? 0)} from last season</p>
-            ) : null}
-            <p className="player-card-flavor">{member.notes || 'No notes yet.'}</p>
+
+            <div className="player-card-ability">
+              <p>
+                <span>STREAK:</span> 🔥 {streak} {streak === 1 ? 'season' : 'seasons'} hitting the thorium minimum
+              </p>
+              <p>
+                <span>BIRTHDAY:</span> {cardBirthdayText(birthday)}
+                {birthday?.unconfirmed ? ' (confirm date)' : ''}
+              </p>
+              {member.notes ? (
+                <p>
+                  <span>NOTES:</span> {member.notes}
+                </p>
+              ) : null}
+              {(member.thoriumCarryOver ?? 0) > 0 ? (
+                <p>
+                  <span>OWES:</span> {formatNumber(member.thoriumCarryOver ?? 0)} from last season
+                </p>
+              ) : null}
+            </div>
+          </>
+        )}
+
+        <CardFooter member={member} />
+
+        {editingCard ? null : (
+          <>
             <div className="player-card-downloads">
               <button className="btn player-card-download" type="button" disabled={Boolean(exportBusy)} onClick={() => void downloadCard('gif')}>
                 ⬇ Download GIF

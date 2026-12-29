@@ -8,6 +8,8 @@ const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as 
 describe('birthday seed', () => {
   it('attaches roster birthdays and keeps off-roster names in birthdaysOnly', () => {
     const all = collectBirthdays(tracker)
+    expect(tracker.rosters.champions.find((member) => member.pilotId === '1PNBLE')?.birthday).toEqual({ month: 7, day: 7 })
+    expect(tracker.rosters.champions.find((member) => member.pilotId === 'G348XD')?.birthday).toEqual({ month: 7, day: 7 })
     expect(all.find((item) => item.name === 'Doge_Jab')?.birthday).toEqual({ month: 12, day: 8 })
     expect(all.find((item) => item.name === 'VALCOR 2.0')?.birthday).toMatchObject({ month: 5, day: 15 })
     expect(all.find((item) => item.name === 'Aspectros')?.birthday).toMatchObject({ month: 1, day: 13 })
