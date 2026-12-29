@@ -1,3 +1,4 @@
+import { isExemptFromOwed } from './status'
 import type {
   ComputedMember,
   Member,
@@ -84,7 +85,7 @@ export function computeMember(
   const owed = thoriumOwed(daysInClan, member.thoriumContributed, season, clock)
   const tTone = trophyTone(member.trophies, rowTrophyTarget)
   const hTone = thoriumTone(member.thoriumContributed, rowThoriumTarget, owed)
-  const lowContributor = owed >= 50
+  const lowContributor = owed >= 50 && !isExemptFromOwed(member, clock.todayIso)
   return {
     ...member,
     order,
@@ -128,7 +129,7 @@ export function topBy(
 }
 
 export function lowContributors(members: ComputedMember[]): ComputedMember[] {
-  return members.filter((member) => member.thoriumOwed >= 50)
+  return members.filter((member) => member.lowContributor)
 }
 
 export function rosterTotals(members: ComputedMember[]) {

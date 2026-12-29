@@ -1,14 +1,17 @@
+import { computeRoster, seasonClock } from './calculations'
+import { normalizeMemberStatus } from './status'
 import type { Member, RosterKey, TrackerData } from './types'
 
 const CSV_HEADERS = [
   'roster',
-  'name',
-  'pilotId',
   'discordName',
+  'pilotId',
+  'name',
   'discordUserId',
   'joinDate',
   'trophies',
   'thoriumContributed',
+  'thoriumOwed',
   'thoriumAdjustment',
   'inGameThorium',
   'notes',
@@ -36,18 +39,21 @@ export function downloadFile(filename: string, contents: string, mime: string) {
 
 export function trackerToCsv(data: TrackerData): string {
   const rows = [CSV_HEADERS.join(',')]
+  const clock = seasonClock(data.season)
   ;(['champions', 'academy'] as RosterKey[]).forEach((roster) => {
-    data.rosters[roster].forEach((member) => {
+    const computed = computeRoster(data.rosters[roster], data.season, clock)
+    computed.forEach((member) => {
       rows.push(
         [
           roster,
-          member.name,
-          member.pilotId,
           member.discordName,
+          member.pilotId,
+          member.name,
           member.discordUserId,
           member.joinDate,
           member.trophies,
           member.thoriumContributed,
+          member.thoriumOwed,
           member.thoriumAdjustment,
           member.inGameThorium,
           member.notes,
@@ -135,9 +141,13 @@ export function csvToRosters(text: string): TrackerData['rosters'] {
 
 export function parseTrackerJson(text: string): TrackerData {
   const parsed = JSON.parse(text) as TrackerData
-  if (!parsed?.season || !parsed?.rosters?.champions || !parsed?.rosters?.academy) {
+  if (!parsed?.season || !parsed?.rosters?.champions) {
     throw new Error('JSON is missing season or roster data')
   }
+  if (!parsed.rosters.academy) parsed.rosters.academy = []
   if (!parsed.discordUserMap) parsed.discordUserMap = {}
+  if (!parsed.birthdaysOnly) parsed.birthdaysOnly = []
+  parsed.rosters.champions = parsed.rosters.champions.map((member) => normalizeMemberStatus(member))
+  parsed.rosters.academy = parsed.rosters.academy.map((member) => normalizeMemberStatus(member))
   return parsed
 }

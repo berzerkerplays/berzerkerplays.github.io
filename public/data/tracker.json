@@ -1,6 +1,6 @@
 {
-  "clanName": "BERZ GANG",
-  "clanTag": "CHOZEN CLAN",
+  "clanName": "CHOZEN",
+  "clanTag": "CHOZEN",
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
@@ -155,7 +155,10 @@
         "joinDate": "2024-05-24",
         "trophies": 0,
         "thoriumContributed": 4500,
-        "notes": ""
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "berzerkerplaysbr",
@@ -166,18 +169,28 @@
         "joinDate": "2025-09-16",
         "trophies": 3270,
         "thoriumContributed": 7000,
-        "notes": ""
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "d-k-m-tt",
-        "name": "DΛГK ◎ MΛTTΞГ",
+        "name": "D\u039b\u0413K \u25ce M\u039bTT\u039e\u0413",
         "pilotId": "",
         "discordName": "darkmatter08",
         "discordUserId": "950514520248418304",
         "joinDate": "2024-05-24",
         "trophies": 3084,
         "thoriumContributed": 12000,
-        "notes": ""
+        "notes": "",
+        "birthday": {
+          "month": 1,
+          "day": 15
+        },
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "epsilon",
@@ -190,7 +203,14 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 900,
-        "inGameThorium": 3600
+        "inGameThorium": 3600,
+        "aliases": [
+          "\u039eP V\u03a6\u0418 D\u03a6\u03a6M",
+          "EP Von Doom"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "mordingi",
@@ -201,7 +221,10 @@
         "joinDate": "2026-04-05",
         "trophies": 128,
         "thoriumContributed": 4500,
-        "notes": ""
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "aspectros",
@@ -214,7 +237,17 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 950,
-        "inGameThorium": 3550
+        "inGameThorium": 3550,
+        "aliases": [
+          "Aspectoes"
+        ],
+        "birthday": {
+          "month": 1,
+          "day": 13
+        },
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "trash",
@@ -225,7 +258,13 @@
         "joinDate": "2024-07-08",
         "trophies": 11048,
         "thoriumContributed": 7900,
-        "notes": ""
+        "notes": "",
+        "aliases": [
+          "Victor Von Doom"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "valcor-2-0",
@@ -236,7 +275,13 @@
         "joinDate": "2024-08-18",
         "trophies": 12180,
         "thoriumContributed": 5000,
-        "notes": ""
+        "notes": "",
+        "aliases": [
+          "Valcor Von Doom"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "kichi",
@@ -247,7 +292,10 @@
         "joinDate": "2025-07-06",
         "trophies": 4124,
         "thoriumContributed": 5200,
-        "notes": ""
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "legolover",
@@ -260,7 +308,13 @@
         "thoriumContributed": 4600,
         "notes": "-4500",
         "thoriumAdjustment": -3500,
-        "inGameThorium": 8100
+        "inGameThorium": 8100,
+        "aliases": [
+          "Lego Von Doom"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "that-squirrel",
@@ -273,7 +327,13 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 3500
+        "inGameThorium": 3500,
+        "aliases": [
+          "That Nutcracker"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "unkn0wn_us3r",
@@ -286,7 +346,15 @@
         "thoriumContributed": 4100,
         "notes": "-1600",
         "thoriumAdjustment": -600,
-        "inGameThorium": 4700
+        "inGameThorium": 4700,
+        "birthday": {
+          "month": 12,
+          "day": 23,
+          "unconfirmed": true
+        },
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "lonely-reaper",
@@ -297,7 +365,13 @@
         "joinDate": "2026-08-20",
         "trophies": 4692,
         "thoriumContributed": 9000,
-        "notes": ""
+        "notes": "",
+        "aliases": [
+          "Lonely Reaper"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "destroyer2373",
@@ -310,7 +384,14 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 100,
-        "inGameThorium": 4400
+        "inGameThorium": 4400,
+        "birthday": {
+          "month": 12,
+          "day": 28
+        },
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "mr-macaroni",
@@ -323,7 +404,13 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 3500
+        "inGameThorium": 3500,
+        "aliases": [
+          "Mr. MACARONI"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "facility-op",
@@ -334,7 +421,13 @@
         "joinDate": "2025-07-19",
         "trophies": 2680,
         "thoriumContributed": 4500,
-        "notes": ""
+        "notes": "",
+        "aliases": [
+          "Facility_Op"
+        ],
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "doge_jab",
@@ -347,7 +440,16 @@
         "thoriumContributed": 4150,
         "notes": "",
         "thoriumAdjustment": -1050,
-        "inGameThorium": 5200
+        "inGameThorium": 5200,
+        "birthday": {
+          "month": 12,
+          "day": 1,
+          "unconfirmed": true,
+          "note": "early Dec"
+        },
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "pilot-69l183",
@@ -360,7 +462,10 @@
         "thoriumContributed": 5550,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 4550
+        "inGameThorium": 4550,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "skullcrusher",
@@ -373,7 +478,10 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 500,
-        "inGameThorium": 4000
+        "inGameThorium": 4000,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "flawless-radiant",
@@ -386,7 +494,10 @@
         "thoriumContributed": 5500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 4500
+        "inGameThorium": 4500,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "fenex",
@@ -397,7 +508,10 @@
         "joinDate": "2026-10-29",
         "trophies": 1892,
         "thoriumContributed": 4500,
-        "notes": ""
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "some1",
@@ -410,7 +524,10 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 400,
-        "inGameThorium": 4100
+        "inGameThorium": 4100,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "k-o-m-a",
@@ -423,7 +540,10 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 3500
+        "inGameThorium": 3500,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "demeter",
@@ -434,7 +554,10 @@
         "joinDate": "2026-12-26",
         "trophies": -156,
         "thoriumContributed": 0,
-        "notes": "Temp add by EPSILON (UT87E4), pending Discord"
+        "notes": "Temp add by EPSILON (UT87E4), pending Discord",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "theking11",
@@ -447,7 +570,10 @@
         "thoriumContributed": 1000,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 0
+        "inGameThorium": 0,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "darkbot",
@@ -460,7 +586,14 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 3500
+        "inGameThorium": 3500,
+        "birthday": {
+          "month": 1,
+          "day": 1
+        },
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "kobeymew",
@@ -473,7 +606,10 @@
         "thoriumContributed": 3900,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 2900
+        "inGameThorium": 2900,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "infinity9069",
@@ -486,7 +622,10 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 3500
+        "inGameThorium": 3500,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "revived",
@@ -499,7 +638,14 @@
         "thoriumContributed": 4500,
         "notes": "-500 from Last Season, Clear",
         "thoriumAdjustment": 500,
-        "inGameThorium": 4000
+        "inGameThorium": 4000,
+        "birthday": {
+          "month": 1,
+          "day": 8
+        },
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "aytugs",
@@ -512,7 +658,10 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 950,
-        "inGameThorium": 3550
+        "inGameThorium": 3550,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "ytfallenk1ng",
@@ -523,7 +672,10 @@
         "joinDate": "2026-10-28",
         "trophies": 730,
         "thoriumContributed": 5800,
-        "notes": ""
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "rudeltaktik",
@@ -536,7 +688,10 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 3500
+        "inGameThorium": 3500,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "i-will-conquire",
@@ -549,7 +704,10 @@
         "thoriumContributed": 4500,
         "notes": "",
         "thoriumAdjustment": 1000,
-        "inGameThorium": 3500
+        "inGameThorium": 3500,
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       },
       {
         "id": "phoenix",
@@ -560,9 +718,51 @@
         "joinDate": "2026-12-28",
         "trophies": 0,
         "thoriumContributed": 0,
-        "notes": ""
+        "notes": "",
+        "status": "Active",
+        "rank": "Member",
+        "consecutiveGreenSeasons": 0
       }
     ],
     "academy": []
-  }
+  },
+  "birthdaysOnly": [
+    {
+      "name": "Captain Cone",
+      "month": 12,
+      "day": 4
+    },
+    {
+      "name": "ARDEX",
+      "month": 12,
+      "day": 22
+    },
+    {
+      "name": "SInIsterAdamYT",
+      "month": 12,
+      "day": 28
+    },
+    {
+      "name": "Alex the Top Gamer",
+      "month": 1,
+      "day": 8
+    }
+  ],
+  "discordInvite": "",
+  "youtubeUrl": "https://youtube.com/@berzerkerplayswr",
+  "seasonId": "2026-11",
+  "promotionCriteria": {
+    "minDaysInClan": 30,
+    "requireSeasonThoriumGoal": true,
+    "requireSeasonTrophyGoal": true,
+    "consecutiveGreenSeasons": 1
+  },
+  "prestigeTiers": {
+    "done": 100,
+    "bronze": 125,
+    "silver": 150,
+    "gold": 200,
+    "diamond": 300
+  },
+  "clanRules": "# CHOZEN Clan Rules\n\n- 150 Thorium per day\n- 4,500 Thorium per season\n- 60 trophies per day\n- 1,800 trophies per season\n- Stay current so Thorium Owed stays under 50\n- Members owing 50+ Thorium must catch up\n- Claim free prizes in the webshop: https://wr.my.games/BERZERKERPLAYSWR (code BERZERKER)\n"
 }

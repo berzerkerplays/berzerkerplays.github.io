@@ -1,4 +1,4 @@
-import { displayDiscord, formatNumber, lowContributors, topBy } from '../lib/calculations'
+import { formatNumber, lowContributors, topBy } from '../lib/calculations'
 import type { ComputedMember } from '../lib/types'
 
 interface Props {
@@ -25,7 +25,7 @@ function RankList({
           <li key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/20 px-3 py-2">
             <span>
               <span className={`font-display mr-2 ${accent}`}>#{index + 1}</span>
-              {member.name}
+              {member.discordName ? member.discordName : <span className="italic text-slate-400">{member.name}</span>}
             </span>
             <span className="font-mono-num text-cyan-100">{value(member)}</span>
           </li>
@@ -57,7 +57,9 @@ export function Leaderboards({ members }: Props) {
           {lows.length === 0 && <li className="text-emerald-300">Everyone is under 50 Thorium owed.</li>}
           {lows.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-red-500/10 px-3 py-2">
-              <span>{displayDiscord(member)}</span>
+              <span>
+                {member.discordName ? member.discordName : <span className="italic text-slate-400">{member.name}</span>}
+              </span>
               <span className="font-mono-num text-red-300">OWES {formatNumber(member.thoriumOwed)}</span>
             </li>
           ))}

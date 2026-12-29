@@ -9,11 +9,16 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "seed": "node scripts/seed-tracker.mjs",
-    "verify": "node scripts/verify-tracker.mjs"
+    "seed-birthdays": "node scripts/seed-birthdays.mjs",
+    "verify": "node scripts/verify-tracker.mjs",
+    "apply-update": "node scripts/apply-update.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
+    "jiti": "^2.7.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.18",
@@ -22,8 +27,10 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.98.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.18",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

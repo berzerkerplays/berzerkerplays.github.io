@@ -1,63 +1,110 @@
+import { formatBirthday, isBirthdayToday } from '../lib/birthdays'
 import { formatJoinDate, formatNumber } from '../lib/calculations'
+import { effectiveStatus } from '../lib/status'
 import type { ComputedMember } from '../lib/types'
+import { ThoriumCell } from './ThoriumCell'
 
 interface Props {
   members: ComputedMember[]
+  seasonThoriumTarget: number
+  prestigeTiers?: import('../lib/types').PrestigeTiers
   emptyMessage?: string
+  pinnedId?: string
+  onPin?: (id: string) => void
+  onOpen?: (member: ComputedMember) => void
 }
 
-export function RosterTable({ members, emptyMessage = 'No members match this view.' }: Props) {
+export function RosterTable({
+  members,
+  seasonThoriumTarget,
+  prestigeTiers,
+  emptyMessage = 'No members match this view.',
+  pinnedId = '',
+  onPin,
+  onOpen,
+}: Props) {
   return (
     <div className="panel table-wrap rounded-2xl">
       <table className="roster">
         <thead>
           <tr>
+            <th></th>
             <th>#</th>
-            <th>Name</th>
-            <th>Pilot ID</th>
             <th>Discord Name</th>
+            <th>Pilot ID</th>
             <th>Join Date</th>
             <th>Days in Clan</th>
             <th>Trophies</th>
-            <th>Thorium Contributed</th>
+            <th>Thorium</th>
             <th>Season Days</th>
-            <th>Thorium Owed</th>
             <th>Notes</th>
           </tr>
         </thead>
         <tbody>
           {members.length === 0 && (
             <tr>
-              <td colSpan={11} className="py-10 text-center text-slate-500">
+              <td colSpan={10} className="py-10 text-center text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
           )}
-          {members.map((member) => (
-            <tr key={member.id}>
-              <td className="font-mono-num text-slate-400">{member.order}</td>
-              <td className="font-semibold">{member.name}</td>
-              <td className="font-mono-num text-cyan-200">{member.pilotId || '—'}</td>
-              <td>{member.discordName || '—'}</td>
-              <td className="font-mono-num">{formatJoinDate(member.joinDate)}</td>
-              <td className="font-mono-num">
-                {member.daysInClan} {member.tenureBadge}
-              </td>
-              <td className={`font-mono-num bg-tone-${member.trophyTone} tone-${member.trophyTone}`}>
-                {formatNumber(member.trophies)}
-              </td>
-              <td className={`font-mono-num bg-tone-${member.thoriumTone} tone-${member.thoriumTone}`}>
-                {formatNumber(member.thoriumContributed)}
-              </td>
-              <td className="font-mono-num">{member.seasonDays}</td>
-              <td className={`font-mono-num ${member.thoriumOwed >= 50 ? 'tone-red' : 'tone-green'}`}>
-                {formatNumber(member.thoriumOwed)}
-              </td>
-              <td className="max-w-xs truncate text-slate-300" title={member.notes}>
-                {member.notes || '—'}
-              </td>
-            </tr>
-          ))}
+          {members.map((member) => {
+            const status = effectiveStatus(member)
+            return (
+              <tr
+                key={member.id}
+                className={`${isBirthdayToday(member.birthday) ? 'birthday-today' : ''} ${pinnedId === member.id ? 'pinned-row' : ''}`}
+              >
+                <td>
+                  <button
+                    className="text-lg"
+                    type="button"
+                    title="Pin my row"
+                    onClick={() => onPin?.(pinnedId === member.id ? '' : member.id)}
+                  >
+                    {pinnedId === member.id ? '★' : '☆'}
+                  </button>
+                </td>
+                <td className="font-mono-num text-slate-400">{member.order}</td>
+                <td className="font-semibold">
+                  <button className="text-left" type="button" onClick={() => onOpen?.(member)}>
+                    {member.discordName ? (
+                      member.discordName
+                    ) : (
+                      <span className="italic text-slate-400">{member.name}</span>
+                    )}
+                  </button>
+                  {member.birthday ? (
+                    <span className="ml-2 text-pink-200">
+                      🎂 {formatBirthday(member.birthday)}
+                      {member.birthday.unconfirmed ? ' (confirm date)' : ''}
+                    </span>
+                  ) : null}
+                  {status !== 'Active' ? <span className="ml-2 rounded bg-slate-700 px-2 py-0.5 text-xs">{status}</span> : null}
+                  {pinnedId === member.id ? (
+                    <span className={`ml-2 text-xs ${member.thoriumOwed >= 50 ? 'tone-red' : 'tone-green'}`}>
+                      {member.thoriumOwed >= 50 ? `OWES ${member.thoriumOwed}` : 'GREEN'}
+                    </span>
+                  ) : null}
+                </td>
+                <td className="font-mono-num text-cyan-200">{member.pilotId || '—'}</td>
+                <td className="font-mono-num">{formatJoinDate(member.joinDate)}</td>
+                <td className="font-mono-num">
+                  {member.daysInClan} {member.tenureBadge}
+                </td>
+                <td className={`font-mono-num bg-tone-${member.trophyTone} tone-${member.trophyTone}`}>
+                  {formatNumber(member.trophies)}
+                </td>
+                <td>
+                  <ThoriumCell member={member} seasonTarget={seasonThoriumTarget} tiers={prestigeTiers} />
+                </td>
+                <td className="font-mono-num">{member.seasonDays}</td>
+                <td className="max-w-xs truncate text-slate-300" title={member.notes}>
+                  {member.notes || '—'}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>
