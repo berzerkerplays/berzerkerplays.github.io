@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatBirthday } from '../src/lib/birthdays'
-import { CARD_HEIGHT, CARD_RATIO_HEIGHT, CARD_RATIO_WIDTH, CARD_WIDTH, cardBirthdayText, cardDiscordLine, cardDiscordName, cardIngameName, cardJoinedLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName, formatCardJoinDate } from '../src/lib/cardLayout'
+import { CARD_HEIGHT, CARD_IMAGE_MAX_RATIO, CARD_RATIO_HEIGHT, CARD_RATIO_WIDTH, CARD_WIDTH, cardBirthdayText, cardDiscordLine, cardDiscordName, cardIngameName, cardJoinedLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName, formatCardJoinDate } from '../src/lib/cardLayout'
 import { findTitle, PLAYER_TITLES } from '../src/lib/titles'
 
 describe('player card layout labels', () => {
@@ -26,6 +26,8 @@ describe('player card layout labels', () => {
     expect(CARD_WIDTH / CARD_HEIGHT).toBe(5 / 7)
     expect(CARD_WIDTH).toBe(630)
     expect(CARD_HEIGHT).toBe(882)
+    expect(CARD_IMAGE_MAX_RATIO).toBe(0.4)
+    expect(Math.floor(CARD_HEIGHT * CARD_IMAGE_MAX_RATIO) / CARD_HEIGHT).toBeLessThanOrEqual(0.4)
     expect(PLAYER_TITLES.length).toBeGreaterThan(20)
     expect(findTitle('mentor')?.name).toBe('MENTOR')
     expect(findTitle('mentor')?.icon).toBe('/img/titles/mentor.webp')

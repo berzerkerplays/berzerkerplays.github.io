@@ -51,3 +51,4 @@ export const CARD_RATIO_WIDTH = 5
 export const CARD_RATIO_HEIGHT = 7
 export const CARD_WIDTH = 630
 export const CARD_HEIGHT = 882
+export const CARD_IMAGE_MAX_RATIO = 0.4

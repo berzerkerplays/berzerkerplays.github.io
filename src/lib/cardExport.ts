@@ -2,7 +2,7 @@ import { applyPalette, GIFEncoder, quantize } from 'gifenc'
 import { loadWorkerUrl } from './backendPublisher'
 import { isBirthdayToday } from './birthdays'
 import { formatNumber } from './calculations'
-import { CARD_HEIGHT, CARD_WIDTH, cardBirthdayText, cardDiscordLine, cardJoinedLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName } from './cardLayout'
+import { CARD_HEIGHT, CARD_IMAGE_MAX_RATIO, CARD_WIDTH, cardBirthdayText, cardDiscordLine, cardJoinedLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName } from './cardLayout'
 import { mainMember } from './alts'
 import { prospectInitials, resolveDiscordAvatar } from './discordAvatar'
 import { thoriumStreak } from './streaks'
@@ -179,12 +179,12 @@ function drawCardFrame(input: {
   const photoX = 28
   const photoY = headerBottom + 12
   const photoW = width - 56
-  const statsH = 54
-  const abilityH = (member.thoriumCarryOver ?? 0) > 0 ? 118 : 108
+  const photoH = Math.floor(height * CARD_IMAGE_MAX_RATIO)
+  const statsH = 58
+  const statsY = photoY + photoH + 10
   const footerY = height - 62
-  const abilityY = footerY - 12 - abilityH
-  const statsY = abilityY - 10 - statsH
-  const photoH = statsY - 10 - photoY
+  const abilityY = statsY + statsH + 10
+  const abilityH = footerY - abilityY - 12
   context.fillStyle = '#10161c'
   context.fillRect(photoX, photoY, photoW, photoH)
 
@@ -282,15 +282,16 @@ function drawCardFrame(input: {
   context.fillRect(28, abilityY, statsW, abilityH)
   context.strokeRect(28, abilityY, statsW, abilityH)
   context.fillStyle = '#ffffff'
-  context.font = '800 14px Rajdhani, sans-serif'
+  context.font = '800 15px Rajdhani, sans-serif'
   const leftWidth = owes ? statsW / 2 - 18 : statsW - 20
+  const lineGap = Math.max(24, abilityH / (leftLines.length + 1))
   leftLines.forEach((line, index) => {
     const maxWidth = index === 0 && !owes ? statsW / 2 - 18 : index === 0 ? leftWidth : statsW - 20
-    context.fillText(fitText(context, line, maxWidth), 36, abilityY + 22 + index * 22)
+    context.fillText(fitText(context, line, maxWidth), 36, abilityY + lineGap * (index + 1) + 4)
   })
-  context.fillText(fitText(context, rightLines[0], statsW / 2 - 16), 28 + statsW / 2, abilityY + 22)
+  context.fillText(fitText(context, rightLines[0], statsW / 2 - 16), 28 + statsW / 2, abilityY + lineGap + 4)
   if (rightLines[1]) {
-    context.fillText(fitText(context, rightLines[1], statsW / 2 - 16), 28 + statsW / 2, abilityY + 66)
+    context.fillText(fitText(context, rightLines[1], statsW / 2 - 16), 28 + statsW / 2, abilityY + lineGap * 3 + 4)
   }
   const badge = cardStreakBadge(streak)
   context.font = '800 15px Rajdhani, sans-serif'
