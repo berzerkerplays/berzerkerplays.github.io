@@ -290,21 +290,21 @@ export function PlayerCard({
             </dl>
 
             <div className="player-card-ability">
-              <p className="player-card-ability-wide">
+              <p>
                 <span>PILOT ID:</span> {cardPilotLine(member)}
               </p>
-              <p className="player-card-ability-wide">
+              <p>
                 <span>JOINED:</span> {cardJoinedLine(member)}
               </p>
               <p className="player-card-ability-wide">
                 <span>DISCORD:</span> {cardDiscordLine(member)}
               </p>
-              <p className="player-card-ability-wide">
+              <p className={(member.thoriumCarryOver ?? 0) > 0 ? undefined : 'player-card-ability-wide'}>
                 <span>BIRTHDAY:</span> {cardBirthdayText(birthday)}
                 {birthday?.unconfirmed ? ' (confirm date)' : ''}
               </p>
               {(member.thoriumCarryOver ?? 0) > 0 ? (
-                <p className="player-card-ability-wide">
+                <p>
                   <span>OWES:</span> {formatNumber(member.thoriumCarryOver ?? 0)}
                 </p>
               ) : null}
