@@ -143,6 +143,7 @@ export function PlayerCard({
         <CardHeader member={member} birthdayToday={isBirthdayToday(birthday)} altTag={altTag} />
         <CardPhotoWindow member={member} />
 
+        <div className="player-card-lower">
         {editingCard ? (
           <div className="player-card-edit">
             <div className="flex flex-wrap gap-2">
@@ -315,6 +316,7 @@ export function PlayerCard({
         )}
 
         <CardFooter streak={streak} />
+        </div>
       </article>
 
         {editingCard ? null : (
