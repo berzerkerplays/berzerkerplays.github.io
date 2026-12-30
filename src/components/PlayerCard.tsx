@@ -138,6 +138,7 @@ export function PlayerCard({
 
   return (
     <Modal title={displayName} onClose={onClose} variant="card">
+      <div className="player-card-shell">
       <article className={`player-card ${editingCard ? 'player-card-editing' : ''}`}>
         <CardHeader member={member} birthdayToday={isBirthdayToday(birthday)} altTag={altTag} />
         <CardPhotoWindow member={member} />
@@ -292,31 +293,32 @@ export function PlayerCard({
                 <span>PILOT ID:</span> {cardPilotLine(member)}
               </p>
               <p>
+                <span>JOINED:</span> {cardJoinedLine(member)}
+              </p>
+              <p className="player-card-ability-wide">
                 <span>DISCORD:</span> {cardDiscordLine(member)}
               </p>
-              <p>
+              <p className={(member.thoriumCarryOver ?? 0) > 0 ? undefined : 'player-card-ability-wide'}>
                 <span>BIRTHDAY:</span> {cardBirthdayText(birthday)}
                 {birthday?.unconfirmed ? ' (confirm date)' : ''}
               </p>
-              <p>
-                <span>NOTES:</span> {member.notes?.trim() || 'none'}
-              </p>
               {(member.thoriumCarryOver ?? 0) > 0 ? (
                 <p>
-                  <span>OWES:</span> {formatNumber(member.thoriumCarryOver ?? 0)} from last season
+                  <span>OWES:</span> {formatNumber(member.thoriumCarryOver ?? 0)}
                 </p>
               ) : null}
-              <p>
-                <span>JOINED:</span> {cardJoinedLine(member)}
+              <p className="player-card-ability-wide">
+                <span>NOTES:</span> {member.notes?.trim() || 'none'}
               </p>
             </div>
           </>
         )}
 
         <CardFooter streak={streak} />
+      </article>
 
         {editingCard ? null : (
-          <>
+          <div className="player-card-actions">
             <div className="player-card-downloads">
               <button className="btn player-card-download" type="button" disabled={Boolean(exportBusy)} onClick={() => void downloadCard('gif')}>
                 ⬇ Download GIF
@@ -344,9 +346,9 @@ export function PlayerCard({
                 Edit
               </button>
             ) : null}
-          </>
+          </div>
         )}
-      </article>
+      </div>
     </Modal>
   )
 }
