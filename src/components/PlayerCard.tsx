@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { altLabel, mainMember } from '../lib/alts'
 import { isBirthdayToday } from '../lib/birthdays'
 import { formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
-import { cardBirthdayText, cardDiscordLine, cardPilotLine, cardStreakBadge, cardTagName } from '../lib/cardLayout'
+import { cardBirthdayText, cardDiscordLine, cardJoinedLine, cardPilotLine, cardStreakBadge, cardTagName } from '../lib/cardLayout'
 import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { beginCardFileExport, cardFileName, renderCardGif, renderCardPng, saveOrShareFile } from '../lib/cardExport'
@@ -306,6 +306,9 @@ export function PlayerCard({
                   <span>OWES:</span> {formatNumber(member.thoriumCarryOver ?? 0)} from last season
                 </p>
               ) : null}
+              <p>
+                <span>JOINED:</span> {cardJoinedLine(member)}
+              </p>
             </div>
           </>
         )}

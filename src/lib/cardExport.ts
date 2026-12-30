@@ -2,7 +2,7 @@ import { applyPalette, GIFEncoder, quantize } from 'gifenc'
 import { loadWorkerUrl } from './backendPublisher'
 import { isBirthdayToday } from './birthdays'
 import { formatNumber } from './calculations'
-import { cardBirthdayText, cardDiscordLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName } from './cardLayout'
+import { cardBirthdayText, cardDiscordLine, cardJoinedLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName } from './cardLayout'
 import { mainMember } from './alts'
 import { prospectInitials, resolveDiscordAvatar } from './discordAvatar'
 import { thoriumStreak } from './streaks'
@@ -274,6 +274,7 @@ function drawCardFrame(input: {
     `BIRTHDAY: ${cardBirthdayText(birthday)}${birthday?.unconfirmed ? ' (confirm date)' : ''}`,
     `NOTES: ${member.notes?.trim() || 'none'}`,
     (member.thoriumCarryOver ?? 0) > 0 ? `OWES: ${formatNumber(member.thoriumCarryOver ?? 0)} from last season` : '',
+    `JOINED: ${cardJoinedLine(member)}`,
   ].filter(Boolean)
   context.fillStyle = 'rgba(8, 10, 14, 0.92)'
   context.strokeStyle = '#e0102a'

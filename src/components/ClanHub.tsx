@@ -12,9 +12,9 @@ export function ClanHub({ data }: Props) {
   ].filter((link) => link.href)
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       {data.creatorPilotId ? (
-        <span className="rounded-lg border border-amber-400/40 px-3 py-1 text-sm text-amber-100">
+        <span className="header-pilot-id">
           Use Pilot ID {data.creatorPilotId}
         </span>
       ) : null}
@@ -23,6 +23,6 @@ export function ClanHub({ data }: Props) {
           {link.label}
         </a>
       ))}
-    </div>
+    </>
   )
 }

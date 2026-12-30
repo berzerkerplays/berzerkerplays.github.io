@@ -33,3 +33,16 @@ export function cardPilotPlaceholder(member: Pick<Member, 'cardPhoto' | 'pilotId
 export function cardStreakBadge(streak: number): string {
   return `🔥 ${streak} SEASON STREAK`
 }
+
+const JOIN_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+
+export function formatCardJoinDate(iso: string | undefined): string {
+  if (!iso) return 'none'
+  const [year, month, day] = iso.split('-').map(Number)
+  if (!year || !month || !day || month < 1 || month > 12) return 'none'
+  return `${String(day).padStart(2, '0')}/${JOIN_MONTHS[month - 1]}/${year}`
+}
+
+export function cardJoinedLine(member: Pick<Member, 'joinDate'>): string {
+  return formatCardJoinDate(member.joinDate)
+}
