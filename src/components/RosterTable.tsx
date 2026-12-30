@@ -1,4 +1,4 @@
-import { formatJoinDate, formatNumber, TENURE_LEGEND } from '../lib/calculations'
+import { formatNumber, TENURE_LEGEND } from '../lib/calculations'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { StackedName } from './StackedName'
 import { StatAmount } from './StatAmount'
@@ -29,7 +29,6 @@ export function RosterTable({
             <th>#</th>
             <th>Discord Name</th>
             <th>Pilot ID</th>
-            <th>Join Date</th>
             <th>Days in Clan</th>
             <th>Trophies</th>
             <th>
@@ -44,7 +43,7 @@ export function RosterTable({
         <tbody>
           {members.length === 0 && (
             <tr>
-              <td colSpan={9} className="py-10 text-center text-slate-500">
+              <td colSpan={8} className="py-10 text-center text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
@@ -59,7 +58,6 @@ export function RosterTable({
                   </button>
                 </td>
                 <td className="font-mono-num text-cyan-200">{member.pilotId || 'none'}</td>
-                <td className="font-mono-num">{formatJoinDate(member.joinDate)}</td>
                 <td className="font-mono-num" title={TENURE_LEGEND}>
                   {member.daysInClan} {member.tenureBadge}
                 </td>

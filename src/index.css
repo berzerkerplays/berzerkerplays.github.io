@@ -79,12 +79,110 @@ body {
   flex: 0 0 auto;
 }
 
+.header-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header-brand {
+  flex: 1 1 16rem;
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.header-pilot-id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.85rem;
+  color: #fef3c7;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.header-controls .btn,
+.header-controls a.btn,
+.header-controls .officer-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.tab-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: min(100%, 28rem);
+}
+
+.tab-row .btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.rank-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.5rem 0.75rem;
+}
+
+.rank-row-identity {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rank-row-value {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
 .stat-amount {
   display: inline-grid;
   grid-template-columns: 1.35rem 7.4rem;
   align-items: center;
   column-gap: 0.3rem;
   font-variant-numeric: tabular-nums;
+}
+
+.stat-amount-compact {
+  display: inline-flex;
+  grid-template-columns: none;
+  align-items: center;
+  gap: 0.28rem;
+  width: auto;
+}
+
+.stat-amount-compact .stat-amount-icon {
+  width: auto;
+}
+
+.stat-amount-compact .stat-amount-num {
+  text-align: left;
 }
 
 .stat-amount-icon {
@@ -258,7 +356,7 @@ a.btn {
 table.roster {
   width: 100%;
   border-collapse: collapse;
-  min-width: 980px;
+  min-width: 900px;
 }
 
 .roster-name-cell {
@@ -1112,14 +1210,14 @@ label.btn {
 }
 
 .officer-switch {
-  min-height: 3.4rem;
+  min-height: 2.75rem;
   min-width: 11rem;
   border: 0;
   border-radius: 999px;
   background: #1e293b;
   color: #f8fafc;
   padding: 0.7rem 1.1rem;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
 }
 
@@ -1201,12 +1299,60 @@ label.btn {
 .modal-sheet {
   position: relative;
   width: min(100%, 42rem);
+  max-width: 100%;
   max-height: min(88vh, 52rem);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid #334155;
   border-radius: 1.1rem;
   background: #10151d;
   padding: 1.1rem 1.1rem 1.25rem;
+}
+
+.modal-body,
+.season-panel,
+.season-field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.season-field {
+  display: block;
+  width: 100%;
+}
+
+.season-input,
+.season-panel input[type='date'],
+.season-panel input[type='number'] {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.season-panel input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.season-panel input[type='date']::-webkit-datetime-edit,
+.season-panel input[type='date']::-webkit-datetime-edit-fields-wrapper,
+.season-panel input[type='date']::-webkit-date-and-time-value {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+}
+
+.season-thorium-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.season-panel .season-thorium-row input.season-thorium-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
 }
 
 .modal-close {
@@ -1268,7 +1414,9 @@ label.btn {
 
   .modal-sheet {
     width: 100%;
+    max-width: 100%;
     max-height: 88vh;
+    overflow-x: hidden;
     border-radius: 1.1rem 1.1rem 0 0;
   }
 
@@ -1289,6 +1437,52 @@ label.btn {
 }
 
 @media (max-width: 640px) {
+  .header-card {
+    align-items: stretch;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .header-brand,
+  .header-controls,
+  .tab-row {
+    width: 100%;
+  }
+
+  .header-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 0.5rem;
+  }
+
+  .header-pilot-id {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .header-controls .btn,
+  .header-controls a.btn,
+  .header-controls .officer-switch {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.5rem;
+    font-size: 0.92rem;
+    letter-spacing: 0.03em;
+    border-radius: 10px;
+  }
+
+  .tab-row .btn {
+    white-space: nowrap;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+    font-size: 0.92rem;
+    letter-spacing: 0.03em;
+  }
+
   .officer-bar {
     flex-wrap: wrap;
   }
@@ -1308,7 +1502,7 @@ label.btn {
   }
 
   table.roster {
-    min-width: 860px;
+    min-width: 780px;
   }
 
   .thorium-cell {

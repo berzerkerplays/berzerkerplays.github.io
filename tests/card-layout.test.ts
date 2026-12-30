@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatBirthday } from '../src/lib/birthdays'
-import { cardBirthdayText, cardDiscordLine, cardDiscordName, cardIngameName, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName } from '../src/lib/cardLayout'
+import { cardBirthdayText, cardDiscordLine, cardDiscordName, cardIngameName, cardJoinedLine, cardPilotLine, cardPilotPlaceholder, cardStreakBadge, cardTagName, formatCardJoinDate } from '../src/lib/cardLayout'
 import { findTitle, PLAYER_TITLES } from '../src/lib/titles'
 
 describe('player card layout labels', () => {
@@ -17,6 +17,11 @@ describe('player card layout labels', () => {
     expect(cardBirthdayText({ month: 7, day: 7 })).toBe('Jul 7')
     expect(cardBirthdayText(undefined)).toBe('none')
     expect(cardStreakBadge(1)).toBe('🔥 1 SEASON STREAK')
+    expect(formatCardJoinDate('2025-09-16')).toBe('16/SEP/2025')
+    expect(formatCardJoinDate('2024-05-24')).toBe('24/MAY/2024')
+    expect(formatCardJoinDate('2026-01-03')).toBe('03/JAN/2026')
+    expect(cardJoinedLine({ joinDate: '2025-09-16' })).toBe('16/SEP/2025')
+    expect(formatCardJoinDate(undefined)).toBe('none')
     expect(PLAYER_TITLES.length).toBeGreaterThan(20)
     expect(findTitle('mentor')?.name).toBe('MENTOR')
     expect(findTitle('mentor')?.icon).toBe('/img/titles/mentor.webp')

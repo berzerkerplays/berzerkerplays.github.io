@@ -274,8 +274,8 @@ export default function App() {
 
   return (
     <div className={`relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6 ${editing ? 'officer-page' : ''}`}>
-      <header className="panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
-        <div className="min-w-0 flex-1">
+      <header className="panel header-card rounded-2xl px-5 py-4">
+        <div className="header-brand min-w-0">
           <p className="font-display text-xs tracking-[0.28em] text-amber-300">CHOZEN · WAR ROBOTS</p>
           <h1 className="font-display text-3xl text-cyan-200 md:text-4xl">BERZ GANG TRACKER</h1>
           <p className="text-lg text-slate-200">
@@ -286,57 +286,55 @@ export default function App() {
             {usingDraft ? ' · not saved yet' : ''}
           </p>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="header-controls">
           <ClanHub data={data} />
-          <div className="flex flex-wrap gap-2">
+          <button
+            className="btn btn-ghost"
+            type="button"
+            onClick={() => {
+              if (changeCount > 0 && !window.confirm('You have unsaved changes. Refresh anyway?')) return
+              localStorage.removeItem(DRAFT_STORAGE_KEY)
+              setUsingDraft(false)
+              setChangeCount(0)
+              setUndoStack([])
+              loadTracker().then(setData).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Reload failed'))
+            }}
+          >
+            Refresh
+          </button>
+          {session.signedIn ? (
             <button
-              className="btn btn-ghost"
+              className={`officer-switch ${officerMode ? 'officer-switch-on' : ''}`}
               type="button"
               onClick={() => {
-                if (changeCount > 0 && !window.confirm('You have unsaved changes. Refresh anyway?')) return
-                localStorage.removeItem(DRAFT_STORAGE_KEY)
-                setUsingDraft(false)
-                setChangeCount(0)
-                setUndoStack([])
-                loadTracker().then(setData).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Reload failed'))
+                if (officerMode && changeCount > 0 && !window.confirm('You have unsaved changes. Turn Officer Mode off?')) return
+                setOfficerMode((value) => !value)
+                setPanel('')
               }}
             >
-              Refresh
+              Officer Mode {officerMode ? 'On' : 'Off'}
             </button>
-            {session.signedIn ? (
-              <button
-                className={`officer-switch ${officerMode ? 'officer-switch-on' : ''}`}
-                type="button"
-                onClick={() => {
-                  if (officerMode && changeCount > 0 && !window.confirm('You have unsaved changes. Turn Officer Mode off?')) return
-                  setOfficerMode((value) => !value)
-                  setPanel('')
-                }}
-              >
-                Officer Mode {officerMode ? 'On' : 'Off'}
-              </button>
-            ) : (
-              <button
-                className="btn btn-gold btn-big"
-                type="button"
-                onClick={() => {
-                  if (!workerUrl) {
-                    setStatus('Sign in is not ready yet.')
-                    return
-                  }
-                  window.location.href = `${workerUrl.replace(/\/$/, '')}/auth/login`
-                }}
-              >
-                Sign in
-              </button>
-            )}
-          </div>
+          ) : (
+            <button
+              className="btn btn-gold"
+              type="button"
+              onClick={() => {
+                if (!workerUrl) {
+                  setStatus('Sign in is not ready yet.')
+                  return
+                }
+                window.location.href = `${workerUrl.replace(/\/$/, '')}/auth/login`
+              }}
+            >
+              Sign in
+            </button>
+          )}
         </div>
       </header>
 
       {status ? <p className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-amber-100">{status}</p> : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="tab-row">
         <button className={`btn ${tab === 'roster' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('roster')}>
           ROSTER
         </button>
@@ -451,7 +449,7 @@ export default function App() {
 
       {tab === 'roster' && (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="tab-row">
             <button className={`btn ${rosterKey === 'champions' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setRosterKey('champions')}>
               CHAMPIONS
             </button>

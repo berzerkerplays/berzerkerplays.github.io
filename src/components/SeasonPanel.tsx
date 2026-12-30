@@ -19,11 +19,11 @@ export function SeasonPanel({
   const [trophyGoal, setTrophyGoal] = useState(data.season.seasonTrophyTarget)
 
   return (
-    <section className="panel grid gap-3 rounded-2xl p-4 md:grid-cols-2">
-      <label className="text-lg text-slate-200">
+    <section className="panel season-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2">
+      <label className="season-field text-lg text-slate-200">
         Start
         <input
-          className="mt-1 w-full text-lg"
+          className="season-input mt-1 text-lg"
           type="date"
           value={data.season.seasonStart}
           onChange={(event) =>
@@ -34,10 +34,10 @@ export function SeasonPanel({
           }
         />
       </label>
-      <label className="text-lg text-slate-200">
+      <label className="season-field text-lg text-slate-200">
         End
         <input
-          className="mt-1 w-full text-lg"
+          className="season-input mt-1 text-lg"
           type="date"
           value={data.season.seasonEnd || ''}
           onChange={(event) =>
@@ -48,9 +48,9 @@ export function SeasonPanel({
           }
         />
       </label>
-      <label className="text-lg text-slate-200 md:col-span-2">
+      <label className="season-field text-lg text-slate-200 md:col-span-2">
         <span className="thorium-amount"><ThoriumIcon /> Thorium goal</span>
-        <div className="mt-1 flex items-center gap-2">
+        <div className="season-thorium-row mt-1 flex items-center gap-2">
           <button
             className="btn btn-ghost btn-big"
             type="button"
@@ -65,7 +65,7 @@ export function SeasonPanel({
             -50
           </button>
           <input
-            className="w-full text-lg"
+            className="season-input season-thorium-input text-lg"
             type="number"
             min={50}
             step={50}
@@ -94,10 +94,10 @@ export function SeasonPanel({
           </button>
         </div>
       </label>
-      <label className="text-lg text-slate-200">
+      <label className="season-field text-lg text-slate-200">
         Trophy goal
         <input
-          className="mt-1 w-full text-lg"
+          className="season-input mt-1 text-lg"
           type="number"
           value={trophyGoal}
           onChange={(event) => setTrophyGoal(Number(event.target.value))}

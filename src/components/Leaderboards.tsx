@@ -49,16 +49,19 @@ function RankList({
       <ol className="mt-3 space-y-2">
         {members.length === 0 && <li className="text-slate-500">No members yet.</li>}
         {members.map((member, index) => (
-          <li key={member.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg bg-black/20 px-3 py-2">
-            <span className="flex min-w-0 items-center gap-2">
+          <li key={member.id} className="rank-row">
+            <span className="rank-row-identity">
               <span className={`font-display ${accent}`}>{MEDALS[index] ?? `#${index + 1}`}</span>
               <MemberLabel member={member} lookupMembers={lookupMembers} />
             </span>
-            <StatAmount
-              className="font-mono-num text-cyan-100"
-              icon={title.includes('THORIUM') ? <ThoriumIcon /> : <span aria-hidden="true">🏆</span>}
-              value={value(member)}
-            />
+            <span className="rank-row-value">
+              <StatAmount
+                compact
+                className="font-mono-num text-cyan-100"
+                icon={title.includes('THORIUM') ? <ThoriumIcon /> : <span aria-hidden="true">🏆</span>}
+                value={value(member)}
+              />
+            </span>
           </li>
         ))}
       </ol>
@@ -97,7 +100,7 @@ export function Leaderboards({ members, lookupMembers }: Props) {
             <li key={member.id} className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-red-500/10 px-3 py-2">
               <MemberLabel member={member} lookupMembers={lookup} />
               <span className="naughty-amount">
-                <StatAmount className="font-mono-num text-red-300" icon={<ThoriumIcon />} value={formatNumber(member.thoriumOwed)} />
+                <StatAmount compact className="font-mono-num text-red-300" icon={<ThoriumIcon />} value={formatNumber(member.thoriumOwed)} />
                 {(member.thoriumCarryOver ?? 0) > 0 ? (
                   <span className="text-xs text-red-200">Owes {formatNumber(member.thoriumCarryOver ?? 0)} from last season</span>
                 ) : null}
