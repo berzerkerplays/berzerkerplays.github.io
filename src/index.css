@@ -693,13 +693,22 @@ table.roster tbody tr.pinned-row {
   color: #1a1204;
 }
 
+.player-card-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 22.5rem, calc((100dvh - 8.2rem) * 5 / 7));
+  margin: 0 auto;
+}
+
 .player-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(100%, 22.5rem);
-  min-height: min(88vh, 36rem);
-  margin: 0 auto;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  min-height: 0;
+  margin: 0;
   overflow: hidden;
   border: 3px solid #e0102a;
   border-radius: 1.15rem;
@@ -726,10 +735,11 @@ table.roster tbody tr.pinned-row {
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: 3.1rem 1fr;
+  flex: 0 0 auto;
+  grid-template-columns: 2.35rem 1fr;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.85rem 0.85rem 0.55rem;
+  gap: 0.4rem;
+  padding: 0.48rem 0.58rem 0.38rem;
   border-bottom: 2px solid #e0102a;
   background: linear-gradient(180deg, #1a1012 0%, #0d1014 100%);
 }
@@ -745,10 +755,10 @@ table.roster tbody tr.pinned-row {
 }
 
 .player-card-logo {
-  width: 3.1rem;
-  height: 3.1rem;
+  width: 2.35rem;
+  height: 2.35rem;
   border: 2px solid #e0102a;
-  border-radius: 0.55rem;
+  border-radius: 0.45rem;
   object-fit: cover;
   background: #07090d;
   box-shadow: 0 0 10px rgba(224, 16, 42, 0.45);
@@ -766,7 +776,7 @@ table.roster tbody tr.pinned-row {
   min-width: 0;
   color: #fff;
   font-family: Rajdhani, sans-serif;
-  font-size: 1.18rem;
+  font-size: 0.98rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1.05;
@@ -783,18 +793,18 @@ table.roster tbody tr.pinned-row {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.28rem 0 0;
+  margin: 0.12rem 0 0;
   color: #f5d76e;
   font-family: Rajdhani, sans-serif;
-  font-size: 1.02rem;
+  font-size: 0.82rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .player-card-title img {
-  width: 1.45rem;
-  height: 1.45rem;
+  width: 1.05rem;
+  height: 1.05rem;
 }
 
 .player-card-title img,
@@ -867,8 +877,10 @@ table.roster tbody tr.pinned-row {
 .player-card-window {
   position: relative;
   z-index: 1;
-  height: 13.4rem;
-  margin: 0.7rem 0.75rem 0.35rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  margin: 0.38rem 0.52rem 0.22rem;
   overflow: hidden;
   border: 2px solid #8f1222;
   background: #101218;
@@ -921,7 +933,7 @@ table.roster tbody tr.pinned-row {
 .card-photo-pilot strong {
   color: #fff;
   font-family: Rajdhani, sans-serif;
-  font-size: 2.7rem;
+  font-size: clamp(1.5rem, 8vw, 2.2rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -975,8 +987,9 @@ label.btn {
   position: relative;
   z-index: 3;
   display: grid;
+  flex: 0 0 auto;
   grid-template-columns: 1fr 1fr 1fr;
-  margin: 0.35rem 0.75rem 0;
+  margin: 0.18rem 0.52rem 0;
   border: 1px solid #7a1220;
   background: rgba(8, 10, 14, 0.88);
   box-shadow: inset 0 0 16px rgba(224, 16, 42, 0.08);
@@ -984,7 +997,7 @@ label.btn {
 
 .player-card-stat {
   min-width: 0;
-  padding: 0.45rem 0.4rem 0.5rem;
+  padding: 0.22rem 0.22rem 0.26rem;
   text-align: center;
 }
 
@@ -994,9 +1007,9 @@ label.btn {
 
 .player-card-stat dt {
   color: #ff8a8a;
-  font-size: 0.66rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -1004,34 +1017,41 @@ label.btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
-  margin: 0.18rem 0 0;
+  gap: 0.16rem;
+  margin: 0.08rem 0 0;
   color: #fff;
-  font-size: 1.05rem;
+  font-size: 0.86rem;
   font-weight: 800;
 }
 
 .player-card-ability {
   position: relative;
   z-index: 3;
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 0.35rem;
-  margin: 0.45rem 0.75rem 0;
-  padding: 0.55rem 0.65rem;
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.08rem 0.4rem;
+  margin: 0.22rem 0.52rem 0;
+  padding: 0.28rem 0.42rem;
   border: 1px solid #e0102a;
   background: rgba(8, 10, 14, 0.9);
   box-shadow: 0 0 10px rgba(224, 16, 42, 0.18);
 }
 
 .player-card-ability p {
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   color: #f8fafc;
-  font-size: 0.86rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-card-ability-wide {
+  grid-column: 1 / -1;
 }
 
 .player-card-ability span {
@@ -1044,11 +1064,12 @@ label.btn {
   position: relative;
   z-index: 3;
   display: grid;
+  flex: 0 0 auto;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 0.7rem;
-  margin: 0.65rem 0.85rem 0.2rem;
-  padding: 0.55rem 0.1rem 0.2rem;
+  gap: 0.4rem;
+  margin: 0.22rem 0.52rem 0.38rem;
+  padding: 0.12rem 0.05rem 0.08rem;
 }
 
 .player-card-footer-line {
@@ -1063,11 +1084,11 @@ label.btn {
   border-radius: 999px;
   background: #1a0c0e;
   color: #fff;
-  padding: 0.28rem 0.85rem;
+  padding: 0.16rem 0.62rem;
   font-family: Rajdhani, sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   white-space: nowrap;
 }
 
@@ -1076,13 +1097,20 @@ label.btn {
   box-shadow: 0 0 12px rgba(224, 16, 42, 0.45);
 }
 
+.player-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+
 .player-card-downloads {
   position: relative;
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin: 0.35rem 0.75rem 0.2rem;
+  margin: 0;
 }
 
 .player-card-download {
@@ -1098,7 +1126,7 @@ label.btn {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  margin: 0.25rem 0.85rem 0.35rem;
+  margin: 0;
   color: #fecaca;
   font-weight: 700;
 }
@@ -1119,7 +1147,7 @@ label.btn {
 .player-card-edit-btn {
   position: relative;
   z-index: 3;
-  margin: 0.35rem 0.75rem 0.85rem;
+  margin: 0;
   border: 0;
   background: #e0102a;
   color: #fff;
@@ -1134,6 +1162,7 @@ label.btn {
 }
 
 .player-card-editing {
+  aspect-ratio: auto;
   min-height: 0;
   max-height: min(88vh, 42rem);
   overflow: auto;
@@ -1431,8 +1460,8 @@ label.btn {
     border-radius: 0;
   }
 
-  .player-card {
-    width: min(100%, calc(100vw - 1.4rem));
+  .player-card-shell {
+    width: min(100%, calc(100vw - 1.4rem), calc((100dvh - 8.2rem) * 5 / 7));
   }
 }
 

@@ -46,3 +46,8 @@ export function formatCardJoinDate(iso: string | undefined): string {
 export function cardJoinedLine(member: Pick<Member, 'joinDate'>): string {
   return formatCardJoinDate(member.joinDate)
 }
+
+export const CARD_RATIO_WIDTH = 5
+export const CARD_RATIO_HEIGHT = 7
+export const CARD_WIDTH = 630
+export const CARD_HEIGHT = 882
