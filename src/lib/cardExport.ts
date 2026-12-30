@@ -62,14 +62,24 @@ async function loadExportImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 function drawCover(context: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, width: number, height: number) {
-  const scale = Math.max(width / image.width, height / image.height)
-  const drawWidth = image.width * scale
-  const drawHeight = image.height * scale
+  const sourceRatio = image.width / image.height
+  const targetRatio = width / height
+  let sourceX = 0
+  let sourceY = 0
+  let sourceW = image.width
+  let sourceH = image.height
+  if (sourceRatio > targetRatio) {
+    sourceW = image.height * targetRatio
+    sourceX = (image.width - sourceW) / 2
+  } else if (sourceRatio < targetRatio) {
+    sourceH = image.width / targetRatio
+    sourceY = (image.height - sourceH) / 2
+  }
   context.save()
   context.beginPath()
   context.rect(x, y, width, height)
   context.clip()
-  context.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight)
+  context.drawImage(image, sourceX, sourceY, sourceW, sourceH, x, y, width, height)
   context.restore()
 }
 
@@ -118,71 +128,71 @@ function drawCardFrame(input: {
   context.shadowBlur = 18 + pulse * 10
   context.fillStyle = '#0b0d11'
   context.strokeStyle = '#e0102a'
-  context.lineWidth = 6
-  roundRect(context, 10, 10, width - 20, height - 20, 18)
+  context.lineWidth = 16
+  roundRect(context, 14, 14, width - 28, height - 28, 22)
   context.fill()
   context.stroke()
   context.restore()
 
   context.save()
-  roundRect(context, 16, 16, width - 32, height - 32, 14)
+  roundRect(context, 28, 28, width - 56, height - 56, 12)
   context.clip()
   context.fillStyle = '#0b0d11'
-  context.fillRect(16, 16, width - 32, height - 32)
+  context.fillRect(28, 28, width - 56, height - 56)
   context.restore()
 
   context.strokeStyle = 'rgba(140, 12, 28, 0.95)'
-  context.lineWidth = 1.5
-  roundRect(context, 18, 18, width - 36, height - 36, 14)
+  context.lineWidth = 2
+  roundRect(context, 30, 30, width - 60, height - 60, 10)
   context.stroke()
 
-  const topY = 24
+  const topY = 40
   if (logo) {
     context.save()
-    roundRect(context, 28, topY, 42, 42, 8)
+    roundRect(context, 42, topY, 34, 34, 6)
     context.clip()
-    context.drawImage(logo, 28, topY, 42, 42)
+    context.drawImage(logo, 42, topY, 34, 34)
     context.restore()
     context.strokeStyle = '#e0102a'
     context.lineWidth = 2
-    roundRect(context, 28, topY, 42, 42, 8)
+    roundRect(context, 42, topY, 34, 34, 6)
     context.stroke()
   }
 
   const name = cardTagName(member)
   context.fillStyle = '#ffffff'
-  context.font = '800 20px Rajdhani, sans-serif'
+  context.font = '800 18px Rajdhani, sans-serif'
   const shownName = isBirthdayToday(birthday) ? `${name} 🥳🎂` : name
-  context.fillText(fitText(context, shownName, width - 118), 80, topY + 18)
+  context.fillText(fitText(context, shownName, width - 140), 86, topY + 16)
   if (title) {
-    if (titleIcon) context.drawImage(titleIcon, 80, topY + 24, 18, 18)
+    if (titleIcon) context.drawImage(titleIcon, 86, topY + 20, 16, 16)
     context.fillStyle = '#f5d76e'
-    context.font = '800 15px Rajdhani, sans-serif'
-    context.fillText(title.name, titleIcon ? 104 : 80, topY + 38)
+    context.font = '800 14px Rajdhani, sans-serif'
+    context.fillText(title.name, titleIcon ? 106 : 86, topY + 33)
   }
 
   const streak = thoriumStreak(member, seasonTarget, archives)
 
-  const headerBottom = title ? 78 : 70
+  const headerBottom = title ? 82 : 76
   context.strokeStyle = '#e0102a'
   context.lineWidth = 2
   context.beginPath()
-  context.moveTo(28, headerBottom)
-  context.lineTo(width - 28, headerBottom)
+  context.moveTo(42, headerBottom)
+  context.lineTo(width - 42, headerBottom)
   context.stroke()
   context.strokeStyle = '#ff5a1f'
   context.beginPath()
-  context.moveTo(28, headerBottom + 4)
+  context.moveTo(42, headerBottom + 4)
   context.lineTo(width * 0.55, headerBottom + 4)
   context.stroke()
 
-  const photoX = 28
-  const photoY = headerBottom + 12
-  const photoW = width - 56
   const photoH = Math.floor(height * CARD_IMAGE_MAX_RATIO)
+  const photoW = Math.min(width - 88, Math.round(photoH * 4 / 3))
+  const photoX = Math.round((width - photoW) / 2)
+  const photoY = headerBottom + 12
   const statsH = 58
   const statsY = photoY + photoH + 10
-  const footerY = height - 62
+  const footerY = height - 70
   const abilityY = statsY + statsH + 10
   const abilityH = footerY - abilityY - 12
   context.fillStyle = '#10161c'
@@ -227,21 +237,25 @@ function drawCardFrame(input: {
   context.restore()
 
   context.strokeStyle = '#8f1222'
-  context.lineWidth = 2
+  context.lineWidth = 4
   context.strokeRect(photoX, photoY, photoW, photoH)
+  context.strokeStyle = '#e0102a'
+  context.lineWidth = 1.5
+  context.strokeRect(photoX + 3, photoY + 3, photoW - 6, photoH - 6)
 
-  const statsW = width - 56
+  const statsX = 42
+  const statsW = width - 84
   context.fillStyle = 'rgba(8, 10, 14, 0.92)'
   context.strokeStyle = '#7a1220'
-  context.fillRect(28, statsY, statsW, statsH)
-  context.strokeRect(28, statsY, statsW, statsH)
+  context.fillRect(statsX, statsY, statsW, statsH)
+  context.strokeRect(statsX, statsY, statsW, statsH)
   const columns = [
     { label: 'THORIUM', value: formatNumber(member.thoriumContributed), tone: member.thoriumTone, coin: true },
     { label: 'TROPHIES', value: `🏆 ${formatNumber(member.trophies)}`, tone: 'neutral', coin: false },
     { label: 'DAYS IN CLAN', value: `${member.tenureBadge} ${member.daysInClan}`, tone: 'neutral', coin: false },
   ]
   columns.forEach((column, index) => {
-    const x = 28 + index * (statsW / 3)
+    const x = statsX + index * (statsW / 3)
     if (index > 0) {
       context.strokeStyle = '#e0102a'
       context.beginPath()
@@ -269,30 +283,22 @@ function drawCardFrame(input: {
   const owes = (member.thoriumCarryOver ?? 0) > 0
   const leftLines = [
     `PILOT ID: ${cardPilotLine(member)}`,
+    `JOINED: ${cardJoinedLine(member)}`,
     `DISCORD: ${cardDiscordLine(member)}`,
     `BIRTHDAY: ${cardBirthdayText(birthday)}${birthday?.unconfirmed ? ' (confirm date)' : ''}`,
-    `NOTES: ${member.notes?.trim() || 'none'}`,
-  ]
-  const rightLines = [
-    `JOINED: ${cardJoinedLine(member)}`,
     owes ? `OWES: ${formatNumber(member.thoriumCarryOver ?? 0)}` : '',
+    `NOTES: ${member.notes?.trim() || 'none'}`,
   ].filter(Boolean)
   context.fillStyle = 'rgba(8, 10, 14, 0.92)'
   context.strokeStyle = '#e0102a'
-  context.fillRect(28, abilityY, statsW, abilityH)
-  context.strokeRect(28, abilityY, statsW, abilityH)
+  context.fillRect(statsX, abilityY, statsW, abilityH)
+  context.strokeRect(statsX, abilityY, statsW, abilityH)
   context.fillStyle = '#ffffff'
   context.font = '800 15px Rajdhani, sans-serif'
-  const leftWidth = owes ? statsW / 2 - 18 : statsW - 20
-  const lineGap = Math.max(24, abilityH / (leftLines.length + 1))
+  const lineGap = Math.max(22, abilityH / (leftLines.length + 1))
   leftLines.forEach((line, index) => {
-    const maxWidth = index === 0 && !owes ? statsW / 2 - 18 : index === 0 ? leftWidth : statsW - 20
-    context.fillText(fitText(context, line, maxWidth), 36, abilityY + lineGap * (index + 1) + 4)
+    context.fillText(fitText(context, line, statsW - 16), statsX + 8, abilityY + lineGap * (index + 1) + 4)
   })
-  context.fillText(fitText(context, rightLines[0], statsW / 2 - 16), 28 + statsW / 2, abilityY + lineGap + 4)
-  if (rightLines[1]) {
-    context.fillText(fitText(context, rightLines[1], statsW / 2 - 16), 28 + statsW / 2, abilityY + lineGap * 3 + 4)
-  }
   const badge = cardStreakBadge(streak)
   context.font = '800 15px Rajdhani, sans-serif'
   const badgeW = Math.max(148, context.measureText(badge).width + 28)
@@ -300,10 +306,10 @@ function drawCardFrame(input: {
   context.strokeStyle = '#e0102a'
   context.lineWidth = 1
   context.beginPath()
-  context.moveTo(32, footerY + 16)
+  context.moveTo(46, footerY + 16)
   context.lineTo(badgeX - 12, footerY + 16)
   context.moveTo(badgeX + badgeW + 12, footerY + 16)
-  context.lineTo(width - 32, footerY + 16)
+  context.lineTo(width - 46, footerY + 16)
   context.stroke()
   context.fillStyle = streak > 0 ? '#3a0d14' : '#1a0c0e'
   context.strokeStyle = '#e0102a'
