@@ -11,7 +11,9 @@ interface Props {
   seasonThoriumTarget: number
   archives?: SeasonArchive[]
   emptyMessage?: string
+  editing?: boolean
   onOpen?: (member: ComputedMember) => void
+  onStatChange?: (memberId: string, field: 'trophies' | 'thorium', value: number) => void
 }
 
 export function RosterTable({
@@ -19,7 +21,9 @@ export function RosterTable({
   seasonThoriumTarget,
   archives = [],
   emptyMessage = 'No members match this view.',
+  editing = false,
   onOpen,
+  onStatChange,
 }: Props) {
   return (
     <div className="panel table-wrap rounded-2xl">
@@ -62,10 +66,31 @@ export function RosterTable({
                   {member.daysInClan} {member.tenureBadge}
                 </td>
                 <td className={`trophy-cell thorium-block thorium-block-${member.trophyTone} font-mono-num`}>
-                  <StatAmount icon={<span aria-hidden="true">🏆</span>} value={formatNumber(member.trophies)} />
+                  {editing ? (
+                    <label className="lineup-edit-field">
+                      <span aria-hidden="true">🏆</span>
+                      <input
+                        className="lineup-edit-input"
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        value={member.trophies}
+                        aria-label={`Trophies for ${member.discordName || member.name}`}
+                        onChange={(event) => onStatChange?.(member.id, 'trophies', Math.max(0, Number(event.target.value) || 0))}
+                      />
+                    </label>
+                  ) : (
+                    <StatAmount icon={<span aria-hidden="true">🏆</span>} value={formatNumber(member.trophies)} />
+                  )}
                 </td>
                 <td className={`thorium-block thorium-block-${member.thoriumTone}`}>
-                  <ThoriumCell member={member} seasonTarget={seasonThoriumTarget} archives={archives} />
+                  <ThoriumCell
+                    member={member}
+                    seasonTarget={seasonThoriumTarget}
+                    archives={archives}
+                    editing={editing}
+                    onThoriumChange={(value) => onStatChange?.(member.id, 'thorium', value)}
+                  />
                 </td>
                 <td className="font-mono-num">{member.seasonDays}</td>
                 <td className="max-w-xs text-slate-300" title={member.notes}>
