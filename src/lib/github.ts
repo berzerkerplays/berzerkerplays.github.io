@@ -92,13 +92,14 @@ export async function dispatchDiscordWorkflow(
   channel: 'update' | 'academy' | 'history',
   message: string,
   messageType = 'roster',
+  updatedBy = 'officer',
 ): Promise<void> {
   await githubFetch(token, `/repos/${OWNER}/${REPO}/actions/workflows/discord-post.yml/dispatches`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       ref: BRANCH,
-      inputs: { channel, message, messageType },
+      inputs: { channel, message, messageType, updatedBy },
     }),
   })
 }

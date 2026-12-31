@@ -20,6 +20,11 @@ on:
         description: Discord message body
         required: true
         type: string
+      updatedBy:
+        description: Officer name for the single Updated by line
+        required: false
+        type: string
+        default: officer
 
 permissions:
   contents: read
@@ -33,6 +38,7 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
           MESSAGE_TYPE: ${{ inputs.messageType }}
           MESSAGE: ${{ inputs.message }}
+          UPDATED_BY: ${{ inputs.updatedBy }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_ACADEMY_WEBHOOK_URL: ${{ secrets.DISCORD_ACADEMY_WEBHOOK_URL }}
           DISCORD_HISTORY_WEBHOOK_URL: ${{ secrets.DISCORD_HISTORY_WEBHOOK_URL }}
@@ -55,7 +61,12 @@ jobs:
           export WEBHOOK
           python3 - <<'PY'
           import json, os, urllib.request
-          payload = json.dumps({"content": os.environ["MESSAGE"][:2000]}).encode()
+          import re
+          who = (os.environ.get("UPDATED_BY") or "officer").strip() or "officer"
+          stamp = f"\n\n*Updated by {who}*"
+          body = re.sub(r"\n+\*?Updated by .+\*?\s*$", "", os.environ["MESSAGE"], flags=re.I)
+          body = re.sub(r"\n+_Updated by .+_\s*$", "", body, flags=re.I).rstrip()
+          payload = json.dumps({"content": (body[: max(0, 2000 - len(stamp))] + stamp)}).encode()
           req = urllib.request.Request(
               os.environ["WEBHOOK"],
               data=payload,

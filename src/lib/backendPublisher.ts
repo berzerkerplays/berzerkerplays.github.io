@@ -1,5 +1,5 @@
 import type { DiscordRunStatus } from './github'
-import { splitDiscordMessages, stampUpdatedBy, type DiscordPostRequest, type Publisher, type PublishRequest } from './publisher'
+import { splitDiscordMessages, type DiscordPostRequest, type Publisher, type PublishRequest } from './publisher'
 
 export function createBackendPublisher(workerUrl: string): Publisher {
   const base = workerUrl.replace(/\/$/, '')
@@ -21,8 +21,7 @@ export function createBackendPublisher(workerUrl: string): Publisher {
       return body.url || 'published'
     },
     async postDiscord(request: DiscordPostRequest) {
-      const stamped = stampUpdatedBy(request.message, request.updatedBy)
-      for (const chunk of splitDiscordMessages(stamped)) {
+      for (const chunk of splitDiscordMessages(request.message)) {
         const response = await fetch(`${base}/api/discord-post`, {
           method: 'POST',
           credentials: 'include',
