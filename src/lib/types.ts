@@ -163,6 +163,10 @@ export interface ComputedMember extends Member {
   daysInClan: number
   tenureBadge: string
   seasonDays: number
+  thoriumSeasonDays: number
+  thoriumShare: number
+  thoriumGoal: number
+  thoriumProrated: boolean
   thoriumOwed: number
   rowTrophyTarget: number
   rowThoriumTarget: number

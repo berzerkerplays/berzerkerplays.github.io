@@ -1,11 +1,8 @@
 import { preserveCardPhotos } from './cardPhotos'
-import { ceilThorium, computeRoster, defaultSeasonEnd, memberThoriumRequirement, seasonClock, topBy, withDerivedDailyRates } from './calculations'
+import { ceilThorium, computeRoster, daysInclusive, defaultSeasonEnd, memberSeasonThoriumDays, memberThoriumRequirement, seasonClock, topBy, withDerivedDailyRates } from './calculations'
 import type { SeasonArchive, SeasonArchiveMember, TrackerData } from './types'
 
-function toArchiveMember(
-  member: ReturnType<typeof computeRoster>[number],
-  thoriumTarget: number,
-): SeasonArchiveMember {
+function toArchiveMember(member: ReturnType<typeof computeRoster>[number]): SeasonArchiveMember {
   return {
     id: member.id,
     name: member.name,
@@ -14,7 +11,7 @@ function toArchiveMember(
     thoriumContributed: member.thoriumContributed,
     thoriumOwed: member.thoriumOwed,
     rank: member.rank,
-    completedThoriumGoal: member.thoriumContributed >= thoriumTarget,
+    completedThoriumGoal: member.thoriumContributed >= member.thoriumShare,
   }
 }
 
@@ -29,14 +26,10 @@ export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonA
   ]
   const standings = [...computed]
     .sort((a, b) => b.thoriumContributed - a.thoriumContributed || b.trophies - a.trophies)
-    .map((member) => toArchiveMember(member, data.season.seasonThoriumTarget))
-  const topTrophies = topBy(computed, 'trophies').map((member) => toArchiveMember(member, data.season.seasonThoriumTarget))
-  const topThorium = topBy(computed, 'thoriumContributed').map((member) =>
-    toArchiveMember(member, data.season.seasonThoriumTarget),
-  )
-  const topGivers = topBy(computed, 'thoriumContributed', 5).map((member) =>
-    toArchiveMember(member, data.season.seasonThoriumTarget),
-  )
+    .map((member) => toArchiveMember(member))
+  const topTrophies = topBy(computed, 'trophies').map((member) => toArchiveMember(member))
+  const topThorium = topBy(computed, 'thoriumContributed').map((member) => toArchiveMember(member))
+  const topGivers = topBy(computed, 'thoriumContributed', 5).map((member) => toArchiveMember(member))
   const completedThoriumGoal = standings.filter((member) => member.completedThoriumGoal)
   const mvpIds = new Set([
     ...topTrophies.map((member) => member.id),
@@ -45,7 +38,7 @@ export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonA
       .filter(
         (member) =>
           member.trophies >= data.season.seasonTrophyTarget &&
-          member.thoriumContributed >= data.season.seasonThoriumTarget,
+          member.thoriumContributed >= member.thoriumShare,
       )
       .map((member) => member.id),
   ])
@@ -68,8 +61,15 @@ export function resetSeasonStats(data: TrackerData, nextStart: string): TrackerD
   next.season.seasonEnd = defaultSeasonEnd(nextStart)
   next.season = withDerivedDailyRates(next.season)
   next.seasonId = nextStart.slice(0, 7)
+  const clock = seasonClock(data.season)
   const resetMember = (member: (typeof next.rosters.champions)[number]) => {
-    const requirement = memberThoriumRequirement(data.season, member.thoriumCarryOver ?? 0)
+    const daysInClan = daysInclusive(member.joinDate, clock.todayIso)
+    const requirement = memberThoriumRequirement(
+      data.season,
+      member.thoriumCarryOver ?? 0,
+      memberSeasonThoriumDays(daysInClan, clock),
+      clock.totalSeasonDays,
+    )
     const excess = Math.max(0, member.thoriumContributed - requirement)
     const shortfall = ceilThorium(Math.max(0, requirement - member.thoriumContributed))
     const green =

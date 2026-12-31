@@ -10,7 +10,7 @@ A GitHub Pages static app. Clan data lives in `public/data/tracker.json` and is 
 
 - **CHAMPIONS** roster for CHOZEN, plus a separate **CHOZEN ACADEMY** reserve tab
 - Clan History of past season archives, birthdays, and player cards
-- Trophy / Thorium targets from the real season end instant, Thorium Owed, tenure badges, and a Thorium list
+- Trophy / Thorium targets from the real season end instant, prorated Thorium goals for mid-season joins, Thorium Owed, tenure badges, and a Thorium list
 - Officer **Admin** editor that can publish `tracker.json` with Discord sign-in or a fine-grained GitHub token
 - Owner edit mode for adding, renaming, removing, and updating members by hand on a phone
 - Alt-account tags and a simple pending invites prospect list

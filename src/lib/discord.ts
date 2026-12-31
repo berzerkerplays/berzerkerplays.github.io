@@ -18,7 +18,9 @@ export function buildDiscordReminder(data: TrackerData, roster: ComputedMember[]
       : 'Naughty List is empty. Clan is caught up. 🔥',
     ...lows.map(
       (member) =>
-        `${mentionFor(member, data.discordUserMap)} **OWES ${formatNumber(member.thoriumOwed)}**`,
+        `${mentionFor(member, data.discordUserMap)} **OWES ${formatNumber(member.thoriumOwed)}**${
+          member.thoriumProrated ? ` (goal ${formatNumber(member.thoriumGoal)}, prorated)` : ''
+        }`,
     ),
     '',
     `Tracker: ${data.siteUrl}`,
@@ -35,6 +37,7 @@ export function buildDiscordReminder(data: TrackerData, roster: ComputedMember[]
     '**THORIUM RULES**',
     `• ${data.season.thoriumPerDay} Thorium per day`,
     `• ${formatNumber(data.season.seasonThoriumTarget)} Thorium season target`,
+    '• Mid-season joins owe a prorated share of that goal',
     '• Stay current so Thorium Owed stays under 50',
     '• Members owing 50+ Thorium must catch up',
     '• Claim the free daily 100 Thorium on the webshop with code BERZERKER',

@@ -16,13 +16,14 @@ export function ThoriumCell({ member, seasonTarget, editing = false, onThoriumCh
   const [open, setOpen] = useState(false)
   const inGame = currentInGameThorium(member)
   const adjustment = currentAdjustment(member)
-  const requirement = seasonTarget + Math.max(0, member.thoriumCarryOver ?? 0)
+  const requirement = member.thoriumGoal || seasonTarget + Math.max(0, member.thoriumCarryOver ?? 0)
   const progress = requirement > 0 ? Math.min(100, Math.max(0, (member.thoriumContributed / requirement) * 100)) : 0
   const breakdown = [
     `In-game Thorium: ${formatNumber(inGame)}`,
     `Adjustment / carryover: ${formatNumber(adjustment)}`,
     `Contributed total: ${formatNumber(member.thoriumContributed)}`,
-    `Season target: ${formatNumber(requirement)}`,
+    `Season target: ${formatNumber(requirement)}${member.thoriumProrated ? ' (prorated)' : ''}`,
+    `Days in clan this season: ${member.thoriumSeasonDays}`,
     `Carried over: ${formatNumber(member.thoriumCarryOver ?? 0)}`,
     `Owed: ${formatNumber(member.thoriumOwed)}`,
   ].join('\n')
@@ -70,7 +71,9 @@ export function ThoriumCell({ member, seasonTarget, editing = false, onThoriumCh
       <div className="thorium-bar" aria-hidden="true">
         <span className={`thorium-bar-${member.thoriumTone}`} style={{ width: `${progress}%` }} />
       </div>
-      <p className="thorium-progress font-mono-num">/ {formatNumber(requirement)} goal</p>
+      <p className="thorium-progress font-mono-num">
+        / {formatNumber(requirement)} {member.thoriumProrated ? '(prorated)' : 'goal'}
+      </p>
       {(member.thoriumCarryOver ?? 0) > 0 ? (
         <p className="thorium-carry">Owes {formatNumber(member.thoriumCarryOver ?? 0)} from last season</p>
       ) : null}

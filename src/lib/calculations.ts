@@ -125,8 +125,27 @@ export function seasonClock(season: SeasonSettings, now = new Date()): SeasonClo
   }
 }
 
-export function memberThoriumRequirement(season: SeasonSettings, carryOver = 0): number {
-  return season.seasonThoriumTarget + Math.max(0, carryOver || 0)
+export function memberSeasonThoriumDays(daysInClan: number, clock: SeasonClock): number {
+  return Math.min(Math.max(0, daysInClan) + clock.seasonDaysLeft, clock.totalSeasonDays)
+}
+
+export function proratedThoriumShare(seasonTarget: number, memberDays: number, totalDays: number): number {
+  if (memberDays <= 0 || totalDays <= 0 || seasonTarget <= 0) return 0
+  if (memberDays >= totalDays) return seasonTarget
+  return Math.ceil((seasonTarget * memberDays) / totalDays)
+}
+
+export function memberThoriumRequirement(
+  season: SeasonSettings,
+  carryOver = 0,
+  memberDays = 0,
+  totalDays = 0,
+): number {
+  const share =
+    memberDays > 0 && totalDays > 0
+      ? proratedThoriumShare(season.seasonThoriumTarget, memberDays, totalDays)
+      : season.seasonThoriumTarget
+  return share + Math.max(0, carryOver || 0)
 }
 
 export function thoriumOwed(
@@ -136,11 +155,9 @@ export function thoriumOwed(
   clock: SeasonClock,
   carryOver = 0,
 ): number {
-  const requirement = memberThoriumRequirement(season, carryOver)
-  const owedDaysTotal = Math.min(daysInClan + clock.seasonDaysLeft, clock.totalSeasonDays)
-  const rawRequired = Math.min((owedDaysTotal * requirement) / clock.totalSeasonDays, requirement)
-  const totalRequired = Math.min(ceilThorium(rawRequired), requirement)
-  return ceilThorium(Math.max(0, totalRequired - thoriumContributed))
+  const memberDays = memberSeasonThoriumDays(daysInClan, clock)
+  const requirement = memberThoriumRequirement(season, carryOver, memberDays, clock.totalSeasonDays)
+  return ceilThorium(Math.max(0, requirement - thoriumContributed))
 }
 
 export function computeMember(
@@ -150,17 +167,24 @@ export function computeMember(
   clock: SeasonClock,
 ): ComputedMember {
   const daysInClan = daysInclusive(member.joinDate, clock.todayIso)
-  const seasonDays = Math.min(daysInClan, clock.seasonDaysPassed)
+  const seasonDays = Math.min(Math.max(0, daysInClan), clock.seasonDaysPassed)
+  const thoriumSeasonDays = memberSeasonThoriumDays(daysInClan, clock)
   const rowTrophyTarget = clock.todayTrophyTarget
-  const rowThoriumTarget = clock.todayThoriumTarget
   const carryOver = Math.max(0, member.thoriumCarryOver ?? 0)
-  const requirement = memberThoriumRequirement(season, carryOver)
+  const thoriumShare = proratedThoriumShare(season.seasonThoriumTarget, thoriumSeasonDays, clock.totalSeasonDays)
+  const requirement = thoriumShare + carryOver
+  const thoriumProrated = thoriumSeasonDays < clock.totalSeasonDays
+  const rowThoriumTarget = thoriumProrated
+    ? Math.min(requirement, Math.ceil((seasonDays * requirement) / Math.max(1, thoriumSeasonDays)))
+    : clock.todayThoriumTarget + carryOver
   const owed = thoriumOwed(daysInClan, member.thoriumContributed, season, clock, carryOver)
   const tTone = trophyTone(member.trophies, season.seasonTrophyTarget, clock.todayTrophyTarget)
-  const todayRequirement = Math.min(
-    ceilThorium((clock.seasonDaysPassed * requirement) / Math.max(1, clock.totalSeasonDays)),
-    requirement,
-  )
+  const todayRequirement = thoriumProrated
+    ? rowThoriumTarget
+    : Math.min(
+        ceilThorium((clock.seasonDaysPassed * requirement) / Math.max(1, clock.totalSeasonDays)),
+        requirement,
+      )
   const hTone = thoriumTone(member.thoriumContributed, requirement, todayRequirement)
   const lowContributor = (owed >= 50 || Boolean(member.naughtyManual)) && !isExemptFromOwed(member, clock.todayIso)
   return {
@@ -169,6 +193,10 @@ export function computeMember(
     daysInClan,
     tenureBadge: tenureBadge(daysInClan),
     seasonDays,
+    thoriumSeasonDays,
+    thoriumShare,
+    thoriumGoal: requirement,
+    thoriumProrated,
     thoriumOwed: owed,
     rowTrophyTarget,
     rowThoriumTarget,
