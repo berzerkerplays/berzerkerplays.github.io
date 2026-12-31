@@ -1,4 +1,5 @@
 import { formatNumber, TENURE_LEGEND } from '../lib/calculations'
+import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { StackedName } from './StackedName'
 import { StatAmount } from './StatAmount'
@@ -53,6 +54,7 @@ export function RosterTable({
             </tr>
           )}
           {members.map((member) => {
+            const streak = thoriumStreak(member, seasonThoriumTarget, archives)
             return (
               <tr key={member.id} id={`member-${member.id}`}>
                 <td className="font-mono-num text-slate-400">{member.order}</td>
@@ -87,14 +89,14 @@ export function RosterTable({
                   <ThoriumCell
                     member={member}
                     seasonTarget={seasonThoriumTarget}
-                    archives={archives}
                     editing={editing}
                     onThoriumChange={(value) => onStatChange?.(member.id, 'thorium', value)}
                   />
                 </td>
                 <td className="font-mono-num">{member.seasonDays}</td>
-                <td className="max-w-xs text-slate-300" title={member.notes}>
-                  {member.notes || 'none'}
+                <td className="roster-notes-cell max-w-xs text-slate-300" title={member.notes}>
+                  {streak > 0 ? <span className="roster-streak">Season streak {streak}</span> : null}
+                  <span className="roster-note-text">{member.notes || 'none'}</span>
                 </td>
               </tr>
             )

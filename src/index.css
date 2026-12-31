@@ -615,8 +615,8 @@ table.roster tbody tr.pinned-row {
 .pill-red { background: rgba(248, 113, 113, 0.18); color: #f87171; }
 
 .thorium-bar {
-  margin-top: 0.35rem;
-  height: 4px;
+  margin-top: 0.4rem;
+  height: 6px;
   overflow: hidden;
   border-radius: 999px;
   background: #1e2937;
@@ -642,9 +642,27 @@ table.roster tbody tr.pinned-row {
 }
 
 .thorium-progress {
-  margin: 0.2rem 0 0;
-  color: #8ea0b8;
-  font-size: 0.75rem;
+  margin: 0.22rem 0 0;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.roster-notes-cell {
+  display: grid;
+  gap: 0.15rem;
+  align-content: center;
+}
+
+.roster-streak {
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.roster-note-text {
+  color: #cbd5e1;
 }
 
 .thorium-breakdown {
