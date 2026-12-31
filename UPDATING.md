@@ -7,7 +7,7 @@ The owner can update members by hand on the website. Officers can also update th
 1. Open the live tracker and tap **Sign in**.
 2. Unlock with Discord, or paste the owner GitHub token from the README.
 3. Turn **Officer Mode** on.
-4. Tap **Edit** on **THE CHOZEN LINEUP** to change trophies, Thorium, and notes in the table, or tap **Edit Members** for the full player form, then tap **Save**.
+4. Tap **Edit** on **THE CHOZEN LINEUP** to change trophies, Thorium, and notes in the table, move rows with the arrows, or tap **Edit Members** for the full player form, then tap **Save**.
 
 That save writes `public/data/tracker.json`. Screenshot updates stay under **Update Clan**.
 

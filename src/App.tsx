@@ -22,7 +22,7 @@ import { buildDiscordPayload } from './lib/discordMessages'
 import { DRAFT_STORAGE_KEY, loadGithubToken } from './lib/github'
 import { createGithubTokenPublisher } from './lib/githubPublisher'
 import { parseTrackerJson, trackerToJson } from './lib/io'
-import { appendChangeLog, applyLineupDrafts, denyPendingInvite, patchMember, restorePendingInvite, retireMember, type LineupDraft } from './lib/members'
+import { appendChangeLog, applyLineupDrafts, applyLineupOrders, denyPendingInvite, findMemberRoster, moveIdByNeighbor, moveIdToTarget, patchMember, restorePendingInvite, retireMember, type LineupDraft } from './lib/members'
 import type { Publisher } from './lib/publisher'
 import { buildSeasonArchive, resetSeasonStats } from './lib/seasons'
 import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
@@ -70,6 +70,7 @@ export default function App() {
   const [githubToken, setGithubToken] = useState(() => loadGithubToken())
   const [lineupEditing, setLineupEditing] = useState(false)
   const [lineupDrafts, setLineupDrafts] = useState<Record<string, LineupDraft>>({})
+  const [lineupOrders, setLineupOrders] = useState<Partial<Record<RosterKey, string[]>>>({})
   const [panel, setPanel] = useState<OfficerPanel>('')
   const [changeCount, setChangeCount] = useState(0)
   const [undoStack, setUndoStack] = useState<TrackerData[]>([])
@@ -125,8 +126,8 @@ export default function App() {
   const clock = useMemo(() => (data ? seasonClock(data.season, now) : null), [data, now])
   const previewData = useMemo(() => {
     if (!data || !lineupEditing) return data
-    return applyLineupDrafts(data, lineupDrafts)
-  }, [data, lineupDrafts, lineupEditing])
+    return applyLineupOrders(applyLineupDrafts(data, lineupDrafts), lineupOrders)
+  }, [data, lineupDrafts, lineupOrders, lineupEditing])
   const computed = useMemo(() => {
     if (!previewData || !clock) return []
     return computeRoster(previewData.rosters[rosterKey], previewData.season, clock)
@@ -173,11 +174,42 @@ export default function App() {
     if (!canEditNow() || !officerMode) return
     setLineupEditing(true)
     setLineupDrafts({})
+    setLineupOrders({})
   }
 
   function cancelLineupEdit() {
     setLineupEditing(false)
     setLineupDrafts({})
+    setLineupOrders({})
+  }
+
+  function moveLineupMember(memberId: string, direction: -1 | 1) {
+    if (!data) return
+    const roster = findMemberRoster(data, memberId)
+    if (!roster) return
+    const visibleIds = visible.map((member) => member.id)
+    const index = visibleIds.indexOf(memberId)
+    const neighborId = visibleIds[index + direction]
+    if (index < 0 || !neighborId) return
+    setLineupOrders((orders) => ({
+      ...orders,
+      [roster]: moveIdByNeighbor(
+        orders[roster] ?? data.rosters[roster].map((member) => member.id),
+        memberId,
+        neighborId,
+        direction < 0 ? 'before' : 'after',
+      ),
+    }))
+  }
+
+  function reorderLineupMember(memberId: string, targetId: string) {
+    if (!data) return
+    const roster = findMemberRoster(data, memberId)
+    if (!roster || findMemberRoster(data, targetId) !== roster) return
+    setLineupOrders((orders) => ({
+      ...orders,
+      [roster]: moveIdToTarget(orders[roster] ?? data.rosters[roster].map((member) => member.id), memberId, targetId),
+    }))
   }
 
   function updateLineupDraft(memberId: string, patch: Partial<LineupDraft>) {
@@ -209,11 +241,14 @@ export default function App() {
       return false
     }
     const source = lineupEditing
-      ? applyLineupDrafts(
-          data,
-          Object.fromEntries(
-            Object.entries(lineupDrafts).map(([id, draft]) => [id, { ...draft, notes: draft.notes.trim() }]),
+      ? applyLineupOrders(
+          applyLineupDrafts(
+            data,
+            Object.fromEntries(
+              Object.entries(lineupDrafts).map(([id, draft]) => [id, { ...draft, notes: draft.notes.trim() }]),
+            ),
           ),
+          lineupOrders,
         )
       : data
     setBusy(true)
@@ -258,6 +293,7 @@ export default function App() {
       setSavedReady(true)
       setLineupEditing(false)
       setLineupDrafts({})
+      setLineupOrders({})
       setToast('Saved')
       return true
     } catch (err) {
@@ -378,6 +414,7 @@ export default function App() {
                 setPanel('')
                 setLineupEditing(false)
                 setLineupDrafts({})
+                setLineupOrders({})
               }}
             >
               Officer Mode {officerMode ? 'On' : 'Off'}
@@ -637,7 +674,7 @@ export default function App() {
               ) : null}
             </div>
             {editing && lineupEditing ? (
-              <p className="text-sm text-slate-300">Type trophies, Thorium, and notes in the table. Nothing is published until you tap Save. Cancel puts the old values back.</p>
+              <p className="text-sm text-slate-300">Type trophies, Thorium, and notes in the table. Use the arrows to move a row. Nothing is published until you tap Save. Cancel puts the old values and order back.</p>
             ) : null}
             <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
             <RosterTable
@@ -658,6 +695,8 @@ export default function App() {
               onNotesChange={(memberId, notes) => {
                 updateLineupDraft(memberId, { notes })
               }}
+              onMove={moveLineupMember}
+              onReorder={reorderLineupMember}
             />
           </section>
         </>
