@@ -122,6 +122,67 @@ export function findMemberRoster(data: TrackerData, memberId: string): RosterKey
   return null
 }
 
+export type LineupDraft = {
+  trophies: number
+  thorium: number
+  notes: string
+}
+
+export function applyLineupDrafts(data: TrackerData, drafts: Record<string, LineupDraft>): TrackerData {
+  let next = data
+  for (const roster of ['champions', 'academy'] as const) {
+    for (const member of data.rosters[roster]) {
+      const draft = drafts[member.id]
+      if (!draft) continue
+      next = patchMember(next, member.id, {
+        trophies: draft.trophies,
+        thoriumContributed: draft.thorium,
+        notes: draft.notes,
+      })
+    }
+  }
+  return next
+}
+
+export function applyRosterOrder(data: TrackerData, roster: RosterKey, orderedIds: string[]): TrackerData {
+  const next = cloneTracker(data)
+  const remaining = [...next.rosters[roster]]
+  const ordered: Member[] = []
+  for (const id of orderedIds) {
+    const index = remaining.findIndex((member) => member.id === id)
+    if (index >= 0) ordered.push(remaining.splice(index, 1)[0])
+  }
+  next.rosters[roster] = [...ordered, ...remaining]
+  return preserveCardPhotos(data, next)
+}
+
+export function applyLineupOrders(data: TrackerData, orders: Partial<Record<RosterKey, string[]>>): TrackerData {
+  let next = data
+  for (const roster of ['champions', 'academy'] as const) {
+    const orderedIds = orders[roster]
+    if (orderedIds?.length) next = applyRosterOrder(next, roster, orderedIds)
+  }
+  return next
+}
+
+export function moveIdByNeighbor(ids: string[], memberId: string, neighborId: string, place: 'before' | 'after'): string[] {
+  if (memberId === neighborId) return ids
+  const from = ids.indexOf(memberId)
+  if (from < 0 || ids.indexOf(neighborId) < 0) return ids
+  const next = ids.filter((id) => id !== memberId)
+  const neighborIndex = next.indexOf(neighborId)
+  next.splice(place === 'before' ? neighborIndex : neighborIndex + 1, 0, memberId)
+  return next
+}
+
+export function moveIdToTarget(ids: string[], memberId: string, targetId: string): string[] {
+  if (memberId === targetId) return ids
+  const from = ids.indexOf(memberId)
+  const to = ids.indexOf(targetId)
+  if (from < 0 || to < 0) return ids
+  return moveIdByNeighbor(ids, memberId, targetId, from < to ? 'after' : 'before')
+}
+
 export function patchMember(
   data: TrackerData,
   memberId: string,

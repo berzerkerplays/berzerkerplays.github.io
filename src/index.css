@@ -1630,6 +1630,74 @@ label.btn {
   font-size: 1rem;
 }
 
+.lineup-edit-notes {
+  min-width: 9.5rem;
+}
+
+.roster-editing .roster-order-cell {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #101826;
+  min-width: 4.6rem;
+}
+
+.lineup-move {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.lineup-move-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  padding: 0;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.lineup-move-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lineup-move-order {
+  min-width: 1.2rem;
+  text-align: center;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.lineup-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  min-height: 2.6rem;
+  color: #94a3b8;
+  cursor: grab;
+  letter-spacing: -0.2em;
+  user-select: none;
+}
+
+.roster-row-dragging {
+  opacity: 0.55;
+}
+
+.roster-row-drop {
+  outline: 2px solid rgba(34, 211, 238, 0.7);
+  outline-offset: -2px;
+}
+
 .owner-unlock,
 .member-editor,
 .member-editor-form {

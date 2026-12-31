@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { patchMember } from '../src/lib/members'
+import { applyLineupDrafts, applyRosterOrder, moveIdByNeighbor, moveIdToTarget, patchMember } from '../src/lib/members'
 import type { TrackerData } from '../src/lib/types'
 
 const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
@@ -39,5 +39,29 @@ describe('manual member edits', () => {
     const next = patchMember(tracker, member.id, { name: member.name }, 'academy')
     expect(next.rosters.champions.some((entry) => entry.id === member.id)).toBe(false)
     expect(next.rosters.academy.some((entry) => entry.id === member.id && entry.pilotId === 'EO0SUS')).toBe(true)
+  })
+
+  it('applies lineup drafts for trophies, Thorium, and notes without touching other members', () => {
+    const member = tracker.rosters.champions.find((entry) => entry.pilotId === '1PNBLE')!
+    const other = tracker.rosters.champions.find((entry) => entry.id !== member.id)!
+    const next = applyLineupDrafts(tracker, {
+      [member.id]: { trophies: 4444, thorium: 3600, notes: 'Lineup note' },
+    })
+    const updated = next.rosters.champions.find((entry) => entry.id === member.id)!
+    const untouched = next.rosters.champions.find((entry) => entry.id === other.id)!
+    expect(updated.trophies).toBe(4444)
+    expect(updated.thoriumContributed).toBe(3600)
+    expect(updated.notes).toBe('Lineup note')
+    expect(untouched.notes).toBe(other.notes)
+    expect(untouched.trophies).toBe(other.trophies)
+  })
+
+  it('reorders the saved roster so the displayed # column follows the new order', () => {
+    const ids = tracker.rosters.champions.map((member) => member.id)
+    const moved = moveIdByNeighbor(ids, ids[1], ids[0], 'before')
+    const next = applyRosterOrder(tracker, 'champions', moved)
+    expect(next.rosters.champions[0].id).toBe(ids[1])
+    expect(next.rosters.champions[1].id).toBe(ids[0])
+    expect(moveIdToTarget(ids, ids[0], ids[2])[2]).toBe(ids[0])
   })
 })

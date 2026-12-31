@@ -22,7 +22,7 @@ import { buildDiscordPayload } from './lib/discordMessages'
 import { DRAFT_STORAGE_KEY, loadGithubToken } from './lib/github'
 import { createGithubTokenPublisher } from './lib/githubPublisher'
 import { parseTrackerJson, trackerToJson } from './lib/io'
-import { appendChangeLog, denyPendingInvite, patchMember, restorePendingInvite, retireMember } from './lib/members'
+import { appendChangeLog, applyLineupDrafts, applyLineupOrders, denyPendingInvite, findMemberRoster, moveIdByNeighbor, moveIdToTarget, patchMember, restorePendingInvite, retireMember, type LineupDraft } from './lib/members'
 import type { Publisher } from './lib/publisher'
 import { buildSeasonArchive, resetSeasonStats } from './lib/seasons'
 import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
@@ -69,7 +69,8 @@ export default function App() {
   const [officerMode, setOfficerMode] = useState(false)
   const [githubToken, setGithubToken] = useState(() => loadGithubToken())
   const [lineupEditing, setLineupEditing] = useState(false)
-  const [lineupDrafts, setLineupDrafts] = useState<Record<string, { trophies: number; thorium: number }>>({})
+  const [lineupDrafts, setLineupDrafts] = useState<Record<string, LineupDraft>>({})
+  const [lineupOrders, setLineupOrders] = useState<Partial<Record<RosterKey, string[]>>>({})
   const [panel, setPanel] = useState<OfficerPanel>('')
   const [changeCount, setChangeCount] = useState(0)
   const [undoStack, setUndoStack] = useState<TrackerData[]>([])
@@ -125,16 +126,8 @@ export default function App() {
   const clock = useMemo(() => (data ? seasonClock(data.season, now) : null), [data, now])
   const previewData = useMemo(() => {
     if (!data || !lineupEditing) return data
-    let next = data
-    for (const roster of ['champions', 'academy'] as const) {
-      for (const member of next.rosters[roster]) {
-        const draft = lineupDrafts[member.id]
-        if (!draft) continue
-        next = patchMember(next, member.id, { trophies: draft.trophies, thoriumContributed: draft.thorium })
-      }
-    }
-    return next
-  }, [data, lineupDrafts, lineupEditing])
+    return applyLineupOrders(applyLineupDrafts(data, lineupDrafts), lineupOrders)
+  }, [data, lineupDrafts, lineupOrders, lineupEditing])
   const computed = useMemo(() => {
     if (!previewData || !clock) return []
     return computeRoster(previewData.rosters[rosterKey], previewData.season, clock)
@@ -177,27 +170,63 @@ export default function App() {
     setSavedReady(false)
   }
 
-  function applyLineupDrafts(source: TrackerData): TrackerData {
-    let next = source
-    for (const roster of ['champions', 'academy'] as const) {
-      for (const member of source.rosters[roster]) {
-        const draft = lineupDrafts[member.id]
-        if (!draft) continue
-        next = patchMember(next, member.id, { trophies: draft.trophies, thoriumContributed: draft.thorium })
-      }
-    }
-    return next
-  }
-
   function startLineupEdit() {
     if (!canEditNow() || !officerMode) return
     setLineupEditing(true)
     setLineupDrafts({})
+    setLineupOrders({})
   }
 
   function cancelLineupEdit() {
     setLineupEditing(false)
     setLineupDrafts({})
+    setLineupOrders({})
+  }
+
+  function moveLineupMember(memberId: string, direction: -1 | 1) {
+    if (!data) return
+    const roster = findMemberRoster(data, memberId)
+    if (!roster) return
+    const visibleIds = visible.map((member) => member.id)
+    const index = visibleIds.indexOf(memberId)
+    const neighborId = visibleIds[index + direction]
+    if (index < 0 || !neighborId) return
+    setLineupOrders((orders) => ({
+      ...orders,
+      [roster]: moveIdByNeighbor(
+        orders[roster] ?? data.rosters[roster].map((member) => member.id),
+        memberId,
+        neighborId,
+        direction < 0 ? 'before' : 'after',
+      ),
+    }))
+  }
+
+  function reorderLineupMember(memberId: string, targetId: string) {
+    if (!data) return
+    const roster = findMemberRoster(data, memberId)
+    if (!roster || findMemberRoster(data, targetId) !== roster) return
+    setLineupOrders((orders) => ({
+      ...orders,
+      [roster]: moveIdToTarget(orders[roster] ?? data.rosters[roster].map((member) => member.id), memberId, targetId),
+    }))
+  }
+
+  function updateLineupDraft(memberId: string, patch: Partial<LineupDraft>) {
+    if (!data) return
+    const current = [...data.rosters.champions, ...data.rosters.academy].find((member) => member.id === memberId)
+    if (!current) return
+    setLineupDrafts((drafts) => {
+      const previous = drafts[memberId]
+      return {
+        ...drafts,
+        [memberId]: {
+          trophies: patch.trophies ?? previous?.trophies ?? current.trophies,
+          thorium: patch.thorium ?? previous?.thorium ?? current.thoriumContributed,
+          notes: patch.notes ?? previous?.notes ?? current.notes,
+        },
+      }
+    })
   }
 
   function canEditNow() {
@@ -211,7 +240,17 @@ export default function App() {
       setPanel('unlock')
       return false
     }
-    const source = lineupEditing ? applyLineupDrafts(data) : data
+    const source = lineupEditing
+      ? applyLineupOrders(
+          applyLineupDrafts(
+            data,
+            Object.fromEntries(
+              Object.entries(lineupDrafts).map(([id, draft]) => [id, { ...draft, notes: draft.notes.trim() }]),
+            ),
+          ),
+          lineupOrders,
+        )
+      : data
     setBusy(true)
     setStatus('')
     try {
@@ -254,6 +293,7 @@ export default function App() {
       setSavedReady(true)
       setLineupEditing(false)
       setLineupDrafts({})
+      setLineupOrders({})
       setToast('Saved')
       return true
     } catch (err) {
@@ -374,6 +414,7 @@ export default function App() {
                 setPanel('')
                 setLineupEditing(false)
                 setLineupDrafts({})
+                setLineupOrders({})
               }}
             >
               Officer Mode {officerMode ? 'On' : 'Off'}
@@ -633,7 +674,7 @@ export default function App() {
               ) : null}
             </div>
             {editing && lineupEditing ? (
-              <p className="text-sm text-slate-300">Type trophies and Thorium in the table. Nothing is published until you tap Save. Cancel puts the old numbers back.</p>
+              <p className="text-sm text-slate-300">Type trophies, Thorium, and notes in the table. Use the arrows to move a row. Nothing is published until you tap Save. Cancel puts the old values and order back.</p>
             ) : null}
             <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
             <RosterTable
@@ -649,16 +690,13 @@ export default function App() {
               }
               onOpen={setSelected}
               onStatChange={(memberId, field, value) => {
-                const current = [...data.rosters.champions, ...data.rosters.academy].find((member) => member.id === memberId)
-                if (!current) return
-                setLineupDrafts((drafts) => ({
-                  ...drafts,
-                  [memberId]: {
-                    trophies: field === 'trophies' ? value : (drafts[memberId]?.trophies ?? current.trophies),
-                    thorium: field === 'thorium' ? value : (drafts[memberId]?.thorium ?? current.thoriumContributed),
-                  },
-                }))
+                updateLineupDraft(memberId, field === 'trophies' ? { trophies: value } : { thorium: value })
               }}
+              onNotesChange={(memberId, notes) => {
+                updateLineupDraft(memberId, { notes })
+              }}
+              onMove={moveLineupMember}
+              onReorder={reorderLineupMember}
             />
           </section>
         </>
