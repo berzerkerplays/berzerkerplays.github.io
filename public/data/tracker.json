@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2026-12-31T01:24:54.592Z",
+  "updatedAt": "2026-12-31T01:36:31.287Z",
   "season": {
     "seasonStart": "2026-11-30",
     "seasonEnd": "2027-01-01",
@@ -215,9 +215,10 @@
           "day": 15
         },
         "status": "Active",
-        "rank": "Member",
+        "rank": "Senior Officer",
         "consecutiveGreenSeasons": 0,
-        "thoriumCarryOver": 0
+        "thoriumCarryOver": 0,
+        "inGameThorium": 12000
       },
       {
         "id": "epsilon",
@@ -937,9 +938,21 @@
       "updatedBy": "DΛГK ◎ MΛTTΞГ",
       "action": "publish",
       "detail": "Published by DΛГK ◎ MΛTTΞГ"
+    },
+    {
+      "at": "2026-12-31T01:36:30.748Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2026-12-31T01:36:31.287Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Published by [BERZ] BERZERKER"
     }
   ],
-  "updatedBy": "DΛГK ◎ MΛTTΞГ",
+  "updatedBy": "[BERZ] BERZERKER",
   "calendar": {
     "events": [
       {
