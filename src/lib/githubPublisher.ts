@@ -5,7 +5,7 @@ import {
   dispatchDiscordWorkflow,
   type DiscordRunStatus,
 } from './github'
-import { splitDiscordMessages, stampUpdatedBy, type DiscordPostRequest, type Publisher, type PublishRequest } from './publisher'
+import { splitDiscordMessages, type DiscordPostRequest, type Publisher, type PublishRequest } from './publisher'
 
 export function createGithubTokenPublisher(token: string): Publisher {
   return {
@@ -18,9 +18,8 @@ export function createGithubTokenPublisher(token: string): Publisher {
       return url
     },
     async postDiscord(request: DiscordPostRequest) {
-      const stamped = stampUpdatedBy(request.message, request.updatedBy)
-      for (const chunk of splitDiscordMessages(stamped)) {
-        await dispatchDiscordWorkflow(token, request.channel, chunk, request.messageType)
+      for (const chunk of splitDiscordMessages(request.message)) {
+        await dispatchDiscordWorkflow(token, request.channel, chunk, request.messageType, request.updatedBy)
       }
     },
     async pollDiscord(onStatus: (status: DiscordRunStatus, url?: string) => void) {
