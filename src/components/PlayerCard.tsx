@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { altLabel, mainMember } from '../lib/alts'
 import { isBirthdayToday } from '../lib/birthdays'
-import { formatNumber, memberDisplayName, TENURE_LEGEND } from '../lib/calculations'
+import { formatNumber, memberDisplayName, snapThoriumToFifty, TENURE_LEGEND } from '../lib/calculations'
 import { cardBirthdayText, cardDiscordLine, cardJoinedLine, cardPilotLine, cardStreakBadge, cardTagName } from '../lib/cardLayout'
 import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
@@ -11,6 +11,7 @@ import { findTitle } from '../lib/titles'
 import { BirthdayField } from './BirthdayField'
 import { CardPhoto } from './CardPhoto'
 import { Modal } from './Modal'
+import { StatEditInput } from './StatEditInput'
 import { ThoriumIcon } from './ThoriumIcon'
 import { TitlePicker } from './TitlePicker'
 
@@ -204,11 +205,23 @@ export function PlayerCard({
             <BirthdayField value={draft.birthday} onChange={(birthdayValue) => setDraft({ ...draft, birthday: birthdayValue })} />
             <label className="text-sm text-slate-200">
               Trophies
-              <input className="mt-1 w-full" type="number" value={draft.trophies} onChange={(event) => setDraft({ ...draft, trophies: Number(event.target.value) })} />
+              <StatEditInput
+                className="mt-1 w-full"
+                value={Number(draft.trophies) || 0}
+                ariaLabel="Trophies"
+                onChange={(trophies) => setDraft({ ...draft, trophies })}
+              />
             </label>
             <label className="text-sm text-slate-200">
               <span className="thorium-amount"><ThoriumIcon /> Thorium</span>
-              <input className="mt-1 w-full" type="number" value={draft.thoriumContributed} onChange={(event) => setDraft({ ...draft, thoriumContributed: Number(event.target.value) })} />
+              <StatEditInput
+                className="mt-1 w-full"
+                value={Number(draft.thoriumContributed) || 0}
+                step={50}
+                snap={snapThoriumToFifty}
+                ariaLabel="Thorium"
+                onChange={(thoriumContributed) => setDraft({ ...draft, thoriumContributed })}
+              />
             </label>
             <label className="text-sm text-slate-200">
               Carry-over from last season
@@ -245,7 +258,14 @@ export function PlayerCard({
                 className="btn btn-cyan"
                 type="button"
                 onClick={() => {
-                  onSave?.({ ...draft, name: draft.name.trim() || draft.discordName.trim(), title: draft.title, cardPhoto: member.cardPhoto })
+                  onSave?.({
+                    ...draft,
+                    name: draft.name.trim() || draft.discordName.trim(),
+                    title: draft.title,
+                    cardPhoto: member.cardPhoto,
+                    trophies: Number(draft.trophies) || 0,
+                    thoriumContributed: snapThoriumToFifty(Number(draft.thoriumContributed) || 0),
+                  })
                   setEditingCard(false)
                 }}
               >

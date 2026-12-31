@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { formatNumber } from '../lib/calculations'
+import { formatNumber, snapThoriumToFifty } from '../lib/calculations'
 import { currentAdjustment, currentInGameThorium } from '../lib/thorium'
 import type { ComputedMember } from '../lib/types'
 import { StatAmount } from './StatAmount'
+import { StatEditInput } from './StatEditInput'
 import { ThoriumIcon } from './ThoriumIcon'
 
 interface Props {
@@ -49,15 +50,12 @@ export function ThoriumCell({ member, seasonTarget, editing = false, onThoriumCh
         {editing ? (
           <label className="lineup-edit-field">
             <ThoriumIcon />
-            <input
-              className="lineup-edit-input"
-              type="number"
-              inputMode="numeric"
-              min={0}
+            <StatEditInput
               value={member.thoriumContributed}
-              aria-label={`Thorium for ${member.discordName || member.name}`}
-              onClick={(event) => event.stopPropagation()}
-              onChange={(event) => onThoriumChange?.(Math.max(0, Number(event.target.value) || 0))}
+              step={50}
+              snap={snapThoriumToFifty}
+              ariaLabel={`Thorium for ${member.name || member.discordName}`}
+              onChange={(value) => onThoriumChange?.(value)}
             />
           </label>
         ) : (

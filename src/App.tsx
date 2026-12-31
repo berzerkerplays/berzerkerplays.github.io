@@ -17,7 +17,7 @@ import { SeasonPanel } from './components/SeasonPanel'
 import { UpdateWizard } from './components/UpdateWizard'
 import { createBackendPublisher, fetchOfficerSession, loadWorkerUrl, type OfficerSession } from './lib/backendPublisher'
 import { attachKnownCardPhoto, preserveCardPhotos } from './lib/cardPhotos'
-import { cloneTracker, computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant, seasonEndWindowOpen } from './lib/calculations'
+import { cloneTracker, computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant, seasonEndWindowOpen, snapThoriumToFifty } from './lib/calculations'
 import { buildDiscordPayload } from './lib/discordMessages'
 import { DRAFT_STORAGE_KEY, loadGithubToken } from './lib/github'
 import { createGithubTokenPublisher } from './lib/githubPublisher'
@@ -245,7 +245,10 @@ export default function App() {
           applyLineupDrafts(
             data,
             Object.fromEntries(
-              Object.entries(lineupDrafts).map(([id, draft]) => [id, { ...draft, notes: draft.notes.trim() }]),
+              Object.entries(lineupDrafts).map(([id, draft]) => [
+                id,
+                { ...draft, notes: draft.notes.trim(), thorium: snapThoriumToFifty(draft.thorium) },
+              ]),
             ),
           ),
           lineupOrders,
@@ -674,7 +677,7 @@ export default function App() {
               ) : null}
             </div>
             {editing && lineupEditing ? (
-              <p className="text-sm text-slate-300">Type trophies, Thorium, and notes in the table. Use the arrows to move a row. Nothing is published until you tap Save. Cancel puts the old values and order back.</p>
+              <p className="text-sm text-slate-300">Type trophies, Thorium, and notes in the table. Thorium snaps to the nearest 50. Use the arrows to move a row. Nothing is published until you tap Save. Cancel puts the old values and order back.</p>
             ) : null}
             <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
             <RosterTable
