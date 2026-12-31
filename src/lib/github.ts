@@ -89,7 +89,7 @@ export type DiscordRunStatus = 'queued' | 'running' | 'posted' | 'failed'
 
 export async function dispatchDiscordWorkflow(
   token: string,
-  channel: 'update' | 'history',
+  channel: 'update' | 'academy' | 'history',
   message: string,
   messageType = 'roster',
 ): Promise<void> {

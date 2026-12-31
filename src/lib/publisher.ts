@@ -7,7 +7,7 @@ export interface PublishRequest {
 }
 
 export interface DiscordPostRequest {
-  channel: 'update' | 'history'
+  channel: 'update' | 'academy' | 'history'
   messageType: string
   message: string
   updatedBy: string
