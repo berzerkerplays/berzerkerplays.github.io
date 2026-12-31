@@ -169,6 +169,10 @@ export function PlayerCard({
             </div>
             {photoStatus ? <p className="text-sm text-red-200">{photoStatus}</p> : null}
             <label className="text-sm text-slate-200">
+              In-game name
+              <input className="mt-1 w-full" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+            </label>
+            <label className="text-sm text-slate-200">
               Discord name
               <input className="mt-1 w-full" value={draft.discordName} onChange={(event) => setDraft({ ...draft, discordName: event.target.value })} />
             </label>

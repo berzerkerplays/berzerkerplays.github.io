@@ -6,7 +6,7 @@ import { buildSeasonArchive, resetSeasonStats } from '../src/lib/seasons'
 import { effectiveStatus, isExemptFromOwed } from '../src/lib/status'
 import type { TrackerData } from '../src/lib/types'
 
-const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
 describe('vacation and excused', () => {
   it('auto-returns after the end date and skips owed pings while away', () => {

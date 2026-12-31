@@ -5,7 +5,7 @@ import { applyReviewRows, buildReviewRows } from '../src/lib/screenshotApply'
 import { matchChosenTitle, matchTitle } from '../src/lib/titles'
 import type { TrackerData } from '../src/lib/types'
 
-const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
 describe('OCR title matching', () => {
   it('fuzzy-matches title names from roster OCR text', () => {

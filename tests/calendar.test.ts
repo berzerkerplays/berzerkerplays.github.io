@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { occurrencesBetween, occurrencesInMonth, occurrencesInWeek, upcomingOccurrences, zonedTimeToUtc } from '../src/lib/calendar'
 import type { TrackerData } from '../src/lib/types'
 
-const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
 describe('clan calendar', () => {
   it('stores the recurring clan events in Pacific time', () => {

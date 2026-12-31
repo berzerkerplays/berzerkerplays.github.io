@@ -6,7 +6,7 @@ import { matchMember } from '../src/lib/matching'
 import { appendChangeLog, createMember, findDuplicate, isValidPilotId, restoreFormerMember, retireMember } from '../src/lib/members'
 import type { TrackerData } from '../src/lib/types'
 
-const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
 describe('alt accounts', () => {
   it('links DarkBot770 to DarkBot and keeps DARK MATTER as a main', () => {

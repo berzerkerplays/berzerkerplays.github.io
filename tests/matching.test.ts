@@ -5,7 +5,7 @@ import { matchMember, normalizeName } from '../src/lib/matching'
 import { applyInGameThorium } from '../src/lib/thorium'
 import type { TrackerData } from '../src/lib/types'
 
-const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
 describe('name matching', () => {
   it('folds War Robots symbol names', () => {

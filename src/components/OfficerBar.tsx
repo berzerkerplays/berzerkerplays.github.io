@@ -2,6 +2,7 @@ export function OfficerBar({
   changeCount,
   busy,
   showEndSeason,
+  onEditMembers,
   onUpdateClan,
   onAddMember,
   onRemoveMember,
@@ -14,6 +15,7 @@ export function OfficerBar({
   changeCount: number
   busy: boolean
   showEndSeason: boolean
+  onEditMembers: () => void
   onUpdateClan: () => void
   onAddMember: () => void
   onRemoveMember: () => void
@@ -25,6 +27,10 @@ export function OfficerBar({
 }) {
   return (
     <nav className="officer-bar" aria-label="Officer actions">
+      <button className="officer-bar-btn officer-bar-edit" type="button" onClick={onEditMembers}>
+        <span>✏️</span>
+        <span>Edit Members</span>
+      </button>
       <button className="officer-bar-btn" type="button" onClick={onUpdateClan}>
         <span>📸</span>
         <span>Update Clan</span>

@@ -1,6 +1,15 @@
 # Updating the BERZ GANG TRACKER
 
-Officers can update the site from Admin. Nova, or any assistant with repo write access, can update it by committing one JSON file.
+The owner can update members by hand on the website. Officers can also update the site from Admin. Nova, or any assistant with repo write access, can update it by committing one JSON file.
+
+## Manual website edits
+
+1. Open the live tracker and tap **Sign in**.
+2. Unlock with Discord, or paste the owner GitHub token from the README.
+3. Turn **Officer Mode** on.
+4. Tap **Edit Members**, change the player, then tap **Save**.
+
+That save writes `public/data/tracker.json`. Screenshot updates stay under **Update Clan**.
 
 ## Scriptable update
 
