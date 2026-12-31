@@ -15,6 +15,7 @@ interface Props {
   editing?: boolean
   onOpen?: (member: ComputedMember) => void
   onStatChange?: (memberId: string, field: 'trophies' | 'thorium', value: number) => void
+  onNotesChange?: (memberId: string, notes: string) => void
 }
 
 export function RosterTable({
@@ -25,6 +26,7 @@ export function RosterTable({
   editing = false,
   onOpen,
   onStatChange,
+  onNotesChange,
 }: Props) {
   return (
     <div className="panel table-wrap rounded-2xl">
@@ -96,7 +98,18 @@ export function RosterTable({
                 <td className="font-mono-num">{member.seasonDays}</td>
                 <td className="roster-notes-cell max-w-xs text-slate-300" title={member.notes}>
                   {streak > 0 ? <span className="roster-streak">Season streak {streak}</span> : null}
-                  <span className="roster-note-text">{member.notes || 'none'}</span>
+                  {editing ? (
+                    <input
+                      className="lineup-edit-input lineup-edit-notes"
+                      type="text"
+                      value={member.notes}
+                      placeholder="none"
+                      aria-label={`Notes for ${member.discordName || member.name}`}
+                      onChange={(event) => onNotesChange?.(member.id, event.target.value)}
+                    />
+                  ) : (
+                    <span className="roster-note-text">{member.notes || 'none'}</span>
+                  )}
                 </td>
               </tr>
             )

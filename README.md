@@ -40,7 +40,7 @@ The owner can update the roster from an iPhone or computer. Screenshot updates a
 1. Open [https://berzerkerplays.github.io/](https://berzerkerplays.github.io/) and tap **Sign in**.
 2. Paste the GitHub token described below, then tap **Unlock editing**.
 3. Leave **Officer Mode** on.
-4. With **Officer Mode** on, tap **Edit** at the top right of **THE CHOZEN LINEUP** to type trophies and Thorium straight into the table. Tap **Save** to publish, or **Cancel** to leave the old numbers. Visitors never see that Edit button.
+4. With **Officer Mode** on, tap **Edit** at the top right of **THE CHOZEN LINEUP** to type trophies, Thorium, and notes straight into the table. The season streak line stays display-only. Tap **Save** to publish, or **Cancel** to leave the old values. Visitors never see that Edit button.
 5. Tap **Edit Members** to change a name, trophies, Thorium, join date, rank, notes, or other member fields.
 6. Use **Add Member** or **Remove** for roster changes.
 7. Tap **Save**. The site commits `public/data/tracker.json` to `main`. After the Pages deploy finishes, every visitor sees the new numbers.

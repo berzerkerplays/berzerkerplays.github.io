@@ -1630,6 +1630,10 @@ label.btn {
   font-size: 1rem;
 }
 
+.lineup-edit-notes {
+  min-width: 9.5rem;
+}
+
 .owner-unlock,
 .member-editor,
 .member-editor-form {

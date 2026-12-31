@@ -122,6 +122,28 @@ export function findMemberRoster(data: TrackerData, memberId: string): RosterKey
   return null
 }
 
+export type LineupDraft = {
+  trophies: number
+  thorium: number
+  notes: string
+}
+
+export function applyLineupDrafts(data: TrackerData, drafts: Record<string, LineupDraft>): TrackerData {
+  let next = data
+  for (const roster of ['champions', 'academy'] as const) {
+    for (const member of data.rosters[roster]) {
+      const draft = drafts[member.id]
+      if (!draft) continue
+      next = patchMember(next, member.id, {
+        trophies: draft.trophies,
+        thoriumContributed: draft.thorium,
+        notes: draft.notes,
+      })
+    }
+  }
+  return next
+}
+
 export function patchMember(
   data: TrackerData,
   memberId: string,
