@@ -1560,9 +1560,56 @@ label.btn {
     min-width: 780px;
   }
 
+  .lineup-header {
+    align-items: flex-start;
+  }
+
+  .lineup-header-actions .btn,
+  .lineup-edit-btn {
+    min-height: 2.6rem;
+    padding: 0.45rem 0.8rem;
+  }
+
   .thorium-cell {
     min-width: 132px;
   }
+}
+
+.lineup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lineup-header h2 {
+  min-width: 0;
+}
+
+.lineup-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+}
+
+.lineup-edit-btn {
+  flex: 0 0 auto;
+  min-width: 5.5rem;
+}
+
+.lineup-edit-field {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+}
+
+.lineup-edit-input {
+  width: 100%;
+  min-width: 4.5rem;
+  min-height: 2.4rem;
+  padding: 0.3rem 0.4rem;
+  font-size: 1rem;
 }
 
 .owner-unlock,

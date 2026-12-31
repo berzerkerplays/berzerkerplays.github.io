@@ -67,6 +67,8 @@ export default function App() {
   const [session, setSession] = useState<OfficerSession>({ signedIn: false })
   const [officerMode, setOfficerMode] = useState(false)
   const [githubToken, setGithubToken] = useState(() => loadGithubToken())
+  const [lineupEditing, setLineupEditing] = useState(false)
+  const [lineupDrafts, setLineupDrafts] = useState<Record<string, { trophies: number; thorium: number }>>({})
   const [panel, setPanel] = useState<OfficerPanel>('')
   const [changeCount, setChangeCount] = useState(0)
   const [undoStack, setUndoStack] = useState<TrackerData[]>([])
@@ -120,10 +122,22 @@ export default function App() {
   }, [toast])
 
   const clock = useMemo(() => (data ? seasonClock(data.season, now) : null), [data, now])
+  const previewData = useMemo(() => {
+    if (!data || !lineupEditing) return data
+    let next = data
+    for (const roster of ['champions', 'academy'] as const) {
+      for (const member of next.rosters[roster]) {
+        const draft = lineupDrafts[member.id]
+        if (!draft) continue
+        next = patchMember(next, member.id, { trophies: draft.trophies, thoriumContributed: draft.thorium })
+      }
+    }
+    return next
+  }, [data, lineupDrafts, lineupEditing])
   const computed = useMemo(() => {
-    if (!data || !clock) return []
-    return computeRoster(data.rosters[rosterKey], data.season, clock)
-  }, [data, clock, rosterKey])
+    if (!previewData || !clock) return []
+    return computeRoster(previewData.rosters[rosterKey], previewData.season, clock)
+  }, [previewData, clock, rosterKey])
 
   const visible = useMemo(() => {
     let rows = [...computed]
@@ -162,6 +176,37 @@ export default function App() {
     setSavedReady(false)
   }
 
+  function applyLineupDrafts(source: TrackerData): TrackerData {
+    let next = source
+    for (const roster of ['champions', 'academy'] as const) {
+      for (const member of source.rosters[roster]) {
+        const draft = lineupDrafts[member.id]
+        if (!draft) continue
+        next = patchMember(next, member.id, { trophies: draft.trophies, thoriumContributed: draft.thorium })
+      }
+    }
+    return next
+  }
+
+  function startLineupEdit() {
+    if (!canEditNow()) {
+      setPanel('unlock')
+      return
+    }
+    setOfficerMode(true)
+    setLineupEditing(true)
+    setLineupDrafts({})
+  }
+
+  function cancelLineupEdit() {
+    setLineupEditing(false)
+    setLineupDrafts({})
+  }
+
+  function canEditNow() {
+    return session.signedIn || Boolean(githubToken)
+  }
+
   async function saveSite() {
     const publisher = currentPublisher()
     if (!data || !publisher) {
@@ -169,10 +214,11 @@ export default function App() {
       setPanel('unlock')
       return false
     }
+    const source = lineupEditing ? applyLineupDrafts(data) : data
     setBusy(true)
     setStatus('')
     try {
-      const stamped = appendChangeLog(preserveCardPhotos(data, cloneTracker(data)), officerName(), 'publish', 'Saved the clan list')
+      const stamped = appendChangeLog(preserveCardPhotos(source, cloneTracker(source)), officerName(), 'publish', 'Saved the clan list')
       const extraFiles = []
       if (pendingArchive) {
         extraFiles.push({
@@ -209,6 +255,8 @@ export default function App() {
       setChangeCount(0)
       setUndoStack([])
       setSavedReady(true)
+      setLineupEditing(false)
+      setLineupDrafts({})
       setToast('Saved')
       return true
     } catch (err) {
@@ -567,19 +615,50 @@ export default function App() {
           <PendingInvites members={data.pendingInvites ?? []} />
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl tracking-[0.16em] text-cyan-200 md:text-3xl">THE CHOZEN LINEUP</h2>
+            <div className="lineup-header">
+              <h2 className="font-display text-2xl tracking-[0.16em] text-cyan-200 md:text-3xl">THE CHOZEN LINEUP</h2>
+              {lineupEditing ? (
+                <div className="lineup-header-actions">
+                  <button className="btn btn-ghost" type="button" disabled={busy} onClick={cancelLineupEdit}>
+                    Cancel
+                  </button>
+                  <button className="btn btn-cyan" type="button" disabled={busy} onClick={() => void saveSite()}>
+                    Save
+                  </button>
+                </div>
+              ) : (
+                <button className="btn btn-gold lineup-edit-btn" type="button" onClick={startLineupEdit}>
+                  Edit
+                </button>
+              )}
+            </div>
+            {lineupEditing ? (
+              <p className="text-sm text-slate-300">Type trophies and Thorium in the table. Nothing is published until you tap Save. Cancel puts the old numbers back.</p>
+            ) : null}
             <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
             <RosterTable
               members={visible}
               lookupMembers={lookupMembers}
               seasonThoriumTarget={data.season.seasonThoriumTarget}
               archives={archives}
+              editing={lineupEditing}
               emptyMessage={
                 rosterKey === 'academy' && data.rosters.academy.length === 0
                   ? 'CHOZEN ACADEMY is ready for overflow members.'
                   : 'No members match this view.'
               }
               onOpen={setSelected}
+              onStatChange={(memberId, field, value) => {
+                const current = [...data.rosters.champions, ...data.rosters.academy].find((member) => member.id === memberId)
+                if (!current) return
+                setLineupDrafts((drafts) => ({
+                  ...drafts,
+                  [memberId]: {
+                    trophies: field === 'trophies' ? value : (drafts[memberId]?.trophies ?? current.trophies),
+                    thorium: field === 'thorium' ? value : (drafts[memberId]?.thorium ?? current.thoriumContributed),
+                  },
+                }))
+              }}
             />
           </section>
         </>

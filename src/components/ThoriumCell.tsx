@@ -10,9 +10,11 @@ interface Props {
   member: ComputedMember
   seasonTarget: number
   archives?: SeasonArchive[]
+  editing?: boolean
+  onThoriumChange?: (value: number) => void
 }
 
-export function ThoriumCell({ member, seasonTarget, archives = [] }: Props) {
+export function ThoriumCell({ member, seasonTarget, archives = [], editing = false, onThoriumChange }: Props) {
   const [open, setOpen] = useState(false)
   const inGame = currentInGameThorium(member)
   const adjustment = currentAdjustment(member)
@@ -32,22 +34,41 @@ export function ThoriumCell({ member, seasonTarget, archives = [] }: Props) {
     <div
       className="thorium-cell"
       title={breakdown}
-      onClick={() => setOpen((value) => !value)}
+      onClick={() => {
+        if (!editing) setOpen((value) => !value)
+      }}
       onKeyDown={(event) => {
+        if (editing) return
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
           setOpen((value) => !value)
         }
       }}
-      role="button"
-      tabIndex={0}
+      role={editing ? undefined : 'button'}
+      tabIndex={editing ? undefined : 0}
     >
       <div className="thorium-main">
-        <StatAmount
-          className={`font-mono-num tone-${member.thoriumTone}`}
-          icon={<ThoriumIcon />}
-          value={formatNumber(member.thoriumContributed)}
-        />
+        {editing ? (
+          <label className="lineup-edit-field">
+            <ThoriumIcon />
+            <input
+              className="lineup-edit-input"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              value={member.thoriumContributed}
+              aria-label={`Thorium for ${member.discordName || member.name}`}
+              onClick={(event) => event.stopPropagation()}
+              onChange={(event) => onThoriumChange?.(Math.max(0, Number(event.target.value) || 0))}
+            />
+          </label>
+        ) : (
+          <StatAmount
+            className={`font-mono-num tone-${member.thoriumTone}`}
+            icon={<ThoriumIcon />}
+            value={formatNumber(member.thoriumContributed)}
+          />
+        )}
         {streak ? <span className="thorium-streak">{streak}</span> : null}
       </div>
       <div className="thorium-bar" aria-hidden="true">

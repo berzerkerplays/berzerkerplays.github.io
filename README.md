@@ -40,9 +40,10 @@ The owner can update the roster from an iPhone or computer. Screenshot updates a
 1. Open [https://berzerkerplays.github.io/](https://berzerkerplays.github.io/) and tap **Sign in**.
 2. Paste the GitHub token described below, then tap **Unlock editing**.
 3. Leave **Officer Mode** on.
-4. Tap **Edit Members** to change a name, trophies, Thorium, join date, rank, notes, or other member fields.
-5. Use **Add Member** or **Remove** for roster changes.
-6. Tap **Save**. The site commits `public/data/tracker.json` to `main`. After the Pages deploy finishes, every visitor sees the new numbers.
+4. Tap **Edit** at the top right of **THE CHOZEN LINEUP** to type trophies and Thorium straight into the table. Tap **Save** to publish, or **Cancel** to leave the old numbers.
+5. Tap **Edit Members** to change a name, trophies, Thorium, join date, rank, notes, or other member fields.
+6. Use **Add Member** or **Remove** for roster changes.
+7. Tap **Save**. The site commits `public/data/tracker.json` to `main`. After the Pages deploy finishes, every visitor sees the new numbers.
 
 The token is stored only in that browser's `localStorage`. It is never committed. Visitors without the token still see the normal read-only tracker.
 
