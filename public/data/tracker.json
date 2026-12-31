@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2026-12-31T01:40:40.284Z",
+  "updatedAt": "2026-12-31T01:44:48.506Z",
   "season": {
     "seasonStart": "2026-11-30",
     "seasonEnd": "2027-01-01",
@@ -166,18 +166,6 @@
         "consecutiveGreenSeasons": 0,
         "thoriumCarryOver": 0,
         "cardPhoto": "/img/cards/1PNBLE.webp?v=1798522121223",
-        "order": 1,
-        "daysInClan": 951,
-        "tenureBadge": "💎 2Y",
-        "seasonDays": 31,
-        "thoriumOwed": 0,
-        "rowTrophyTarget": 1798,
-        "rowThoriumTarget": 3500,
-        "trophyTone": "red",
-        "thoriumTone": "green",
-        "onTrack": false,
-        "lowContributor": false,
-        "title": "mentor",
         "inGameThorium": 4500
       },
       {
@@ -200,9 +188,7 @@
         "cardPhoto": "/img/cards/1PNBLE.webp?v=1798522121223",
         "title": "mentor",
         "order": 2,
-        "daysInClan": 469,
         "tenureBadge": "🔥 1Y",
-        "seasonDays": 29,
         "thoriumOwed": 0,
         "rowTrophyTarget": 1682,
         "rowThoriumTarget": 3300,
@@ -978,13 +964,19 @@
       "detail": "Saved the clan list"
     },
     {
-      "at": "2026-12-31T01:40:39.679Z",
+      "at": "2026-12-31T01:39:36.191Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Published by [BERZ] BERZERKER"
+    },
+    {
+      "at": "2026-12-31T01:44:47.908Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Saved the clan list"
     },
     {
-      "at": "2026-12-31T01:40:40.284Z",
+      "at": "2026-12-31T01:44:48.506Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Published by [BERZ] BERZERKER"
