@@ -12,6 +12,7 @@ A GitHub Pages static app. Clan data lives in `public/data/tracker.json` and is 
 - Clan History of past season archives, birthdays, and player cards
 - Trophy / Thorium targets from the real season end instant, Thorium Owed, tenure badges, and a Thorium list
 - Officer **Admin** editor that can publish `tracker.json` with Discord sign-in or a fine-grained GitHub token
+- Owner edit mode for adding, renaming, removing, and updating members by hand on a phone
 - Alt-account tags and a simple pending invites prospect list
 
 ## Local development
@@ -32,8 +33,38 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the Vite app a
 
 In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
 
+## Edit members by hand
+
+The owner can update the roster from an iPhone or computer. Screenshot updates are still available in Officer Mode.
+
+1. Open [https://berzerkerplays.github.io/](https://berzerkerplays.github.io/) and tap **Sign in**.
+2. Paste the GitHub token described below, then tap **Unlock editing**.
+3. Leave **Officer Mode** on.
+4. Tap **Edit Members** to change a name, trophies, Thorium, join date, rank, notes, or other member fields.
+5. Use **Add Member** or **Remove** for roster changes.
+6. Tap **Save**. The site commits `public/data/tracker.json` to `main`. After the Pages deploy finishes, every visitor sees the new numbers.
+
+The token is stored only in that browser's `localStorage`. It is never committed. Visitors without the token still see the normal read-only tracker.
+
+Fallback: edit `public/data/tracker.json` in GitHub's web editor. Field notes are in `public/data/MEMBERS.md`.
+
+## Create the owner GitHub token
+
+Use a fine-grained personal access token with the smallest permission that can save the roster.
+
+1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
+2. Click **Generate new token**.
+3. Name it `CHOZEN tracker owner`.
+4. Set **Resource owner** to `berzerkerplays`.
+5. Under **Repository access**, choose **Only select repositories** and pick `berzerkerplays/berzerkerplays.github.io`.
+6. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**. Leave every other permission at **No access**.
+7. Generate the token and copy it once. GitHub will not show it again.
+8. On the tracker, tap **Sign in**, paste the token, and tap **Unlock editing**.
+
+This token can save member data. Discord posts still use officer Discord sign-in, or a token that also has **Actions: Read and write**.
+
 ## Admin publishing
 
 Officers sign in with Discord after the owner deploys the Worker in `SETUP_AUTH.md`. A fine-grained personal access token scoped to `berzerkerplays/berzerkerplays.github.io` with **Contents: Read and write** remains as the owner fallback. The token stays in the officer's browser `localStorage` and is never committed.
 
-**Save & Publish to GitHub** commits `public/data/tracker.json` to `main`, which retriggers the Pages deploy.
+**Save** commits `public/data/tracker.json` to `main`, which retriggers the Pages deploy.

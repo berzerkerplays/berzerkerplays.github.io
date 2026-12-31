@@ -1,5 +1,5 @@
 import { attachKnownCardPhoto, preserveCardPhotos } from './cardPhotos'
-import { emptyMember, todayIso } from './calculations'
+import { cloneTracker, emptyMember, todayIso } from './calculations'
 import { applyInGameThorium } from './thorium'
 import type { ChangeLogEntry, FormerMember, LeaveReason, Member, RosterKey, TrackerData } from './types'
 
@@ -113,6 +113,55 @@ export function restoreFormerMember(data: TrackerData, memberId: string): Tracke
   const [former] = next.formerMembers!.splice(index, 1)
   const { leaveDate: _leaveDate, leaveReason: _leaveReason, previousRoster, ...member } = former
   next.rosters[previousRoster || 'champions'].push(attachKnownCardPhoto(data, member))
+  return preserveCardPhotos(data, next)
+}
+
+export function findMemberRoster(data: TrackerData, memberId: string): RosterKey | null {
+  if (data.rosters.champions.some((member) => member.id === memberId)) return 'champions'
+  if (data.rosters.academy.some((member) => member.id === memberId)) return 'academy'
+  return null
+}
+
+export function patchMember(
+  data: TrackerData,
+  memberId: string,
+  patch: Partial<Member>,
+  roster?: RosterKey,
+): TrackerData {
+  const next = cloneTracker(data)
+  const currentRoster = findMemberRoster(next, memberId)
+  if (!currentRoster) throw new Error('Member not found')
+  const index = next.rosters[currentRoster].findIndex((member) => member.id === memberId)
+  const current = next.rosters[currentRoster][index]
+  const updated: Member = {
+    ...current,
+    ...patch,
+    id: current.id,
+    cardPhoto: patch.cardPhoto ?? current.cardPhoto,
+    name: (patch.name ?? current.name).trim() || current.name,
+    discordName: (patch.discordName ?? current.discordName).trim(),
+    notes: patch.notes ?? current.notes,
+  }
+  if (typeof patch.trophies === 'number') updated.trophies = Math.max(0, Math.round(patch.trophies) || 0)
+  if (typeof patch.thoriumContributed === 'number') {
+    const contributed = Math.max(0, Math.round(patch.thoriumContributed) || 0)
+    const adjustment = updated.thoriumAdjustment ?? 0
+    updated.thoriumContributed = contributed
+    updated.inGameThorium = contributed - adjustment
+  }
+  if (typeof patch.pilotId === 'string') updated.pilotId = patch.pilotId.trim().toUpperCase()
+  if ('birthday' in patch && !patch.birthday) delete updated.birthday
+  if (!updated.title) delete updated.title
+  if (updated.discordName && updated.discordUserId) {
+    next.discordUserMap[updated.discordName] = updated.discordUserId
+  }
+  const targetRoster = roster ?? currentRoster
+  if (targetRoster === currentRoster) {
+    next.rosters[currentRoster][index] = updated
+  } else {
+    next.rosters[currentRoster].splice(index, 1)
+    next.rosters[targetRoster].push(updated)
+  }
   return preserveCardPhotos(data, next)
 }
 

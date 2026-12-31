@@ -86,7 +86,7 @@ describe('season countdown', () => {
 })
 
 describe('pending invites', () => {
-  const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+  const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
   it('approves a prospect onto the roster and can deny another', () => {
     const approved = restorePendingInvite(tracker, 'demeter', 'champions', '2026-12-29')

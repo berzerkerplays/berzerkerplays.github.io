@@ -6,6 +6,22 @@ const BRANCH = 'main'
 export const TOKEN_STORAGE_KEY = 'berz-gang-github-token'
 export const DRAFT_STORAGE_KEY = 'berz-gang-tracker-draft'
 
+export function loadGithubToken(): string {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY)?.trim() || ''
+  } catch {
+    return ''
+  }
+}
+
+export function saveGithubToken(token: string): void {
+  localStorage.setItem(TOKEN_STORAGE_KEY, token.trim())
+}
+
+export function clearGithubToken(): void {
+  localStorage.removeItem(TOKEN_STORAGE_KEY)
+}
+
 interface GithubContentResponse {
   sha: string
   content?: string
@@ -116,5 +132,8 @@ export async function pollDiscordRun(
 }
 
 export async function validateGithubToken(token: string): Promise<void> {
-  await githubFetch(token, `/repos/${OWNER}/${REPO}`)
+  const trimmed = token.trim()
+  if (!trimmed) throw new Error('Paste the GitHub token first.')
+  await githubFetch(trimmed, `/repos/${OWNER}/${REPO}`)
+  await githubFetch(trimmed, `/repos/${OWNER}/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}`)
 }

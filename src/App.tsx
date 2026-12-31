@@ -5,8 +5,10 @@ import { ClanHistory } from './components/ClanHistory'
 import { ClanHub } from './components/ClanHub'
 import { RosterSummary } from './components/KpiBar'
 import { Leaderboards } from './components/Leaderboards'
+import { MemberEditor } from './components/MemberEditor'
 import { Modal } from './components/Modal'
 import { OfficerBar } from './components/OfficerBar'
+import { OwnerUnlock } from './components/OwnerUnlock'
 import { PendingInvites } from './components/PendingInvites'
 import { PlayerCard } from './components/PlayerCard'
 import { RemoveMemberPanel } from './components/RemoveMemberPanel'
@@ -17,9 +19,11 @@ import { createBackendPublisher, fetchOfficerSession, loadWorkerUrl, type Office
 import { attachKnownCardPhoto, preserveCardPhotos } from './lib/cardPhotos'
 import { cloneTracker, computeRoster, resolvedSeasonEnd, rosterTotals, seasonClock, seasonEndInstant, seasonEndWindowOpen } from './lib/calculations'
 import { buildDiscordPayload } from './lib/discordMessages'
-import { DRAFT_STORAGE_KEY } from './lib/github'
+import { DRAFT_STORAGE_KEY, loadGithubToken } from './lib/github'
+import { createGithubTokenPublisher } from './lib/githubPublisher'
 import { parseTrackerJson, trackerToJson } from './lib/io'
-import { appendChangeLog, denyPendingInvite, restorePendingInvite, retireMember } from './lib/members'
+import { appendChangeLog, denyPendingInvite, patchMember, restorePendingInvite, retireMember } from './lib/members'
+import type { Publisher } from './lib/publisher'
 import { buildSeasonArchive, resetSeasonStats } from './lib/seasons'
 import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
 import { todayIso } from './lib/calculations'
@@ -27,7 +31,7 @@ import { fetchPreviousTrackerJson } from './lib/undo'
 import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, TrackerData } from './lib/types'
 
 type PublicTab = 'roster' | 'history'
-type OfficerPanel = 'add' | 'remove' | 'season' | 'update' | 'post' | ''
+type OfficerPanel = 'add' | 'remove' | 'season' | 'update' | 'post' | 'edit' | 'unlock' | ''
 
 async function loadTracker(): Promise<TrackerData> {
   const response = await fetch(`/data/tracker.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -62,6 +66,7 @@ export default function App() {
   const [workerUrl, setWorkerUrl] = useState('')
   const [session, setSession] = useState<OfficerSession>({ signedIn: false })
   const [officerMode, setOfficerMode] = useState(false)
+  const [githubToken, setGithubToken] = useState(() => loadGithubToken())
   const [panel, setPanel] = useState<OfficerPanel>('')
   const [changeCount, setChangeCount] = useState(0)
   const [undoStack, setUndoStack] = useState<TrackerData[]>([])
@@ -138,7 +143,13 @@ export default function App() {
   }, [selected, data, clock])
 
   function officerName() {
-    return session.officer?.globalName || session.officer?.username || 'officer'
+    return session.officer?.globalName || session.officer?.username || (githubToken ? 'owner' : 'officer')
+  }
+
+  function currentPublisher(): Publisher | null {
+    if (session.signedIn && workerUrl) return createBackendPublisher(workerUrl)
+    if (githubToken) return createGithubTokenPublisher(githubToken)
+    return null
   }
 
   function commit(next: TrackerData) {
@@ -152,8 +163,10 @@ export default function App() {
   }
 
   async function saveSite() {
-    if (!data || !workerUrl || !session.signedIn) {
-      setStatus('Sign in first.')
+    const publisher = currentPublisher()
+    if (!data || !publisher) {
+      setStatus('Unlock editing first.')
+      setPanel('unlock')
       return false
     }
     setBusy(true)
@@ -185,7 +198,7 @@ export default function App() {
         })
         setPendingArchive(null)
       }
-      await createBackendPublisher(workerUrl).publish({
+      await publisher.publish({
         trackerJson: trackerToJson(stamped),
         extraFiles,
         updatedBy: officerName(),
@@ -207,14 +220,15 @@ export default function App() {
   }
 
   async function postDiscord() {
-    if (!data || !workerUrl || !session.signedIn) {
-      setStatus('Sign in first.')
+    const publisher = currentPublisher()
+    if (!data || !publisher) {
+      setStatus('Unlock editing first.')
       return false
     }
     setBusy(true)
     try {
       const payload = buildDiscordPayload('roster', data)
-      await createBackendPublisher(workerUrl).postDiscord({
+      await publisher.postDiscord({
         channel: payload.channel,
         messageType: 'roster',
         message: payload.message,
@@ -240,7 +254,8 @@ export default function App() {
       setUsingDraft(true)
       return
     }
-    if (!savedReady || !workerUrl || !session.signedIn) {
+    const publisher = currentPublisher()
+    if (!savedReady || !publisher) {
       setStatus('Nothing to undo.')
       return
     }
@@ -248,7 +263,7 @@ export default function App() {
     try {
       const restored = parseTrackerJson(await fetchPreviousTrackerJson())
       const stamped = appendChangeLog(restored, officerName(), 'undo', 'Undid the last save')
-      await createBackendPublisher(workerUrl).publish({
+      await publisher.publish({
         trackerJson: trackerToJson(stamped),
         updatedBy: officerName(),
       })
@@ -270,7 +285,8 @@ export default function App() {
   }
 
   const lookupMembers = [...data.rosters.champions, ...data.rosters.academy]
-  const editing = session.signedIn && officerMode
+  const canEdit = session.signedIn || Boolean(githubToken)
+  const editing = canEdit && officerMode
 
   return (
     <div className={`relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6 ${editing ? 'officer-page' : ''}`}>
@@ -302,7 +318,7 @@ export default function App() {
           >
             Refresh
           </button>
-          {session.signedIn ? (
+          {canEdit ? (
             <button
               className={`officer-switch ${officerMode ? 'officer-switch-on' : ''}`}
               type="button"
@@ -315,24 +331,40 @@ export default function App() {
               Officer Mode {officerMode ? 'On' : 'Off'}
             </button>
           ) : (
-            <button
-              className="btn btn-gold"
-              type="button"
-              onClick={() => {
-                if (!workerUrl) {
-                  setStatus('Sign in is not ready yet.')
-                  return
-                }
-                window.location.href = `${workerUrl.replace(/\/$/, '')}/auth/login`
-              }}
-            >
+            <button className="btn btn-gold" type="button" onClick={() => setPanel('unlock')}>
               Sign in
             </button>
           )}
+          {canEdit ? (
+            <button className="btn btn-ghost" type="button" onClick={() => setPanel('unlock')}>
+              Owner
+            </button>
+          ) : null}
         </div>
       </header>
 
       {status ? <p className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-amber-100">{status}</p> : null}
+
+      {panel === 'unlock' ? (
+        <Modal title="Unlock editing" onClose={() => setPanel('')}>
+          <OwnerUnlock
+            workerUrl={workerUrl}
+            hasToken={Boolean(githubToken)}
+            onStatus={setStatus}
+            onUnlocked={(token) => {
+              setGithubToken(token)
+              setOfficerMode(true)
+              setPanel('')
+              setToast('Editing unlocked')
+            }}
+            onCleared={() => {
+              setGithubToken('')
+              if (!session.signedIn) setOfficerMode(false)
+              setPanel('')
+            }}
+          />
+        </Modal>
+      ) : null}
 
       <div className="tab-row">
         <button className={`btn ${tab === 'roster' ? 'btn-cyan' : 'btn-ghost'}`} type="button" onClick={() => setTab('roster')}>
@@ -355,6 +387,28 @@ export default function App() {
             }}
             onClose={() => setPanel('')}
             onStatus={setStatus}
+          />
+        </Modal>
+      ) : null}
+
+      {editing && panel === 'edit' ? (
+        <Modal title="Edit members" onClose={() => setPanel('')}>
+          <MemberEditor
+            data={data}
+            roster={rosterKey}
+            onStatus={setStatus}
+            onSave={(memberId, patch, roster) => {
+              try {
+                commit(patchMember(data, memberId, patch, roster))
+                setToast('Member updated')
+              } catch (err) {
+                setStatus(err instanceof Error ? err.message : 'Could not update that member.')
+              }
+            }}
+            onRemove={(member) => {
+              commit(retireMember(cloneTracker(data), member.id, 'left'))
+              setPanel('')
+            }}
           />
         </Modal>
       ) : null}
@@ -563,18 +617,7 @@ export default function App() {
             setSelected((current) => (current ? { ...current, cardPhoto: cardPhoto || undefined } : current))
           }}
           onSave={(patch) => {
-            const next = cloneTracker(data)
-            for (const roster of ['champions', 'academy'] as const) {
-              const index = next.rosters[roster].findIndex((member) => member.id === selectedLive.id)
-              if (index >= 0) {
-                const current = next.rosters[roster][index]
-                next.rosters[roster][index] = { ...current, ...patch, cardPhoto: current.cardPhoto }
-                if (!next.rosters[roster][index].title) delete next.rosters[roster][index].title
-                const member = next.rosters[roster][index]
-                if (member.discordName && member.discordUserId) next.discordUserMap[member.discordName] = member.discordUserId
-              }
-            }
-            commit(next)
+            commit(patchMember(data, selectedLive.id, patch))
           }}
           onRemove={() => {
             commit(retireMember(cloneTracker(data), selectedLive.id, 'left'))
@@ -589,6 +632,7 @@ export default function App() {
           changeCount={changeCount}
           busy={busy}
           showEndSeason={seasonEndWindowOpen(data.season, now)}
+          onEditMembers={() => setPanel('edit')}
           onUpdateClan={() => setPanel('update')}
           onAddMember={() => setPanel('add')}
           onRemoveMember={() => setPanel('remove')}

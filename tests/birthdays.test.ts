@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { birthdaysForMonth, collectBirthdays } from '../src/lib/birthdays'
 import type { TrackerData } from '../src/lib/types'
 
-const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
 describe('birthday seed', () => {
   it('attaches roster birthdays and keeps off-roster names in birthdaysOnly', () => {

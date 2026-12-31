@@ -6,7 +6,7 @@ import { resetSeasonStats } from '../src/lib/seasons'
 import { retireMember, restoreFormerMember } from '../src/lib/members'
 import type { TrackerData } from '../src/lib/types'
 
-const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
 
 describe('card photo preservation', () => {
   it('keeps card photos through screenshot import and end season', () => {

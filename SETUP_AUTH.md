@@ -69,4 +69,4 @@ CORS on the Worker is locked to `https://berzerkerplays.github.io`.
 4. Save & Publish and Discord posts are stamped `Updated by <discord name>` and written to the change log.
 5. With Edit roster on, an officer can upload, replace, or remove a player card photo. The Worker re-checks the officer role, then commits `public/img/cards/<pilotId>.webp` or `.jpg` and updates `tracker.json`.
 
-The old GitHub token box remains only as an owner fallback.
+The owner can also tap **Sign in**, paste a fine-grained GitHub token with **Contents: Read and write** on this repo only, and edit members without Discord. Token setup steps are in the README.
