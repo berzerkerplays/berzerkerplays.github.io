@@ -52,6 +52,11 @@ export function ceilThorium(value: number): number {
   return Math.ceil(value / 50) * 50
 }
 
+export function snapThoriumToFifty(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0
+  return Math.round(value / 50) * 50
+}
+
 export function snapThoriumTarget(value: number): number {
   if (!Number.isFinite(value) || value < 50) return 50
   return Math.ceil(value / 50) * 50

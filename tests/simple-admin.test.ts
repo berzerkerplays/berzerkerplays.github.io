@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
-import { ceilThorium, computeMember, memberDisplayName, memberSeasonThoriumDays, proratedThoriumShare, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, tenureBadge, thoriumOwed, thoriumTone, trophyTone, withDerivedDailyRates } from '../src/lib/calculations'
+import { ceilThorium, computeMember, memberDisplayName, memberSeasonThoriumDays, proratedThoriumShare, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, snapThoriumToFifty, tenureBadge, thoriumOwed, thoriumTone, trophyTone, withDerivedDailyRates } from '../src/lib/calculations'
 import { applyReviewRows, buildReviewRows } from '../src/lib/screenshotApply'
 import { denyPendingInvite, restorePendingInvite } from '../src/lib/members'
 import { readFileSync } from 'node:fs'
@@ -40,6 +40,12 @@ describe('season daily rates', () => {
     expect(ceilThorium(4205)).toBe(4250)
     expect(ceilThorium(4200)).toBe(4200)
     expect(ceilThorium(0)).toBe(0)
+    expect(snapThoriumToFifty(0)).toBe(0)
+    expect(snapThoriumToFifty(24)).toBe(0)
+    expect(snapThoriumToFifty(25)).toBe(50)
+    expect(snapThoriumToFifty(74)).toBe(50)
+    expect(snapThoriumToFifty(75)).toBe(100)
+    expect(snapThoriumToFifty(452)).toBe(450)
     expect(snapThoriumTarget(3510)).toBe(3550)
     expect(snapThoriumTarget(12)).toBe(50)
     const season = withDerivedDailyRates({

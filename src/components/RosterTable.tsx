@@ -4,6 +4,7 @@ import { thoriumStreak } from '../lib/streaks'
 import type { ComputedMember, Member, SeasonArchive } from '../lib/types'
 import { StackedName } from './StackedName'
 import { StatAmount } from './StatAmount'
+import { StatEditInput } from './StatEditInput'
 import { ThoriumCell } from './ThoriumCell'
 import { ThoriumIcon } from './ThoriumIcon'
 
@@ -47,7 +48,7 @@ export function RosterTable({
         <thead>
           <tr>
             <th>#</th>
-            <th>Discord Name</th>
+            <th>Player / Discord</th>
             <th>Pilot ID</th>
             <th>Days in Clan</th>
             <th>Trophies</th>
@@ -70,7 +71,7 @@ export function RosterTable({
           )}
           {members.map((member, index) => {
             const streak = thoriumStreak(member, member.thoriumShare || seasonThoriumTarget, archives)
-            const label = member.discordName || member.name
+            const label = member.name || member.discordName
             return (
               <tr
                 key={member.id}
@@ -138,7 +139,7 @@ export function RosterTable({
                   )}
                 </td>
                 <td className="roster-name-cell">
-                  <button className="stacked-name-btn" type="button" title={member.discordName || member.name} onClick={() => onOpen?.(member)}>
+                  <button className="stacked-name-btn" type="button" title={member.name || member.discordName} onClick={() => onOpen?.(member)}>
                     <StackedName member={member} />
                   </button>
                 </td>
@@ -150,14 +151,10 @@ export function RosterTable({
                   {editing ? (
                     <label className="lineup-edit-field">
                       <span aria-hidden="true">🏆</span>
-                      <input
-                        className="lineup-edit-input"
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
+                      <StatEditInput
                         value={member.trophies}
-                        aria-label={`Trophies for ${label}`}
-                        onChange={(event) => onStatChange?.(member.id, 'trophies', Math.max(0, Number(event.target.value) || 0))}
+                        ariaLabel={`Trophies for ${label}`}
+                        onChange={(value) => onStatChange?.(member.id, 'trophies', value)}
                       />
                     </label>
                   ) : (

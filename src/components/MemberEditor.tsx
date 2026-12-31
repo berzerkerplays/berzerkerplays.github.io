@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
+import { snapThoriumToFifty } from '../lib/calculations'
 import { findDuplicate, findMemberRoster, isValidPilotId } from '../lib/members'
+import { StatEditInput } from './StatEditInput'
 import type { Member, MemberStatus, RosterKey, TrackerData } from '../lib/types'
 import { BirthdayField } from './BirthdayField'
 import { TitlePicker } from './TitlePicker'
@@ -15,7 +17,7 @@ interface Props {
 const STATUSES: MemberStatus[] = ['Active', 'Vacation', 'Excused', 'Probation']
 
 function memberLabel(member: Member): string {
-  return member.discordName || member.name
+  return member.name || member.discordName
 }
 
 export function MemberEditor({ data, roster, onSave, onRemove, onStatus }: Props) {
@@ -74,7 +76,7 @@ export function MemberEditor({ data, roster, onSave, onRemove, onStatus }: Props
               <strong>{memberLabel(member)}</strong>
               <span>
                 {member.pilotId || 'No Pilot ID'}
-                {member.name && member.name !== memberLabel(member) ? ` · ${member.name}` : ''}
+                {member.discordName && member.discordName !== memberLabel(member) ? ` · ${member.discordName}` : ''}
               </span>
             </span>
             <span className="member-editor-row-stats">
@@ -133,7 +135,7 @@ function MemberEditForm({
         discordUserId: draft.discordUserId.trim(),
         pilotId,
         trophies: Number(draft.trophies) || 0,
-        thoriumContributed: Number(draft.thoriumContributed) || 0,
+        thoriumContributed: snapThoriumToFifty(Number(draft.thoriumContributed) || 0),
         joinDate: draft.joinDate,
         rank: (draft.rank ?? '').trim() || 'Member',
         notes: draft.notes.trim(),
@@ -160,21 +162,24 @@ function MemberEditForm({
       </label>
       <label>
         Trophies
-        <input
-          type="number"
-          inputMode="numeric"
-          value={draft.trophies}
-          onChange={(event) => setDraft({ ...draft, trophies: Number(event.target.value) })}
+        <StatEditInput
+          className=""
+          value={Number(draft.trophies) || 0}
+          ariaLabel="Trophies"
+          onChange={(trophies) => setDraft({ ...draft, trophies })}
         />
       </label>
       <label>
         Thorium
-        <input
-          type="number"
-          inputMode="numeric"
-          value={draft.thoriumContributed}
-          onChange={(event) => setDraft({ ...draft, thoriumContributed: Number(event.target.value) })}
+        <StatEditInput
+          className=""
+          value={Number(draft.thoriumContributed) || 0}
+          step={50}
+          snap={snapThoriumToFifty}
+          ariaLabel="Thorium"
+          onChange={(thoriumContributed) => setDraft({ ...draft, thoriumContributed })}
         />
+        <span className="text-sm text-slate-400">Thorium snaps to the nearest 50.</span>
       </label>
       <label>
         Pilot ID
