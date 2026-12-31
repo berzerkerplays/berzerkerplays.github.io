@@ -91,7 +91,7 @@ export function PlayerCard({
   onRemove,
   onClose,
 }: Props) {
-  const streak = thoriumStreak(member, seasonTarget, archives)
+  const streak = thoriumStreak(member, member.thoriumShare || seasonTarget, archives)
   const altTag = altLabel(lookupMembers, member)
   const main = mainMember(lookupMembers, member)
   const [draft, setDraft] = useState<Member>(member)

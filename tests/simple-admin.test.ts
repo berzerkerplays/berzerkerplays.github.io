@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
-import { ceilThorium, memberDisplayName, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, tenureBadge, thoriumOwed, thoriumTone, trophyTone, withDerivedDailyRates } from '../src/lib/calculations'
+import { ceilThorium, computeMember, memberDisplayName, memberSeasonThoriumDays, proratedThoriumShare, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, tenureBadge, thoriumOwed, thoriumTone, trophyTone, withDerivedDailyRates } from '../src/lib/calculations'
 import { applyReviewRows, buildReviewRows } from '../src/lib/screenshotApply'
 import { denyPendingInvite, restorePendingInvite } from '../src/lib/members'
 import { readFileSync } from 'node:fs'
@@ -60,6 +60,66 @@ describe('season daily rates', () => {
     expect(trophyTone(1800, 1800, clock.todayTrophyTarget)).toBe('green')
     expect(trophyTone(clock.todayTrophyTarget, 1800, clock.todayTrophyTarget)).toBe('yellow')
     expect(trophyTone(clock.todayTrophyTarget - 1, 1800, clock.todayTrophyTarget)).toBe('red')
+  })
+
+  it('prorates a mid-season Thorium goal from days in the clan during the season', () => {
+    const season = withDerivedDailyRates({
+      seasonStart: '2026-11-30',
+      seasonEnd: '2027-01-01',
+      trophiesPerDay: 58,
+      thoriumPerDay: 150,
+      seasonTrophyTarget: 1800,
+      seasonThoriumTarget: 3500,
+    })
+    const lastDay = seasonClock(season, new Date('2026-12-31T12:00:00Z'))
+    expect(lastDay.totalSeasonDays).toBe(31)
+    expect(proratedThoriumShare(3500, 1, 31)).toBe(113)
+    expect(proratedThoriumShare(3500, 4, 31)).toBe(452)
+    expect(proratedThoriumShare(3500, 31, 31)).toBe(3500)
+
+    const joinedLastDay = computeMember(
+      {
+        id: 'late',
+        name: 'Late Pilot',
+        pilotId: 'LATE01',
+        discordName: 'late',
+        discordUserId: '',
+        joinDate: '2026-12-31',
+        trophies: 0,
+        thoriumContributed: 0,
+        notes: '',
+      },
+      1,
+      season,
+      lastDay,
+    )
+    expect(memberSeasonThoriumDays(joinedLastDay.daysInClan, lastDay)).toBe(1)
+    expect(joinedLastDay.thoriumProrated).toBe(true)
+    expect(joinedLastDay.thoriumShare).toBe(113)
+    expect(joinedLastDay.thoriumGoal).toBe(113)
+    expect(joinedLastDay.thoriumTone).toBe('red')
+    expect(thoriumOwed(joinedLastDay.daysInClan, 0, season, lastDay)).toBe(150)
+
+    const midSeason = computeMember(
+      {
+        id: 'mid',
+        name: 'Mid Pilot',
+        pilotId: 'MID001',
+        discordName: 'mid',
+        discordUserId: '',
+        joinDate: '2026-12-28',
+        trophies: 0,
+        thoriumContributed: 452,
+        notes: '',
+      },
+      2,
+      season,
+      lastDay,
+    )
+    expect(midSeason.thoriumSeasonDays).toBe(4)
+    expect(midSeason.thoriumGoal).toBe(452)
+    expect(midSeason.thoriumTone).toBe('green')
+    expect(midSeason.thoriumOwed).toBe(0)
   })
 })
 

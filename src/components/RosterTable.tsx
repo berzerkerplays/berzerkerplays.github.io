@@ -69,7 +69,7 @@ export function RosterTable({
             </tr>
           )}
           {members.map((member, index) => {
-            const streak = thoriumStreak(member, seasonThoriumTarget, archives)
+            const streak = thoriumStreak(member, member.thoriumShare || seasonThoriumTarget, archives)
             const label = member.discordName || member.name
             return (
               <tr

@@ -39,6 +39,7 @@ export function buildRosterUpdateMessage(data: TrackerData): string {
     '📋 **CHOZEN roster update**',
     `Champions: ${champions} · Academy: ${academy}`,
     `Season Thorium target: ${formatNumber(data.season.seasonThoriumTarget)}`,
+    'Members who joined mid-season owe a prorated share of that goal.',
     `Tracker: ${data.siteUrl}`,
   ].join('\n')
 }

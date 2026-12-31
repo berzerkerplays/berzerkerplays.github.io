@@ -136,9 +136,9 @@ export default function App() {
   const visible = useMemo(() => {
     let rows = [...computed]
     if (filter === 'owes') rows = rows.filter((member) => member.thoriumOwed > 0)
-    if (filter === 'over') rows = rows.filter((member) => data && member.thoriumContributed > data.season.seasonThoriumTarget)
+    if (filter === 'over') rows = rows.filter((member) => member.thoriumContributed > member.thoriumGoal)
     return rows
-  }, [computed, filter, data])
+  }, [computed, filter])
 
   const totals = rosterTotals(computed)
   const selectedLive = useMemo(() => {
