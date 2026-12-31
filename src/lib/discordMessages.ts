@@ -32,16 +32,27 @@ export function buildLeftMessage(data: TrackerData, member: FormerMember): strin
   ].join('\n')
 }
 
-export function buildRosterUpdateMessage(data: TrackerData): string {
-  const champions = data.rosters.champions.length
-  const academy = data.rosters.academy.length
-  return [
-    '📋 **CHOZEN roster update**',
-    `Champions: ${champions} · Academy: ${academy}`,
-    `Season Thorium target: ${formatNumber(data.season.seasonThoriumTarget)}`,
-    'Members who joined mid-season owe a prorated share of that goal.',
-    `Tracker: ${data.siteUrl}`,
-  ].join('\n')
+export function buildRosterUpdateMessage(data: TrackerData, now = new Date()): string {
+  const clock = seasonClock(data.season, now)
+  const roster = [
+    ...computeRoster(data.rosters.champions, data.season, clock),
+    ...computeRoster(data.rosters.academy, data.season, clock),
+  ]
+  const owing = roster.filter((member) => member.thoriumOwed > 0)
+  const lines = [
+    '📣 Clan Tracker Update',
+    `🔍 View the tracker to make sure you are GREEN: ${data.siteUrl}`,
+  ]
+  if (data.webshopUrl?.trim()) {
+    lines.push(`💰 Use the My.games link to get your Daily FREE Prizes: ${data.webshopUrl.trim()}`)
+  }
+  lines.push(
+    `⚠️ Thorium Rules: Contribute ${formatNumber(data.season.seasonThoriumTarget)} Thorium a season. Mid-season joins owe a prorated share.`,
+    '',
+    owing.length ? 'The following members owe Thorium:' : 'Everyone is green.',
+    ...owing.map((member) => `${mentionMember(member, data)} OWES ${formatNumber(member.thoriumOwed)}`),
+  )
+  return lines.join('\n')
 }
 
 export function buildDiscordPayload(

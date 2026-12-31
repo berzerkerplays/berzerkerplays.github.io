@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { snapThoriumToFifty } from '../lib/calculations'
+import { memberMatchesSearch } from '../lib/memberSearch'
 import { findDuplicate, findMemberRoster, isValidPilotId } from '../lib/members'
 import { StatEditInput } from './StatEditInput'
 import type { Member, MemberStatus, RosterKey, TrackerData } from '../lib/types'
@@ -27,11 +28,7 @@ export function MemberEditor({ data, roster, onSave, onRemove, onStatus }: Props
     const rows = [...data.rosters.champions, ...data.rosters.academy]
     const needle = query.trim().toLowerCase()
     if (!needle) return rows
-    return rows.filter((member) =>
-      [member.discordName, member.name, member.pilotId, member.notes].some((value) =>
-        (value || '').toLowerCase().includes(needle),
-      ),
-    )
+    return rows.filter((member) => memberMatchesSearch(member, query) || (member.notes || '').toLowerCase().includes(needle))
   }, [data, query])
 
   const editing = members.find((member) => member.id === editingId)

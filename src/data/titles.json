@@ -3,33 +3,27 @@
   "license": "CC BY-SA",
   "titles": [
     {
-      "id": "commander",
-      "name": "COMMANDER",
-      "icon": "/img/titles/commander.webp",
-      "description": "Prove your abilities as a robot commander."
+      "id": "adamant",
+      "name": "ADAMANT",
+      "icon": "/img/titles/adamant.webp",
+      "description": "An upgradable title added in update 10.8."
     },
     {
-      "id": "titan-slayer",
-      "name": "TITAN SLAYER",
-      "icon": "/img/titles/titan-slayer.webp",
-      "description": "Master the Titans. Battle challenges are available in Diamond League and above."
+      "id": "alien",
+      "name": "ALIEN",
+      "icon": "/img/titles/alien.webp",
+      "description": "Limited event title from update 9.5."
     },
     {
-      "id": "conqueror",
-      "name": "CONQUEROR",
-      "icon": "/img/titles/conqueror.webp",
-      "description": "A standard title awarded for major battlefield accomplishments."
+      "id": "beast",
+      "name": "BEAST",
+      "icon": "/img/titles/beast.webp",
+      "description": "Limited event title from update 9.4."
     },
     {
       "id": "champion",
       "name": "CHAMPION",
       "icon": "/img/titles/champion.webp",
-      "description": "A standard title that can be challenged after reaching the required league."
-    },
-    {
-      "id": "living-legend",
-      "name": "LIVING LEGEND",
-      "icon": "/img/titles/living-legend.webp",
       "description": "A standard title that can be challenged after reaching the required league."
     },
     {
@@ -39,100 +33,10 @@
       "description": "A standard title awarded for collecting robots and gear."
     },
     {
-      "id": "ex-machina",
-      "name": "EX MACHINA",
-      "icon": "/img/titles/ex-machina.webp",
-      "description": "A rare standard title. The wiki ranks it among the rarest titles."
-    },
-    {
-      "id": "leader",
-      "name": "LEADER",
-      "icon": "/img/titles/leader.webp",
-      "description": "A standard title from the original title release."
-    },
-    {
-      "id": "ultimate",
-      "name": "ULTIMATE",
-      "icon": "/img/titles/ultimate.webp",
-      "description": "A title for the owner of extremely rare Ultimate gear."
-    },
-    {
-      "id": "friendly",
-      "name": "FRIENDLY",
-      "icon": "/img/titles/friendly.webp",
-      "description": "A standard title that can be gilded for the league season."
-    },
-    {
-      "id": "gunslinger",
-      "name": "GUNSLINGER",
-      "icon": "/img/titles/gunslinger.webp",
-      "description": "A title for experts in every weapon range, added in version 10.3."
-    },
-    {
-      "id": "adamant",
-      "name": "ADAMANT",
-      "icon": "/img/titles/adamant.webp",
-      "description": "An upgradable title added in update 10.8."
-    },
-    {
-      "id": "transporter",
-      "name": "TRANSPORTER",
-      "icon": "/img/titles/transporter.webp",
-      "description": "An upgradable title added in update 11.0."
-    },
-    {
-      "id": "gladiator",
-      "name": "GLADIATOR",
-      "icon": "/img/titles/gladiator.webp",
-      "description": "An upgradable title added in update 11.2."
-    },
-    {
-      "id": "lucky",
-      "name": "LUCKY",
-      "icon": "/img/titles/lucky.webp",
-      "description": "A rare title that can drop from boxes rather than challenges."
-    },
-    {
-      "id": "beast",
-      "name": "BEAST",
-      "icon": "/img/titles/beast.webp",
-      "description": "Limited event title from update 9.4."
-    },
-    {
-      "id": "alien",
-      "name": "ALIEN",
-      "icon": "/img/titles/alien.webp",
-      "description": "Limited event title from update 9.5."
-    },
-    {
-      "id": "frosty",
-      "name": "FROSTY",
-      "icon": "/img/titles/frosty.webp",
-      "description": "Limited event title from update 9.6."
-    },
-    {
-      "id": "enlightened",
-      "name": "ENLIGHTENED",
-      "icon": "/img/titles/enlightened.webp",
-      "description": "Limited event title from update 9.7."
-    },
-    {
-      "id": "wanderer",
-      "name": "WANDERER",
-      "icon": "/img/titles/wanderer.webp",
-      "description": "Limited event title from update 9.9."
-    },
-    {
-      "id": "swarm-slayer",
-      "name": "SWARM SLAYER",
-      "icon": "/img/titles/swarm-slayer.webp",
-      "description": "Limited event title from update 10.0."
-    },
-    {
-      "id": "innovator",
-      "name": "INNOVATOR",
-      "icon": "/img/titles/innovator.webp",
-      "description": "Limited event title from the SpaceTech Expo, update 10.1."
+      "id": "commander",
+      "name": "COMMANDER",
+      "icon": "/img/titles/commander.webp",
+      "description": "Prove your abilities as a robot commander."
     },
     {
       "id": "connoisseur",
@@ -141,52 +45,16 @@
       "description": "Limited event title from update 10.2."
     },
     {
-      "id": "icarian",
-      "name": "ICARIAN",
-      "icon": "/img/titles/icarian.webp",
-      "description": "Limited event title from the Icarus Cyber Exhibition, update 10.3."
+      "id": "conqueror",
+      "name": "CONQUEROR",
+      "icon": "/img/titles/conqueror.webp",
+      "description": "A standard title awarded for major battlefield accomplishments."
     },
     {
-      "id": "speedster",
-      "name": "SPEEDSTER",
-      "icon": "/img/titles/speedster.webp",
-      "description": "Limited event title from update 10.4."
-    },
-    {
-      "id": "overlord",
-      "name": "OVERLORD",
-      "icon": "/img/titles/overlord.webp",
-      "description": "Limited event title from update 10.5."
-    },
-    {
-      "id": "icebreaker",
-      "name": "ICEBREAKER",
-      "icon": "/img/titles/icebreaker.webp",
-      "description": "Limited event title from update 10.6."
-    },
-    {
-      "id": "worshipper",
-      "name": "WORSHIPPER",
-      "icon": "/img/titles/worshipper.webp",
-      "description": "Limited event title from the New Year festival, update 10.7."
-    },
-    {
-      "id": "warp-fueled",
-      "name": "WARP-FUELED",
-      "icon": "/img/titles/warp-fueled.webp",
-      "description": "Limited event title from update 11.0."
-    },
-    {
-      "id": "mecha-pilot",
-      "name": "MECHA PILOT",
-      "icon": "/img/titles/mecha-pilot.webp",
-      "description": "Limited event title from update 11.1."
-    },
-    {
-      "id": "solarch",
-      "name": "SOLARCH",
-      "icon": "/img/titles/solarch.webp",
-      "description": "Limited event title from update 11.2."
+      "id": "constructor",
+      "name": "CONSTRUCTOR",
+      "icon": "/img/titles/constructor.webp",
+      "description": "Exclusive developer title. The wiki estimates about 30 exist."
     },
     {
       "id": "detective",
@@ -195,16 +63,148 @@
       "description": "Exclusive title. The wiki estimates about 400 exist."
     },
     {
+      "id": "enlightened",
+      "name": "ENLIGHTENED",
+      "icon": "/img/titles/enlightened.webp",
+      "description": "Limited event title from update 9.7."
+    },
+    {
+      "id": "ex-machina",
+      "name": "EX MACHINA",
+      "icon": "/img/titles/ex-machina.webp",
+      "description": "A rare standard title. The wiki ranks it among the rarest titles."
+    },
+    {
+      "id": "friendly",
+      "name": "FRIENDLY",
+      "icon": "/img/titles/friendly.webp",
+      "description": "A standard title that can be gilded for the league season."
+    },
+    {
+      "id": "frosty",
+      "name": "FROSTY",
+      "icon": "/img/titles/frosty.webp",
+      "description": "Limited event title from update 9.6."
+    },
+    {
+      "id": "gladiator",
+      "name": "GLADIATOR",
+      "icon": "/img/titles/gladiator.webp",
+      "description": "An upgradable title added in update 11.2."
+    },
+    {
+      "id": "gunslinger",
+      "name": "GUNSLINGER",
+      "icon": "/img/titles/gunslinger.webp",
+      "description": "A title for experts in every weapon range, added in version 10.3."
+    },
+    {
+      "id": "icarian",
+      "name": "ICARIAN",
+      "icon": "/img/titles/icarian.webp",
+      "description": "Limited event title from the Icarus Cyber Exhibition, update 10.3."
+    },
+    {
+      "id": "icebreaker",
+      "name": "ICEBREAKER",
+      "icon": "/img/titles/icebreaker.webp",
+      "description": "Limited event title from update 10.6."
+    },
+    {
+      "id": "innovator",
+      "name": "INNOVATOR",
+      "icon": "/img/titles/innovator.webp",
+      "description": "Limited event title from the SpaceTech Expo, update 10.1."
+    },
+    {
+      "id": "leader",
+      "name": "LEADER",
+      "icon": "/img/titles/leader.webp",
+      "description": "A standard title from the original title release."
+    },
+    {
+      "id": "living-legend",
+      "name": "LIVING LEGEND",
+      "icon": "/img/titles/living-legend.webp",
+      "description": "A standard title that can be challenged after reaching the required league."
+    },
+    {
+      "id": "lucky",
+      "name": "LUCKY",
+      "icon": "/img/titles/lucky.webp",
+      "description": "A rare title that can drop from boxes rather than challenges."
+    },
+    {
+      "id": "mecha-pilot",
+      "name": "MECHA PILOT",
+      "icon": "/img/titles/mecha-pilot.webp",
+      "description": "Limited event title from update 11.1."
+    },
+    {
       "id": "mentor",
       "name": "MENTOR",
       "icon": "/img/titles/mentor.webp",
       "description": "Exclusive title for War Robots mentor accounts. The wiki estimates about 10 exist."
     },
     {
-      "id": "constructor",
-      "name": "CONSTRUCTOR",
-      "icon": "/img/titles/constructor.webp",
-      "description": "Exclusive developer title. The wiki estimates about 30 exist."
+      "id": "overlord",
+      "name": "OVERLORD",
+      "icon": "/img/titles/overlord.webp",
+      "description": "Limited event title from update 10.5."
+    },
+    {
+      "id": "solarch",
+      "name": "SOLARCH",
+      "icon": "/img/titles/solarch.webp",
+      "description": "Limited event title from update 11.2."
+    },
+    {
+      "id": "speedster",
+      "name": "SPEEDSTER",
+      "icon": "/img/titles/speedster.webp",
+      "description": "Limited event title from update 10.4."
+    },
+    {
+      "id": "swarm-slayer",
+      "name": "SWARM SLAYER",
+      "icon": "/img/titles/swarm-slayer.webp",
+      "description": "Limited event title from update 10.0."
+    },
+    {
+      "id": "titan-slayer",
+      "name": "TITAN SLAYER",
+      "icon": "/img/titles/titan-slayer.webp",
+      "description": "Master the Titans. Battle challenges are available in Diamond League and above."
+    },
+    {
+      "id": "transporter",
+      "name": "TRANSPORTER",
+      "icon": "/img/titles/transporter.webp",
+      "description": "An upgradable title added in update 11.0."
+    },
+    {
+      "id": "ultimate",
+      "name": "ULTIMATE",
+      "icon": "/img/titles/ultimate.webp",
+      "description": "A title for the owner of extremely rare Ultimate gear."
+    },
+    {
+      "id": "wanderer",
+      "name": "WANDERER",
+      "icon": "/img/titles/wanderer.webp",
+      "description": "Limited event title from update 9.9."
+    },
+    {
+      "id": "warp-fueled",
+      "name": "WARP-FUELED",
+      "icon": "/img/titles/warp-fueled.webp",
+      "description": "Limited event title from update 11.0."
+    },
+    {
+      "id": "worshipper",
+      "name": "WORSHIPPER",
+      "icon": "/img/titles/worshipper.webp",
+      "description": "Limited event title from the New Year festival, update 10.7."
     }
   ]
 }
