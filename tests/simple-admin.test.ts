@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBirthdayInput } from '../src/lib/birthdays'
-import { ceilThorium, computeMember, memberDisplayName, memberSeasonThoriumDays, proratedThoriumShare, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, snapThoriumToFifty, tenureBadge, thoriumOwed, thoriumTone, trophyTone, withDerivedDailyRates } from '../src/lib/calculations'
+import { ceilThorium, computeMember, memberDisplayName, memberSeasonDaysFromJoin, memberSeasonThoriumDays, proratedThoriumShare, seasonClock, seasonEndInstant, seasonEndWindowOpen, seasonLengthDays, seasonStartInstant, snapThoriumTarget, snapThoriumToFifty, tenureBadge, thoriumOwed, thoriumTone, trophyTone, withDerivedDailyRates } from '../src/lib/calculations'
 import { applyReviewRows, buildReviewRows } from '../src/lib/screenshotApply'
 import { denyPendingInvite, restorePendingInvite } from '../src/lib/members'
 import { readFileSync } from 'node:fs'
@@ -126,6 +126,28 @@ describe('season daily rates', () => {
     expect(midSeason.thoriumGoal).toBe(452)
     expect(midSeason.thoriumTone).toBe('green')
     expect(midSeason.thoriumOwed).toBe(0)
+    expect(memberSeasonDaysFromJoin('2026-12-28', season, lastDay)).toEqual({ elapsed: 4, total: 4 })
+
+    const staleStoredDays = computeMember(
+      {
+        id: 'stale',
+        name: 'Stale Pilot',
+        pilotId: 'STALE1',
+        discordName: 'stale',
+        discordUserId: '',
+        joinDate: '2026-12-28',
+        trophies: 0,
+        thoriumContributed: 452,
+        notes: '',
+        seasonDays: 99,
+      } as typeof midSeason,
+      3,
+      season,
+      lastDay,
+    )
+    expect(staleStoredDays.seasonDays).toBe(4)
+    expect(staleStoredDays.thoriumSeasonDays).toBe(4)
+    expect(staleStoredDays.thoriumGoal).toBe(452)
   })
 })
 

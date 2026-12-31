@@ -134,6 +134,21 @@ export function memberSeasonThoriumDays(daysInClan: number, clock: SeasonClock):
   return Math.min(Math.max(0, daysInClan) + clock.seasonDaysLeft, clock.totalSeasonDays)
 }
 
+export function memberSeasonDaysFromJoin(joinDate: string, season: SeasonSettings, clock: SeasonClock): {
+  elapsed: number
+  total: number
+} {
+  const seasonEnd = resolvedSeasonEnd(season)
+  if (!joinDate || joinDate > seasonEnd || clock.todayIso < season.seasonStart) {
+    return { elapsed: 0, total: 0 }
+  }
+  const daysInClan = daysInclusive(joinDate, clock.todayIso)
+  return {
+    elapsed: Math.min(Math.max(0, daysInClan), clock.seasonDaysPassed),
+    total: memberSeasonThoriumDays(daysInClan, clock),
+  }
+}
+
 export function proratedThoriumShare(seasonTarget: number, memberDays: number, totalDays: number): number {
   if (memberDays <= 0 || totalDays <= 0 || seasonTarget <= 0) return 0
   if (memberDays >= totalDays) return seasonTarget
@@ -172,8 +187,9 @@ export function computeMember(
   clock: SeasonClock,
 ): ComputedMember {
   const daysInClan = daysInclusive(member.joinDate, clock.todayIso)
-  const seasonDays = Math.min(Math.max(0, daysInClan), clock.seasonDaysPassed)
-  const thoriumSeasonDays = memberSeasonThoriumDays(daysInClan, clock)
+  const computedSeasonDays = memberSeasonDaysFromJoin(member.joinDate, season, clock)
+  const seasonDays = computedSeasonDays.elapsed
+  const thoriumSeasonDays = computedSeasonDays.total
   const rowTrophyTarget = clock.todayTrophyTarget
   const carryOver = Math.max(0, member.thoriumCarryOver ?? 0)
   const thoriumShare = proratedThoriumShare(season.seasonThoriumTarget, thoriumSeasonDays, clock.totalSeasonDays)

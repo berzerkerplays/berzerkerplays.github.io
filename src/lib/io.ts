@@ -22,10 +22,15 @@ export function parseTrackerJson(text: string): TrackerData {
   if (!parsed.changeLog) parsed.changeLog = []
   if (!parsed.season.seasonEnd) parsed.season.seasonEnd = defaultSeasonEnd(parsed.season.seasonStart)
   parsed.season = withDerivedDailyRates(parsed.season)
-  const honorCarryOver = (member: (typeof parsed.rosters.champions)[number]) => ({
-    ...normalizeMemberStatus(member),
-    thoriumCarryOver: Math.max(0, member.thoriumCarryOver ?? 0),
-  })
+  const honorCarryOver = (member: (typeof parsed.rosters.champions)[number]) => {
+    const next = {
+      ...normalizeMemberStatus(member),
+      thoriumCarryOver: Math.max(0, member.thoriumCarryOver ?? 0),
+    } as typeof member & { seasonDays?: number; daysInClan?: number; tenureBadge?: string }
+    delete next.seasonDays
+    delete next.daysInClan
+    return next
+  }
   parsed.rosters.champions = parsed.rosters.champions.map(honorCarryOver)
   parsed.rosters.academy = parsed.rosters.academy.map(honorCarryOver)
   return preserveCardPhotos(parsed, parsed)
