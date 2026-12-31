@@ -1593,6 +1593,40 @@ label.btn {
   }
 }
 
+.roster-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.roster-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  font-size: 1.05rem;
+}
+
+.roster-search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.roster-search-clear {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+}
+
+@media (max-width: 420px) {
+  .roster-search {
+    align-items: stretch;
+  }
+
+  .roster-search-clear {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+}
+
 .lineup-header {
   display: flex;
   align-items: center;

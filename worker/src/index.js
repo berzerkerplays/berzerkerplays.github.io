@@ -440,7 +440,12 @@ export default {
         const updatedBy = officer.globalName || officer.username
         const webhook = payload.channel === 'history' ? env.DISCORD_HISTORY_WEBHOOK_URL : env.DISCORD_WEBHOOK_URL
         if (!webhook) return json({ error: 'Discord webhook secret is missing' }, 500, origin, allowed)
-        const content = `${payload.message}\n\n_Updated by ${updatedBy}_`.slice(0, 1900)
+        const stamp = `\n\n*Updated by ${updatedBy}*`
+        const body = String(payload.message || '')
+          .replace(/\n+\*?Updated by .+\*?\s*$/i, '')
+          .replace(/\n+_Updated by .+_\s*$/i, '')
+          .trimEnd()
+        const content = `${body.slice(0, Math.max(0, 1900 - stamp.length))}${stamp}`
         const posted = await fetch(webhook, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

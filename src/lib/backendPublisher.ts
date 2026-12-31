@@ -1,5 +1,5 @@
 import type { DiscordRunStatus } from './github'
-import { stampUpdatedBy, type DiscordPostRequest, type Publisher, type PublishRequest } from './publisher'
+import { splitDiscordMessages, type DiscordPostRequest, type Publisher, type PublishRequest } from './publisher'
 
 export function createBackendPublisher(workerUrl: string): Publisher {
   const base = workerUrl.replace(/\/$/, '')
@@ -21,18 +21,20 @@ export function createBackendPublisher(workerUrl: string): Publisher {
       return body.url || 'published'
     },
     async postDiscord(request: DiscordPostRequest) {
-      const response = await fetch(`${base}/api/discord-post`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          channel: request.channel,
-          messageType: request.messageType,
-          message: stampUpdatedBy(request.message, request.updatedBy),
-        }),
-      })
-      const body = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(body.error || 'Discord post failed')
+      for (const chunk of splitDiscordMessages(request.message)) {
+        const response = await fetch(`${base}/api/discord-post`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            channel: request.channel,
+            messageType: request.messageType,
+            message: chunk,
+          }),
+        })
+        const body = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(body.error || 'Discord post failed')
+      }
     },
     async pollDiscord(onStatus: (status: DiscordRunStatus, url?: string) => void) {
       onStatus('posted')

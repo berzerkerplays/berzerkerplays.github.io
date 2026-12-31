@@ -8,7 +8,7 @@ export interface PlayerTitle {
   description: string
 }
 
-export const PLAYER_TITLES = catalog.titles as PlayerTitle[]
+export const PLAYER_TITLES = [...(catalog.titles as PlayerTitle[])].sort((a, b) => a.name.localeCompare(b.name))
 
 export function findTitle(id: string | undefined): PlayerTitle | undefined {
   if (!id) return undefined

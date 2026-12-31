@@ -23,6 +23,7 @@ import { DRAFT_STORAGE_KEY, loadGithubToken } from './lib/github'
 import { createGithubTokenPublisher } from './lib/githubPublisher'
 import { parseTrackerJson, trackerToJson } from './lib/io'
 import { appendChangeLog, applyLineupDrafts, applyLineupOrders, denyPendingInvite, findMemberRoster, moveIdByNeighbor, moveIdToTarget, patchMember, restorePendingInvite, retireMember, type LineupDraft } from './lib/members'
+import { memberMatchesSearch } from './lib/memberSearch'
 import type { Publisher } from './lib/publisher'
 import { buildSeasonArchive, resetSeasonStats } from './lib/seasons'
 import { formatSeasonCountdown, formatSeasonEndPt } from './lib/time'
@@ -60,6 +61,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [rosterKey, setRosterKey] = useState<RosterKey>('champions')
   const [filter, setFilter] = useState<FilterKey>('all')
+  const [search, setSearch] = useState('')
   const [now, setNow] = useState(() => new Date())
   const [usingDraft, setUsingDraft] = useState(false)
   const [tab, setTab] = useState<PublicTab>('roster')
@@ -137,8 +139,9 @@ export default function App() {
     let rows = [...computed]
     if (filter === 'owes') rows = rows.filter((member) => member.thoriumOwed > 0)
     if (filter === 'over') rows = rows.filter((member) => member.thoriumContributed > member.thoriumGoal)
+    if (search.trim()) rows = rows.filter((member) => memberMatchesSearch(member, search))
     return rows
-  }, [computed, filter])
+  }, [computed, filter, search])
 
   const totals = rosterTotals(computed)
   const selectedLive = useMemo(() => {
@@ -653,6 +656,24 @@ export default function App() {
                   {label}
                 </button>
               ))}
+            </div>
+            <div className="roster-search">
+              <input
+                className="roster-search-input"
+                type="search"
+                value={search}
+                placeholder="Search player, Discord, or Pilot ID"
+                aria-label="Search members"
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <button
+                className="btn btn-ghost roster-search-clear"
+                type="button"
+                onClick={() => setSearch('')}
+                disabled={!search}
+              >
+                Clear
+              </button>
             </div>
           </section>
 

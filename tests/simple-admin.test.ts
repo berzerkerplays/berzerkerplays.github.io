@@ -6,6 +6,10 @@ import { denyPendingInvite, restorePendingInvite } from '../src/lib/members'
 import { readFileSync } from 'node:fs'
 import type { TrackerData } from '../src/lib/types'
 import { streakLabel, thoriumStreak } from '../src/lib/streaks'
+import { PLAYER_TITLES } from '../src/lib/titles'
+import { memberMatchesSearch, normalizeMemberSearch } from '../src/lib/memberSearch'
+import { buildRosterUpdateMessage } from '../src/lib/discordMessages'
+import { stampUpdatedBy, splitDiscordMessages } from '../src/lib/publisher'
 import { formatSeasonCountdown, formatSeasonEndPt, formatUpdatedAtPt } from '../src/lib/time'
 
 describe('season daily rates', () => {
@@ -229,5 +233,40 @@ describe('thorium streak', () => {
     expect(thoriumStreak({ id: 'a', pilotId: 'ABC123', thoriumContributed: 100 }, 4500, [])).toBe(0)
     expect(streakLabel(3)).toBe('🔥 3')
     expect(streakLabel(0)).toBe('')
+  })
+})
+
+describe('titles, search, and Discord update', () => {
+  it('lists player titles A to Z', () => {
+    const names = PLAYER_TITLES.map((title) => title.name)
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+  })
+
+  it('matches members by player name, Discord name, or Pilot ID and ignores tags', () => {
+    const member = { name: '[BERZ] DARK MATTER', discordName: 'darkmatter08', ingameName: 'DΛГK ◎ MΛTTΞГ', pilotId: 'GYA8X2' }
+    expect(normalizeMemberSearch('[BERZ] Dark-Matter')).toBe('darkmatter')
+    expect(memberMatchesSearch(member, 'darkmatter08')).toBe(true)
+    expect(memberMatchesSearch(member, 'gya8x2')).toBe(true)
+    expect(memberMatchesSearch(member, 'dark matter')).toBe(true)
+    expect(memberMatchesSearch(member, '[BERZ] DARK')).toBe(true)
+    expect(memberMatchesSearch({ name: 'ΩIM OK:<', discordName: '', pilotId: 'VDUYZ1', ingameName: '[BERZ] ΩIM OK:<' }, "I'm ok")).toBe(true)
+    expect(memberMatchesSearch(member, 'nobody')).toBe(false)
+  })
+
+  it('builds a short clan tracker update and stamps Updated by only once', () => {
+    const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+    const message = buildRosterUpdateMessage(tracker, new Date('2026-12-31T12:00:00Z'))
+    expect(message.startsWith('📣 Clan Tracker Update')).toBe(true)
+    expect(message).toContain(tracker.siteUrl)
+    expect(message).toContain(tracker.webshopUrl)
+    expect(message).toContain('3,500')
+    expect(message).toContain('prorated')
+    expect(message.includes('The following members owe Thorium:') || message.includes('Everyone is green.')).toBe(true)
+    expect(message).not.toContain('Updated by')
+    const stamped = stampUpdatedBy(stampUpdatedBy(message, 'DΛГK ◎ MΛTTΞГ'), 'DΛГK ◎ MΛTTΞГ')
+    expect(stamped.match(/Updated by/g)).toHaveLength(1)
+    expect(stamped.endsWith('*Updated by DΛГK ◎ MΛTTΞГ*')).toBe(true)
+    expect(stamped.length).toBeLessThan(2000)
+    expect(splitDiscordMessages(stamped)).toHaveLength(1)
   })
 })
