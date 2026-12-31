@@ -57,14 +57,13 @@ export function RosterTable({
                 <ThoriumIcon /> Thorium
               </span>
             </th>
-            <th>Season Days</th>
             <th>Notes</th>
           </tr>
         </thead>
         <tbody>
           {members.length === 0 && (
             <tr>
-              <td colSpan={8} className="py-10 text-center text-slate-500">
+              <td colSpan={7} className="py-10 text-center text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
@@ -169,7 +168,6 @@ export function RosterTable({
                     onThoriumChange={(value) => onStatChange?.(member.id, 'thorium', value)}
                   />
                 </td>
-                <td className="font-mono-num">{member.seasonDays}</td>
                 <td className="roster-notes-cell max-w-xs text-slate-300" title={member.notes}>
                   {streak > 0 ? <span className="roster-streak">Season streak {streak}</span> : null}
                   {editing ? (
