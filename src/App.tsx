@@ -32,6 +32,7 @@ import type { ComputedMember, FilterKey, RosterKey, SeasonArchive, SeasonIndex, 
 
 type PublicTab = 'roster' | 'history'
 type OfficerPanel = 'add' | 'remove' | 'season' | 'update' | 'post' | 'edit' | 'unlock' | ''
+const OWNER_DISCORD_ID = '989976926275928144'
 
 async function loadTracker(): Promise<TrackerData> {
   const response = await fetch(`/data/tracker.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -189,11 +190,7 @@ export default function App() {
   }
 
   function startLineupEdit() {
-    if (!canEditNow()) {
-      setPanel('unlock')
-      return
-    }
-    setOfficerMode(true)
+    if (!canEditNow() || !officerMode) return
     setLineupEditing(true)
     setLineupDrafts({})
   }
@@ -335,6 +332,7 @@ export default function App() {
   const lookupMembers = [...data.rosters.champions, ...data.rosters.academy]
   const canEdit = session.signedIn || Boolean(githubToken)
   const editing = canEdit && officerMode
+  const isOwner = session.signedIn && session.officer?.id === OWNER_DISCORD_ID
 
   return (
     <div className={`relative mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-6 ${editing ? 'officer-page' : ''}`}>
@@ -371,9 +369,11 @@ export default function App() {
               className={`officer-switch ${officerMode ? 'officer-switch-on' : ''}`}
               type="button"
               onClick={() => {
-                if (officerMode && changeCount > 0 && !window.confirm('You have unsaved changes. Turn Officer Mode off?')) return
+                if (officerMode && (changeCount > 0 || lineupEditing) && !window.confirm('You have unsaved changes. Turn Officer Mode off?')) return
                 setOfficerMode((value) => !value)
                 setPanel('')
+                setLineupEditing(false)
+                setLineupDrafts({})
               }}
             >
               Officer Mode {officerMode ? 'On' : 'Off'}
@@ -383,7 +383,7 @@ export default function App() {
               Sign in
             </button>
           )}
-          {canEdit ? (
+          {isOwner ? (
             <button className="btn btn-ghost" type="button" onClick={() => setPanel('unlock')}>
               Owner
             </button>
@@ -617,7 +617,7 @@ export default function App() {
           <section className="space-y-3">
             <div className="lineup-header">
               <h2 className="font-display text-2xl tracking-[0.16em] text-cyan-200 md:text-3xl">THE CHOZEN LINEUP</h2>
-              {lineupEditing ? (
+              {editing && lineupEditing ? (
                 <div className="lineup-header-actions">
                   <button className="btn btn-ghost" type="button" disabled={busy} onClick={cancelLineupEdit}>
                     Cancel
@@ -626,13 +626,13 @@ export default function App() {
                     Save
                   </button>
                 </div>
-              ) : (
+              ) : editing ? (
                 <button className="btn btn-gold lineup-edit-btn" type="button" onClick={startLineupEdit}>
                   Edit
                 </button>
-              )}
+              ) : null}
             </div>
-            {lineupEditing ? (
+            {editing && lineupEditing ? (
               <p className="text-sm text-slate-300">Type trophies and Thorium in the table. Nothing is published until you tap Save. Cancel puts the old numbers back.</p>
             ) : null}
             <RosterSummary rosterCount={computed.length} totalThorium={totals.thorium} totalTrophies={totals.trophies} />
@@ -641,7 +641,7 @@ export default function App() {
               lookupMembers={lookupMembers}
               seasonThoriumTarget={data.season.seasonThoriumTarget}
               archives={archives}
-              editing={lineupEditing}
+              editing={editing && lineupEditing}
               emptyMessage={
                 rosterKey === 'academy' && data.rosters.academy.length === 0
                   ? 'CHOZEN ACADEMY is ready for overflow members.'
