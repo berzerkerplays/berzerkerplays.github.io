@@ -438,14 +438,14 @@ export default {
         const officer = await requireOfficer(request, env)
         const payload = await request.json()
         const updatedBy = officer.globalName || officer.username
-        const webhook = payload.channel === 'history' ? env.DISCORD_HISTORY_WEBHOOK_URL : env.DISCORD_WEBHOOK_URL
+        const webhook =
+          payload.channel === 'history'
+            ? env.DISCORD_HISTORY_WEBHOOK_URL
+            : payload.channel === 'academy'
+              ? env.DISCORD_ACADEMY_WEBHOOK_URL || env.DISCORD_WEBHOOK_URL
+              : env.DISCORD_WEBHOOK_URL
         if (!webhook) return json({ error: 'Discord webhook secret is missing' }, 500, origin, allowed)
-        const stamp = `\n\n*Updated by ${updatedBy}*`
-        const body = String(payload.message || '')
-          .replace(/\n+\*?Updated by .+\*?\s*$/i, '')
-          .replace(/\n+_Updated by .+_\s*$/i, '')
-          .trimEnd()
-        const content = `${body.slice(0, Math.max(0, 1900 - stamp.length))}${stamp}`
+        const content = String(payload.message || '').slice(0, 2000)
         const posted = await fetch(webhook, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

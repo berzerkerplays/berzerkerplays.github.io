@@ -318,7 +318,7 @@ export default function App() {
     }
     setBusy(true)
     try {
-      const payload = buildDiscordPayload('roster', data)
+      const payload = buildDiscordPayload('roster', data, { roster: rosterKey })
       await publisher.postDiscord({
         channel: payload.channel,
         messageType: 'roster',
@@ -557,7 +557,7 @@ export default function App() {
 
       {editing && panel === 'post' ? (
         <Modal title="📣 Post to Discord" onClose={() => setPanel('')}>
-          <p className="text-lg">Post the clan update to Discord?</p>
+          <p className="text-lg">Post the {rosterKey === 'academy' ? 'CHOZEN ACADEMY' : 'CHAMPIONS'} update to Discord?</p>
           <button
             className="btn btn-gold btn-big mt-3"
             type="button"

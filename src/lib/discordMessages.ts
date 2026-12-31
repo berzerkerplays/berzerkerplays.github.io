@@ -1,9 +1,19 @@
 import { computeRoster, displayDiscord, formatNumber, resolveDiscordId, seasonClock } from './calculations'
 import { buildDiscordReminder } from './discord'
+import { DISCORD_EMOJIS } from './discordEmojis'
 import { buildSeasonRecap } from './seasons'
-import type { FormerMember, Member, SeasonArchive, TrackerData } from './types'
+import type { FormerMember, Member, RosterKey, SeasonArchive, TrackerData } from './types'
 
 export type DiscordMessageType = 'roster' | 'reminder' | 'welcome' | 'left' | 'season_recap'
+export type DiscordChannel = 'update' | 'academy' | 'history'
+
+export function clanDisplayName(roster: RosterKey): string {
+  return roster === 'academy' ? 'CHOZEN ACADEMY' : 'CHAMPIONS'
+}
+
+export function discordChannelForRoster(roster: RosterKey): DiscordChannel {
+  return roster === 'academy' ? 'academy' : 'update'
+}
 
 export function mentionMember(member: Member, data: TrackerData): string {
   const id = resolveDiscordId(member, data.discordUserMap)
@@ -32,47 +42,60 @@ export function buildLeftMessage(data: TrackerData, member: FormerMember): strin
   ].join('\n')
 }
 
-export function buildRosterUpdateMessage(data: TrackerData, now = new Date()): string {
+export function buildRosterUpdateMessage(data: TrackerData, rosterKey: RosterKey = 'champions', now = new Date()): string {
   const clock = seasonClock(data.season, now)
-  const roster = [
-    ...computeRoster(data.rosters.champions, data.season, clock),
-    ...computeRoster(data.rosters.academy, data.season, clock),
-  ]
+  const roster = computeRoster(data.rosters[rosterKey], data.season, clock)
   const owing = roster.filter((member) => member.thoriumOwed > 0)
+  const clan = clanDisplayName(rosterKey)
+  const e = DISCORD_EMOJIS
   const lines = [
-    '📣 Clan Tracker Update',
-    `🔍 View the tracker to make sure you are GREEN: ${data.siteUrl}`,
+    `${e.celebrate} Hey BERZ GANG! ${e.berzerker}`,
+    `${e.thoriumSpin} **${clan} Tracker Update** ${e.darkmatter}`,
+    `${e.crown} ${clan}: **${roster.length}** member${roster.length === 1 ? '' : 's'}`,
+    '',
+    `${e.arrowRed} Check you're GREEN: ${data.siteUrl}`,
   ]
   if (data.webshopUrl?.trim()) {
-    lines.push(`💰 Use the My.games link to get your Daily FREE Prizes: ${data.webshopUrl.trim()}`)
+    lines.push(`${e.moneyBag} Daily FREE prizes: ${data.webshopUrl.trim()}`)
   }
   lines.push(
-    `⚠️ Thorium Rules: Contribute ${formatNumber(data.season.seasonThoriumTarget)} Thorium a season. Mid-season joins owe a prorated share.`,
+    `${e.thorium} Season goal: **${formatNumber(data.season.seasonThoriumTarget)}** (prorated for mid-season joins)`,
     '',
-    owing.length ? 'The following members owe Thorium:' : 'Everyone is green.',
-    ...owing.map((member) => `${mentionMember(member, data)} OWES ${formatNumber(member.thoriumOwed)}`),
   )
+  if (owing.length) {
+    lines.push(
+      `${e.alert} **Owes Thorium:**`,
+      ...owing.map((member) => `${mentionMember(member, data)} OWES **${formatNumber(member.thoriumOwed)}** ${e.thorium}`),
+    )
+  } else {
+    lines.push(`${e.greenFire} Everyone is GREEN! ${e.trophy}`)
+  }
+  lines.push('', `Let's get it BERZ GANG ${e.trophy}${e.rainbowHeart}`)
   return lines.join('\n')
 }
 
 export function buildDiscordPayload(
   type: DiscordMessageType,
   data: TrackerData,
-  extras?: { member?: Member; former?: FormerMember; archive?: SeasonArchive; roster?: 'champions' | 'academy' },
-): { channel: 'update' | 'history'; message: string } {
+  extras?: { member?: Member; former?: FormerMember; archive?: SeasonArchive; roster?: RosterKey },
+): { channel: DiscordChannel; message: string } {
+  const roster = extras?.roster ?? 'champions'
   if (type === 'season_recap') {
     if (!extras?.archive) throw new Error('Season recap needs an archive snapshot')
     return { channel: 'history', message: buildSeasonRecap(extras.archive, data.siteUrl) }
   }
   if (type === 'welcome' && extras?.member) {
-    return { channel: 'update', message: buildWelcomeMessage(data, extras.member, extras.roster ?? 'champions') }
+    return { channel: discordChannelForRoster(roster), message: buildWelcomeMessage(data, extras.member, roster) }
   }
   if (type === 'left' && extras?.former) {
     return { channel: 'update', message: buildLeftMessage(data, extras.former) }
   }
   if (type === 'reminder') {
     const clock = seasonClock(data.season)
-    return { channel: 'update', message: buildDiscordReminder(data, computeRoster(data.rosters.champions, data.season, clock)) }
+    return {
+      channel: discordChannelForRoster(roster),
+      message: buildDiscordReminder(data, computeRoster(data.rosters[roster], data.season, clock)),
+    }
   }
-  return { channel: 'update', message: buildRosterUpdateMessage(data) }
+  return { channel: discordChannelForRoster(roster), message: buildRosterUpdateMessage(data, roster) }
 }
