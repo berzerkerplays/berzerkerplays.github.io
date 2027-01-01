@@ -262,6 +262,7 @@ export function CalendarPanel({ data, officerMode = false, onChangeBirthday, onC
         <div>
           <p className="font-bold">
             {meta.icon} {item.title}
+            {item.tag ? <span className="birthday-honor-tag">{item.tag}</span> : null}
           </p>
           <p className="text-sm text-slate-300">{formatOccurrenceWhen(item)}</p>
         </div>

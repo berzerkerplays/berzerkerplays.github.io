@@ -28,9 +28,9 @@ function normalize(name) {
 const seeds = [
   { name: 'berzerkerplaysyt', month: 7, day: 7 },
   { name: 'berzerkerplaysbr', month: 7, day: 7 },
-  { name: 'MegaSquid93', month: 12, day: 1 },
+  { name: 'MegaSquid93', month: 12, day: 1, honorable: true },
   { name: 'Captain Cone', month: 12, day: 4 },
-  { name: 'Daddy Squirrel', month: 12, day: 4 },
+  { name: 'Daddy Squirrel', month: 12, day: 4, honorable: true },
   { name: 'Doge_Jab', month: 12, day: 8 },
   { name: 'Kirito (Rito)', month: 12, day: 10 },
   { name: 'VALCOR 2.0', month: 5, day: 15 },
@@ -69,6 +69,7 @@ for (const seed of seeds) {
     day: seed.day,
     ...(seed.unconfirmed ? { unconfirmed: true } : {}),
     ...(seed.note ? { note: seed.note } : {}),
+    ...(seed.honorable ? { honorable: true } : {}),
   }
   const member = members.find((entry) => normalize(entry.name) === normalize(seed.name))
   if (member) member.birthday = birthday

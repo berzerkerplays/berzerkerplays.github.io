@@ -26,6 +26,7 @@ export interface Birthday {
 
 export interface BirthdayOnly extends Birthday {
   name: string
+  honorable?: boolean
 }
 
 export type CalendarEventType = 'meeting' | 'officer' | 'livestream' | 'birthday' | 'season' | 'other'
