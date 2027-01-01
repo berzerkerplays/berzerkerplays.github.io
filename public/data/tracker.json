@@ -856,7 +856,8 @@
     {
       "name": "MegaSquid93",
       "month": 12,
-      "day": 1
+      "day": 1,
+      "honorable": true
     },
     {
       "name": "Captain Cone",
@@ -866,7 +867,8 @@
     {
       "name": "Daddy Squirrel",
       "month": 12,
-      "day": 4
+      "day": 4,
+      "honorable": true
     },
     {
       "name": "Kirito (Rito)",

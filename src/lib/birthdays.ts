@@ -49,6 +49,7 @@ export interface BirthdayListItem {
   birthday: Birthday
   source: 'roster' | 'birthdaysOnly'
   memberId?: string
+  honorable?: boolean
 }
 
 export function collectBirthdays(data: TrackerData): BirthdayListItem[] {
@@ -65,7 +66,12 @@ export function collectBirthdays(data: TrackerData): BirthdayListItem[] {
     }
   }
   for (const extra of data.birthdaysOnly ?? []) {
-    items.push({ name: extra.name, birthday: extra, source: 'birthdaysOnly' })
+    items.push({
+      name: extra.name,
+      birthday: extra,
+      source: 'birthdaysOnly',
+      ...(extra.honorable ? { honorable: true } : {}),
+    })
   }
   return items.sort((a, b) => a.birthday.month - b.birthday.month || a.birthday.day - b.birthday.day || a.name.localeCompare(b.name))
 }

@@ -59,6 +59,7 @@ export interface CalendarOccurrence {
   allDay?: boolean
   memberId?: string
   birthdayName?: string
+  tag?: string
   event?: CalendarEvent
 }
 
@@ -165,6 +166,7 @@ export function occurrencesBetween(data: TrackerData, from: Date, to: Date): Cal
           allDay: true,
           memberId: birthday.memberId,
           birthdayName: birthday.name,
+          ...(birthday.honorable ? { tag: 'Honorable Member' } : {}),
         })
       }
     }
