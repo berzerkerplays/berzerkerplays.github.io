@@ -854,9 +854,24 @@
   },
   "birthdaysOnly": [
     {
+      "name": "MegaSquid93",
+      "month": 12,
+      "day": 1
+    },
+    {
       "name": "Captain Cone",
       "month": 12,
       "day": 4
+    },
+    {
+      "name": "Daddy Squirrel",
+      "month": 12,
+      "day": 4
+    },
+    {
+      "name": "Kirito (Rito)",
+      "month": 12,
+      "day": 10
     },
     {
       "name": "ARDEX",
