@@ -4,6 +4,31 @@ import { birthdaysForMonth, collectBirthdays } from '../src/lib/birthdays'
 import type { TrackerData } from '../src/lib/types'
 
 const tracker = JSON.parse(readFileSync('tests/fixtures/tracker.json', 'utf8')) as TrackerData
+const liveTracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
+
+const DECEMBER_JANUARY = [
+  ['MegaSquid93', 12, 1],
+  ['Captain Cone', 12, 4],
+  ['Daddy Squirrel', 12, 4],
+  ['Doge_Jab', 12, 8],
+  ['Kirito (Rito)', 12, 10],
+  ['ARDEX', 12, 22],
+  ['Unkn0wn_Us3r', 12, 23],
+  ['Destroyer2373', 12, 28],
+  ['SInIsterAdamYT', 12, 28],
+  ['DarkBot', 1, 1],
+  ['Revived', 1, 8],
+  ['Aspectros', 1, 13],
+  ['DΛГK ◎ MΛTTΞГ', 1, 15],
+] as const
+
+function decemberJanuaryBirthdays(data: TrackerData) {
+  return [...birthdaysForMonth(data, 12), ...birthdaysForMonth(data, 1)].map((item) => [
+    item.name,
+    item.birthday.month,
+    item.birthday.day,
+  ])
+}
 
 describe('birthday seed', () => {
   it('attaches roster birthdays and keeps off-roster names in birthdaysOnly', () => {
@@ -21,10 +46,11 @@ describe('birthday seed', () => {
     expect(all.find((item) => item.name === 'Revived')?.birthday).toMatchObject({ month: 1, day: 8 })
     expect(all.find((item) => item.name === 'Alex the Top Gamer')).toBeUndefined()
     expect(all.find((item) => item.name === 'DarkBot770')).toBeUndefined()
+    expect(all.find((item) => item.name === 'That Squirrel')).toBeUndefined()
     expect(tracker.birthdaysOnly?.map((entry) => entry.name).sort()).toEqual(
-      ['ARDEX', 'Captain Cone', 'SInIsterAdamYT'].sort(),
+      ['ARDEX', 'Captain Cone', 'Daddy Squirrel', 'Kirito (Rito)', 'MegaSquid93', 'SInIsterAdamYT'].sort(),
     )
-    expect(birthdaysForMonth(tracker, 12).length).toBeGreaterThan(0)
-    expect(birthdaysForMonth(tracker, 1).length).toBeGreaterThan(0)
+    expect(decemberJanuaryBirthdays(tracker)).toEqual(DECEMBER_JANUARY)
+    expect(decemberJanuaryBirthdays(liveTracker)).toEqual(DECEMBER_JANUARY)
   })
 })

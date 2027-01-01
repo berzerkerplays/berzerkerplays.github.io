@@ -28,8 +28,11 @@ function normalize(name) {
 const seeds = [
   { name: 'berzerkerplaysyt', month: 7, day: 7 },
   { name: 'berzerkerplaysbr', month: 7, day: 7 },
+  { name: 'MegaSquid93', month: 12, day: 1 },
   { name: 'Captain Cone', month: 12, day: 4 },
+  { name: 'Daddy Squirrel', month: 12, day: 4 },
   { name: 'Doge_Jab', month: 12, day: 8 },
+  { name: 'Kirito (Rito)', month: 12, day: 10 },
   { name: 'VALCOR 2.0', month: 5, day: 15 },
   { name: 'ARDEX', month: 12, day: 22 },
   { name: 'Unkn0wn_Us3r', month: 12, day: 23, unconfirmed: true },
