@@ -20,6 +20,12 @@ export function mentionMember(member: Member, data: TrackerData): string {
   return id ? `<@${id}>` : displayDiscord(member)
 }
 
+export function discordLink(url: string): string {
+  const trimmed = url.trim()
+  if (!trimmed) return ''
+  return trimmed.startsWith('<') && trimmed.endsWith('>') ? trimmed : `<${trimmed}>`
+}
+
 export function buildWelcomeMessage(data: TrackerData, member: Member, roster: 'champions' | 'academy'): string {
   const clan = roster === 'academy' ? 'CHOZEN ACADEMY' : 'CHOZEN'
   return [
@@ -53,10 +59,10 @@ export function buildRosterUpdateMessage(data: TrackerData, rosterKey: RosterKey
     `${e.thoriumSpin} **${clan} Tracker Update** ${e.darkmatter}`,
     `${e.crown} ${clan}: **${roster.length}** member${roster.length === 1 ? '' : 's'}`,
     '',
-    `${e.arrowRed} Check you're GREEN: ${data.siteUrl}`,
+    `${e.arrowRed} Check you're GREEN: ${discordLink(data.siteUrl)}`,
   ]
   if (data.webshopUrl?.trim()) {
-    lines.push(`${e.moneyBag} Daily FREE prizes: ${data.webshopUrl.trim()}`)
+    lines.push(`${e.moneyBag} Daily FREE prizes: ${discordLink(data.webshopUrl)}`)
   }
   lines.push(
     `${e.thorium} Season goal: **${formatNumber(data.season.seasonThoriumTarget)}** (prorated for mid-season joins)`,
@@ -64,8 +70,8 @@ export function buildRosterUpdateMessage(data: TrackerData, rosterKey: RosterKey
   )
   if (owing.length) {
     lines.push(
-      `${e.alert} **Owes Thorium:**`,
-      ...owing.map((member) => `${mentionMember(member, data)} OWES **${formatNumber(member.thoriumOwed)}** ${e.thorium}`),
+      `${e.alert} **Owes Thorium:** ${e.thorium}`,
+      ...owing.map((member) => `${mentionMember(member, data)} - ${formatNumber(member.thoriumOwed)}`),
     )
   } else {
     lines.push(`${e.greenFire} Everyone is GREEN! ${e.trophy}`)

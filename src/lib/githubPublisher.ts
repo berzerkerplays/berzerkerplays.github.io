@@ -5,7 +5,7 @@ import {
   dispatchDiscordWorkflow,
   type DiscordRunStatus,
 } from './github'
-import { splitDiscordMessages, type DiscordPostRequest, type Publisher, type PublishRequest } from './publisher'
+import type { DiscordPostRequest, Publisher, PublishRequest } from './publisher'
 
 export function createGithubTokenPublisher(token: string): Publisher {
   return {
@@ -18,9 +18,7 @@ export function createGithubTokenPublisher(token: string): Publisher {
       return url
     },
     async postDiscord(request: DiscordPostRequest) {
-      for (const chunk of splitDiscordMessages(request.message)) {
-        await dispatchDiscordWorkflow(token, request.channel, chunk, request.messageType, request.updatedBy)
-      }
+      await dispatchDiscordWorkflow(token, request.channel, request.message, request.messageType, request.updatedBy)
     },
     async pollDiscord(onStatus: (status: DiscordRunStatus, url?: string) => void) {
       return pollDiscordRun(token, onStatus)

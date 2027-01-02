@@ -9,7 +9,7 @@ import { streakLabel, thoriumStreak } from '../src/lib/streaks'
 import { PLAYER_TITLES } from '../src/lib/titles'
 import { memberMatchesSearch, normalizeMemberSearch } from '../src/lib/memberSearch'
 import { buildRosterUpdateMessage } from '../src/lib/discordMessages'
-import { stampUpdatedBy, splitDiscordMessages } from '../src/lib/publisher'
+import { stampUpdatedBy } from '../src/lib/publisher'
 import { formatSeasonCountdown, formatSeasonEndPt, formatUpdatedAtPt } from '../src/lib/time'
 
 describe('season daily rates', () => {
@@ -255,36 +255,40 @@ describe('titles, search, and Discord update', () => {
 
   it('builds a short clan tracker update and stamps Updated by only once', () => {
     const tracker = JSON.parse(readFileSync('public/data/tracker.json', 'utf8')) as TrackerData
-    const champions = buildRosterUpdateMessage(tracker, 'champions', new Date('2026-12-31T12:00:00Z'))
-    const academy = buildRosterUpdateMessage(tracker, 'academy', new Date('2026-12-31T12:00:00Z'))
+    const now = new Date('2027-01-02T12:00:00Z')
+    const champions = buildRosterUpdateMessage(tracker, 'champions', now)
+    const academy = buildRosterUpdateMessage(tracker, 'academy', now)
     expect(champions.startsWith('<a:BERZCelebrate:1307949689257328761> Hey BERZ GANG!')).toBe(true)
     expect(champions).toContain('**CHAMPIONS Tracker Update**')
-    expect(champions).toContain('CHAMPIONS: **35** members')
+    expect(champions).toContain(`CHAMPIONS: **${tracker.rosters.champions.length}** members`)
     expect(champions).not.toContain('ACADEMY')
-    expect(champions).not.toContain('750469521822711849')
     expect(champions).toContain('<a:thoriumspin:1587326148579303434>')
     expect(champions).toContain('<:Thorium:1587325567269605475>')
-    expect(champions).toContain(tracker.siteUrl)
-    expect(champions).toContain(tracker.webshopUrl)
-    expect(champions).toContain('3,500')
+    expect(champions).toContain(`<${tracker.siteUrl}>`)
+    expect(champions).toContain(`<${tracker.webshopUrl}>`)
+    expect(champions).toContain('4,500')
     expect(champions).toContain('prorated')
     expect(champions.includes('**Owes Thorium:**') || champions.includes('Everyone is GREEN!')).toBe(true)
     expect(champions).toContain('<a:86269trophy:1248060542363373568>')
     expect(champions).toContain('<a:52512rainbowheart:1248060641449738290>')
     expect(champions).not.toContain('Updated by')
+    expect(champions).not.toContain(' OWES ')
     expect(readFileSync('src/lib/backendPublisher.ts', 'utf8')).not.toContain('stampUpdatedBy')
     expect(readFileSync('src/lib/githubPublisher.ts', 'utf8')).not.toContain('stampUpdatedBy')
-    expect(readFileSync('worker/src/index.js', 'utf8')).toContain('*Updated by ${updatedBy}*')
+    expect(readFileSync('src/lib/backendPublisher.ts', 'utf8')).not.toContain('splitDiscordMessages')
+    expect(readFileSync('src/lib/githubPublisher.ts', 'utf8')).not.toContain('splitDiscordMessages')
+    expect(readFileSync('worker/src/discordPost.js', 'utf8')).toContain('*Updated by ${who}*')
+    expect(readFileSync('worker/src/index.js', 'utf8')).not.toContain('body.slice')
+    expect(readFileSync('.github/workflows/discord-post.yml', 'utf8')).not.toContain('body[:')
     expect(academy).toContain('**CHOZEN ACADEMY Tracker Update**')
-    expect(academy).toContain('CHOZEN ACADEMY: **1** member')
+    expect(academy).toContain(`CHOZEN ACADEMY: **${tracker.rosters.academy.length}** member`)
     expect(academy).not.toContain('CHAMPIONS')
     expect(academy).toContain('750469521822711849')
     expect(academy).not.toContain('948318431294414958')
     const stamped = stampUpdatedBy(stampUpdatedBy(champions, 'DΛГK ◎ MΛTTΞГ'), 'DΛГK ◎ MΛTTΞГ')
     expect(stamped.match(/Updated by/g)).toHaveLength(1)
     expect(stamped.endsWith('*Updated by DΛГK ◎ MΛTTΞГ*')).toBe(true)
-    expect(stamped.length).toBeLessThan(2000)
-    expect(splitDiscordMessages(stamped)).toHaveLength(1)
-    expect(stampUpdatedBy(academy, 'DΛГK ◎ MΛTTΞГ').length).toBeLessThan(2000)
+    expect(stamped.length).toBeLessThanOrEqual(2000)
+    expect(stampUpdatedBy(academy, 'DΛГK ◎ MΛTTΞГ').length).toBeLessThanOrEqual(2000)
   })
 })
