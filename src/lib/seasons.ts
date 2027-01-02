@@ -12,6 +12,20 @@ function toArchiveMember(member: ReturnType<typeof computeRoster>[number]): Seas
     thoriumOwed: member.thoriumOwed,
     rank: member.rank,
     completedThoriumGoal: member.thoriumContributed >= member.thoriumShare,
+    discordName: member.discordName,
+    ingameName: member.ingameName,
+    title: member.title,
+    joinDate: member.joinDate,
+    daysInClan: member.daysInClan,
+    tenureBadge: member.tenureBadge,
+    notes: member.notes,
+    order: member.order,
+    thoriumGoal: member.thoriumGoal,
+    thoriumShare: member.thoriumShare,
+    thoriumProrated: member.thoriumProrated,
+    thoriumCarryOver: member.thoriumCarryOver,
+    trophyTone: member.trophyTone,
+    thoriumTone: member.thoriumTone,
   }
 }
 
@@ -20,10 +34,9 @@ export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonA
   const formerThisSeason = (data.formerMembers ?? []).filter(
     (member) => member.previousRoster === 'champions' && member.leaveDate >= data.season.seasonStart,
   )
-  const computed = [
-    ...computeRoster(data.rosters.champions, data.season, clock),
-    ...computeRoster(formerThisSeason, data.season, clock),
-  ]
+  const champions = computeRoster(data.rosters.champions, data.season, clock)
+  const former = computeRoster(formerThisSeason, data.season, clock)
+  const computed = [...champions, ...former]
   const standings = [...computed]
     .sort((a, b) => b.thoriumContributed - a.thoriumContributed || b.trophies - a.trophies)
     .map((member) => toArchiveMember(member))
@@ -46,12 +59,20 @@ export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonA
     seasonId: data.seasonId || data.season.seasonStart,
     seasonStart: data.season.seasonStart,
     archivedAt: now.toISOString(),
+    seasonThoriumTarget: data.season.seasonThoriumTarget,
+    seasonTrophyTarget: data.season.seasonTrophyTarget,
     topTrophies,
     topThorium,
     topGivers,
     mvps: standings.filter((member) => mvpIds.has(member.id)),
     completedThoriumGoal,
     standings,
+    lineup: [
+      ...champions.map((member) => toArchiveMember(member)),
+      ...former
+        .filter((member) => !champions.some((entry) => entry.id === member.id))
+        .map((member, index) => toArchiveMember({ ...member, order: champions.length + index + 1 })),
+    ],
   }
 }
 

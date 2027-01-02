@@ -99,18 +99,35 @@ export interface SeasonArchiveMember {
   thoriumOwed: number
   rank?: string
   completedThoriumGoal: boolean
+  discordName?: string
+  ingameName?: string
+  title?: string
+  joinDate?: string
+  daysInClan?: number
+  tenureBadge?: string
+  notes?: string
+  order?: number
+  thoriumGoal?: number
+  thoriumShare?: number
+  thoriumProrated?: boolean
+  thoriumCarryOver?: number
+  trophyTone?: Tone
+  thoriumTone?: Tone
 }
 
 export interface SeasonArchive {
   seasonId: string
   seasonStart: string
   archivedAt: string
+  seasonThoriumTarget?: number
+  seasonTrophyTarget?: number
   topTrophies: SeasonArchiveMember[]
   topThorium: SeasonArchiveMember[]
   topGivers: SeasonArchiveMember[]
   mvps: SeasonArchiveMember[]
   completedThoriumGoal: SeasonArchiveMember[]
   standings: SeasonArchiveMember[]
+  lineup?: SeasonArchiveMember[]
 }
 
 export interface SeasonIndex {
