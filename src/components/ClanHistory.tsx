@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatNumber, TENURE_LEGEND } from '../lib/calculations'
+import { seasonHistoryLabel, seasonNaughtyList } from '../lib/seasons'
 import type { SeasonArchive, SeasonArchiveMember } from '../lib/types'
 import { StackedName } from './StackedName'
 import { StatAmount } from './StatAmount'
@@ -108,9 +109,9 @@ export function ClanHistory({ archives }: Props) {
         const lineupOpen = openLineups[archive.seasonId] ?? true
         return (
           <article key={archive.seasonId} className="panel rounded-2xl p-4">
-            <h2 className="font-display text-xl text-cyan-200">Season {archive.seasonId}</h2>
+            <h2 className="font-display text-xl text-cyan-200">{seasonHistoryLabel(archive)}</h2>
             <p className="text-sm text-slate-400">Started {archive.seasonStart}</p>
-            <div className="history-summary mt-3 grid gap-3 md:grid-cols-2">
+            <div className="history-summary mt-3 grid gap-3 md:grid-cols-3">
               <div>
                 <p className="history-summary-label text-xs uppercase tracking-[0.14em] text-amber-200">Top Trophies</p>
                 <div className="history-summary-list">
@@ -131,6 +132,20 @@ export function ClanHistory({ archives }: Props) {
                       {member.name} · <ThoriumIcon /> {formatNumber(member.thoriumContributed)}
                     </p>
                   ))}
+                </div>
+              </div>
+              <div>
+                <p className="history-summary-label text-xs uppercase tracking-[0.14em] text-rose-200">Naughty List</p>
+                <div className="history-summary-list">
+                  {seasonNaughtyList(archive).length ? (
+                    seasonNaughtyList(archive).map((member) => (
+                      <p key={member.id} className="thorium-amount">
+                        {member.name} · owed <ThoriumIcon /> {formatNumber(member.thoriumOwed)}
+                      </p>
+                    ))
+                  ) : (
+                    <p>Nobody missed the Thorium goal</p>
+                  )}
                 </div>
               </div>
             </div>

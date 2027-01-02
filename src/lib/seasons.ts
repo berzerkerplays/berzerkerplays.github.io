@@ -1,5 +1,5 @@
 import { preserveCardPhotos } from './cardPhotos'
-import { ceilThorium, computeRoster, daysInclusive, defaultSeasonEnd, memberSeasonThoriumDays, memberThoriumRequirement, seasonClock, topBy, withDerivedDailyRates } from './calculations'
+import { ceilThorium, computeRoster, daysInclusive, defaultSeasonEnd, memberSeasonThoriumDays, memberThoriumRequirement, resolvedSeasonEnd, seasonClock, seasonEndInstant, seasonStartInstant, topBy, withDerivedDailyRates } from './calculations'
 import type { SeasonArchive, SeasonArchiveMember, TrackerData } from './types'
 
 function toArchiveMember(member: ReturnType<typeof computeRoster>[number]): SeasonArchiveMember {
@@ -58,6 +58,7 @@ export function buildSeasonArchive(data: TrackerData, now = new Date()): SeasonA
   return {
     seasonId: data.seasonId || data.season.seasonStart,
     seasonStart: data.season.seasonStart,
+    seasonEnd: resolvedSeasonEnd(data.season),
     archivedAt: now.toISOString(),
     seasonThoriumTarget: data.season.seasonThoriumTarget,
     seasonTrophyTarget: data.season.seasonTrophyTarget,
@@ -110,6 +111,47 @@ export function resetSeasonStats(data: TrackerData, nextStart: string): TrackerD
   next.rosters.academy = next.rosters.academy.map(resetMember)
   next.updatedAt = new Date().toISOString()
   return preserveCardPhotos(data, next)
+}
+
+const MONTH_NAMES = [
+  'JANUARY',
+  'FEBRUARY',
+  'MARCH',
+  'APRIL',
+  'MAY',
+  'JUNE',
+  'JULY',
+  'AUGUST',
+  'SEPTEMBER',
+  'OCTOBER',
+  'NOVEMBER',
+  'DECEMBER',
+]
+
+export function seasonHistoryLabel(archive: Pick<SeasonArchive, 'seasonId' | 'seasonStart' | 'seasonEnd'>): string {
+  const seasonEnd = archive.seasonEnd || defaultSeasonEnd(archive.seasonStart)
+  const startMs = seasonStartInstant(archive.seasonStart)
+  const endMs = seasonEndInstant(seasonEnd)
+  const counts = new Map<string, { year: number; month: number; days: number }>()
+  for (let time = startMs; time < endMs; time += 86_400_000) {
+    const date = new Date(time)
+    const year = date.getUTCFullYear()
+    const month = date.getUTCMonth()
+    const key = `${year}-${month}`
+    const current = counts.get(key) ?? { year, month, days: 0 }
+    current.days += 1
+    counts.set(key, current)
+  }
+  const best = [...counts.values()].sort((a, b) => b.days - a.days || b.year - a.year || b.month - a.month)[0]
+  if (!best) return `Season ${archive.seasonId}`
+  return `Season ${best.year} ${MONTH_NAMES[best.month]}`
+}
+
+export function seasonNaughtyList(archive: SeasonArchive): SeasonArchiveMember[] {
+  const rows = archive.lineup?.length ? archive.lineup : archive.standings
+  return rows
+    .filter((member) => !member.completedThoriumGoal || (member.thoriumOwed ?? 0) > 0)
+    .sort((a, b) => (b.thoriumOwed ?? 0) - (a.thoriumOwed ?? 0) || a.name.localeCompare(b.name))
 }
 
 export function buildSeasonRecap(archive: SeasonArchive, siteUrl: string): string {
