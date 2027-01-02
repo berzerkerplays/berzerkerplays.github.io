@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2027-01-02T01:14:17.364Z",
+  "updatedAt": "2027-01-02T01:25:02.677Z",
   "season": {
     "seasonStart": "2027-01-01",
     "seasonEnd": "2027-02-02",
@@ -260,7 +260,8 @@
         "consecutiveGreenSeasons": 0,
         "thoriumCarryOver": 0,
         "inGameThorium": 0,
-        "thoriumAdjustment": 1000
+        "thoriumAdjustment": 1000,
+        "cardPhoto": "/img/cards/LOLIR4.webp?v=1798853102677"
       },
       {
         "id": "aspectros",
