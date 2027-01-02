@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2027-01-02T01:33:30.712Z",
+  "updatedAt": "2027-01-02T01:41:52.552Z",
   "season": {
     "seasonStart": "2027-01-01",
     "seasonEnd": "2027-02-02",
@@ -146,7 +146,8 @@
     "grovelling": "702265320483717140",
     "revivedplayswr": "1588722204470681620",
     "lu_7111": "702164415440748585",
-    "iokllll": "1201556668970958938"
+    "iokllll": "1201556668970958938",
+    "lonely_reaper730": "1077577469680422994"
   },
   "rosters": {
     "champions": [
@@ -421,8 +422,8 @@
         "id": "lonely-reaper",
         "name": "Lonely Reaper",
         "pilotId": "P6DIKZ",
-        "discordName": "lonelyreaper730",
-        "discordUserId": "1173596867867717710",
+        "discordName": "lonely_reaper730",
+        "discordUserId": "1077577469680422994",
         "joinDate": "2026-08-20",
         "trophies": 362,
         "thoriumContributed": 0,
@@ -435,7 +436,22 @@
         "consecutiveGreenSeasons": 1,
         "thoriumCarryOver": 0,
         "inGameThorium": -5500,
-        "thoriumAdjustment": 5500
+        "thoriumAdjustment": 5500,
+        "order": 13,
+        "daysInClan": 135,
+        "tenureBadge": "⭐",
+        "seasonDays": 1,
+        "thoriumSeasonDays": 31,
+        "thoriumShare": 4500,
+        "thoriumGoal": 4500,
+        "thoriumProrated": false,
+        "thoriumOwed": 4500,
+        "rowTrophyTarget": 58,
+        "rowThoriumTarget": 150,
+        "trophyTone": "yellow",
+        "thoriumTone": "red",
+        "onTrack": false,
+        "lowContributor": true
       },
       {
         "id": "destroyer2373",
@@ -631,9 +647,7 @@
         "inGameThorium": -235,
         "thoriumAdjustment": 235,
         "order": 23,
-        "daysInClan": 5,
         "tenureBadge": "⭐",
-        "seasonDays": 1,
         "thoriumSeasonDays": 31,
         "thoriumShare": 4500,
         "thoriumGoal": 4500,
@@ -776,9 +790,7 @@
         "consecutiveGreenSeasons": 0,
         "thoriumCarryOver": 0,
         "order": 30,
-        "daysInClan": 54,
         "tenureBadge": "⭐",
-        "seasonDays": 1,
         "thoriumSeasonDays": 31,
         "thoriumShare": 4500,
         "thoriumGoal": 4500,
@@ -847,9 +859,7 @@
         "inGameThorium": -85,
         "thoriumAdjustment": 85,
         "order": 33,
-        "daysInClan": 5,
         "tenureBadge": "⭐",
-        "seasonDays": 1,
         "thoriumSeasonDays": 31,
         "thoriumShare": 4500,
         "thoriumGoal": 4500,
@@ -1114,6 +1124,18 @@
     },
     {
       "at": "2027-01-02T01:33:30.712Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Published by [BERZ] BERZERKER"
+    },
+    {
+      "at": "2027-01-02T01:41:52.097Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2027-01-02T01:41:52.552Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Published by [BERZ] BERZERKER"
