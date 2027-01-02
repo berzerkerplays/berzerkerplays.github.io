@@ -35,6 +35,12 @@ describe('season archive', () => {
     const archive = buildSeasonArchive(tracker, new Date('2026-12-29T12:00:00'))
     expect(archive.topTrophies[0].name).toBe('EPSILON')
     expect(archive.completedThoriumGoal.length).toBeGreaterThan(0)
+    expect(archive.lineup?.length).toBe(tracker.rosters.champions.length)
+    expect(archive.lineup?.[0].discordName).toBe(tracker.rosters.champions[0].discordName)
+    expect(archive.lineup?.[0].notes).toBe(tracker.rosters.champions[0].notes)
+    expect(archive.lineup?.[0].pilotId).toBe(tracker.rosters.champions[0].pilotId)
+    expect(typeof archive.lineup?.[0].daysInClan).toBe('number')
+    expect(typeof archive.lineup?.[0].thoriumGoal).toBe('number')
     const next = resetSeasonStats(tracker, '2026-12-30')
     const dark = next.rosters.champions.find((member) => member.name === 'DΛГK ◎ MΛTTΞГ')
     expect(dark?.trophies).toBe(0)
@@ -43,6 +49,23 @@ describe('season archive', () => {
     expect(dark?.thoriumCarryOver).toBe(0)
     const king = next.rosters.champions.find((member) => member.name === 'THEKING11')
     expect(king?.thoriumCarryOver).toBe(2500)
+  })
+
+  it('keeps the restored 2026-11 lineup snapshot from the pre-reset roster', () => {
+    const archive = JSON.parse(readFileSync('public/data/seasons/2026-11.json', 'utf8'))
+    expect(archive.lineup).toHaveLength(35)
+    expect(archive.seasonThoriumTarget).toBe(3500)
+    expect(archive.lineup[0]).toMatchObject({
+      name: 'berzerkerplaysyt',
+      discordName: 'berzerkerplayswr',
+      pilotId: 'G348XD',
+      notes: 'BERZ personal account',
+      trophies: 0,
+      thoriumContributed: 4500,
+    })
+    expect(archive.lineup.find((member: { name: string }) => member.name === 'LegoLover').notes).toBe('-4500')
+    expect(archive.lineup.find((member: { name: string }) => member.name === 'THEKING11').thoriumOwed).toBe(3500)
+    expect(archive.lineup.every((member: { daysInClan?: number; thoriumGoal?: number }) => typeof member.daysInClan === 'number' && typeof member.thoriumGoal === 'number')).toBe(true)
   })
 
   it('keeps former CHOZEN members in the season standings', () => {
