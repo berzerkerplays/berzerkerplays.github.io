@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeRoster, lowContributors, seasonClock } from '../src/lib/calculations'
 import { parseTrackerJson } from '../src/lib/io'
-import { buildSeasonArchive, resetSeasonStats } from '../src/lib/seasons'
+import { buildSeasonArchive, resetSeasonStats, seasonHistoryLabel, seasonNaughtyList } from '../src/lib/seasons'
 import { effectiveStatus, isExemptFromOwed } from '../src/lib/status'
 import type { TrackerData } from '../src/lib/types'
 
@@ -66,6 +66,13 @@ describe('season archive', () => {
     expect(archive.lineup.find((member: { name: string }) => member.name === 'LegoLover').notes).toBe('-4500')
     expect(archive.lineup.find((member: { name: string }) => member.name === 'THEKING11').thoriumOwed).toBe(3500)
     expect(archive.lineup.every((member: { daysInClan?: number; thoriumGoal?: number }) => typeof member.daysInClan === 'number' && typeof member.thoriumGoal === 'number')).toBe(true)
+    expect(seasonHistoryLabel(archive)).toBe('Season 2026 DECEMBER')
+    expect(seasonNaughtyList(archive).map((member) => [member.name, member.thoriumOwed])).toEqual([['THEKING11', 3500]])
+  })
+
+  it('labels a season by the month it mostly ran', () => {
+    expect(seasonHistoryLabel({ seasonId: '2026-11', seasonStart: '2026-11-30', seasonEnd: '2027-01-01' })).toBe('Season 2026 DECEMBER')
+    expect(seasonHistoryLabel({ seasonId: '2027-01', seasonStart: '2027-01-01', seasonEnd: '2027-02-02' })).toBe('Season 2027 JANUARY')
   })
 
   it('keeps former CHOZEN members in the season standings', () => {

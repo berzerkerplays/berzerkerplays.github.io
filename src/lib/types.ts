@@ -118,6 +118,7 @@ export interface SeasonArchiveMember {
 export interface SeasonArchive {
   seasonId: string
   seasonStart: string
+  seasonEnd?: string
   archivedAt: string
   seasonThoriumTarget?: number
   seasonTrophyTarget?: number
