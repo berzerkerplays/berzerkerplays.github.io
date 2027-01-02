@@ -1,3 +1,5 @@
+import { buildDiscordPostContent, postDiscordWebhook } from './discordPost.js'
+
 const COOKIE = 'chozen_officer_session'
 
 function corsHeaders(origin, allowed) {
@@ -445,18 +447,15 @@ export default {
               ? env.DISCORD_ACADEMY_WEBHOOK_URL || env.DISCORD_WEBHOOK_URL
               : env.DISCORD_WEBHOOK_URL
         if (!webhook) return json({ error: 'Discord webhook secret is missing' }, 500, origin, allowed)
-        const stamp = `\n\n*Updated by ${updatedBy}*`
-        const body = String(payload.message || '')
-          .replace(/\n+\*?Updated by .+\*?\s*$/i, '')
-          .replace(/\n+_Updated by .+_\s*$/i, '')
-          .trimEnd()
-        const content = `${body.slice(0, Math.max(0, 2000 - stamp.length))}${stamp}`
-        const posted = await fetch(webhook, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content }),
-        })
-        if (!posted.ok) return json({ error: `Discord webhook failed (${posted.status})` }, 502, origin, allowed)
+        let content = ''
+        try {
+          content = buildDiscordPostContent(String(payload.message || ''), updatedBy)
+          await postDiscordWebhook(webhook, content)
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'Discord webhook failed'
+          const status = message.startsWith('Discord message is ') ? 400 : 502
+          return json({ error: message }, status, origin, allowed)
+        }
         return json({ ok: true, status: 'posted', updatedBy, messageType: payload.messageType || 'roster' }, 200, origin, allowed)
       }
 

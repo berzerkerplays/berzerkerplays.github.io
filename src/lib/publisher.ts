@@ -20,25 +20,20 @@ export interface Publisher {
   pollDiscord(onStatus: (status: DiscordRunStatus, url?: string) => void): Promise<DiscordRunStatus>
 }
 
-export function stampUpdatedBy(message: string, updatedBy: string): string {
+export const DISCORD_CONTENT_LIMIT = 2000
+
+export function updatedByStamp(updatedBy: string): string {
   const who = updatedBy.trim() || 'officer'
-  const body = message.replace(/\n+\*?Updated by .+\*?\s*$/i, '').trimEnd()
-  return `${body}\n\n*Updated by ${who}*`
+  return `\n\n*Updated by ${who}*`
 }
 
-export function splitDiscordMessages(message: string, limit = 1800): string[] {
-  if (message.length <= limit) return [message]
-  const chunks: string[] = []
-  let current = ''
-  for (const line of message.split('\n')) {
-    const next = current ? `${current}\n${line}` : line
-    if (next.length <= limit) {
-      current = next
-      continue
-    }
-    if (current) chunks.push(current)
-    current = line.length <= limit ? line : line.slice(0, limit)
-  }
-  if (current) chunks.push(current)
-  return chunks
+export function stripUpdatedBy(message: string): string {
+  return message
+    .replace(/\n+\*?Updated by .+\*?\s*$/i, '')
+    .replace(/\n+_Updated by .+_\s*$/i, '')
+    .trimEnd()
+}
+
+export function stampUpdatedBy(message: string, updatedBy: string): string {
+  return `${stripUpdatedBy(message)}${updatedByStamp(updatedBy)}`
 }
