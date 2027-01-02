@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2027-01-02T01:30:04.612Z",
+  "updatedAt": "2027-01-02T01:32:03.969Z",
   "season": {
     "seasonStart": "2027-01-01",
     "seasonEnd": "2027-02-02",
@@ -144,7 +144,9 @@
     "infinity9069": "931098482666770472",
     "seyam8003": "1350774538375401493",
     "grovelling": "702265320483717140",
-    "revivedplayswr": "1588722204470681620"
+    "revivedplayswr": "1588722204470681620",
+    "lu_7111": "702164415440748585",
+    "iokllll": "1201556668970958938"
   },
   "rosters": {
     "champions": [
@@ -615,8 +617,8 @@
           "DIM OK:<"
         ],
         "pilotId": "VDUYZ1",
-        "discordName": "",
-        "discordUserId": "",
+        "discordName": "iokllll",
+        "discordUserId": "1201556668970958938",
         "pendingDiscord": true,
         "joinDate": "2026-12-28",
         "trophies": 40,
@@ -627,7 +629,22 @@
         "consecutiveGreenSeasons": 0,
         "thoriumCarryOver": 0,
         "inGameThorium": -235,
-        "thoriumAdjustment": 235
+        "thoriumAdjustment": 235,
+        "order": 23,
+        "daysInClan": 5,
+        "tenureBadge": "⭐",
+        "seasonDays": 1,
+        "thoriumSeasonDays": 31,
+        "thoriumShare": 4500,
+        "thoriumGoal": 4500,
+        "thoriumProrated": false,
+        "thoriumOwed": 4500,
+        "rowTrophyTarget": 58,
+        "rowThoriumTarget": 150,
+        "trophyTone": "red",
+        "thoriumTone": "red",
+        "onTrack": false,
+        "lowContributor": true
       },
       {
         "id": "darkbot",
@@ -816,8 +833,8 @@
         "id": "luna",
         "name": "Luna!",
         "pilotId": "EO0SUS",
-        "discordName": "",
-        "discordUserId": "",
+        "discordName": "lu_7111",
+        "discordUserId": "702164415440748585",
         "pendingDiscord": true,
         "joinDate": "2026-12-28",
         "trophies": 52,
@@ -828,7 +845,22 @@
         "consecutiveGreenSeasons": 0,
         "thoriumCarryOver": 0,
         "inGameThorium": -85,
-        "thoriumAdjustment": 85
+        "thoriumAdjustment": 85,
+        "order": 33,
+        "daysInClan": 5,
+        "tenureBadge": "⭐",
+        "seasonDays": 1,
+        "thoriumSeasonDays": 31,
+        "thoriumShare": 4500,
+        "thoriumGoal": 4500,
+        "thoriumProrated": false,
+        "thoriumOwed": 4500,
+        "rowTrophyTarget": 58,
+        "rowThoriumTarget": 150,
+        "trophyTone": "red",
+        "thoriumTone": "red",
+        "onTrack": false,
+        "lowContributor": true
       },
       {
         "id": "rudeltaktik",
@@ -1069,7 +1101,13 @@
       "detail": "Saved the clan list"
     },
     {
-      "at": "2027-01-02T01:30:04.612Z",
+      "at": "2027-01-02T01:32:03.548Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2027-01-02T01:32:03.969Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Published by [BERZ] BERZERKER"
