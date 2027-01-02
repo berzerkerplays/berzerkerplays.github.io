@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2027-01-02T01:25:02.677Z",
+  "updatedAt": "2027-01-02T01:25:05.593Z",
   "season": {
     "seasonStart": "2027-01-01",
     "seasonEnd": "2027-02-02",
@@ -155,7 +155,7 @@
         "discordUserId": "989976926275928144",
         "joinDate": "2024-05-24",
         "trophies": 0,
-        "thoriumContributed": 1000,
+        "thoriumContributed": 4500,
         "notes": "BERZ personal account",
         "birthday": {
           "month": 7,
@@ -166,7 +166,7 @@
         "consecutiveGreenSeasons": 0,
         "thoriumCarryOver": 0,
         "cardPhoto": "/img/cards/1PNBLE.webp?v=1798522121223",
-        "inGameThorium": 0,
+        "inGameThorium": 3500,
         "thoriumAdjustment": 1000
       },
       {
@@ -177,7 +177,7 @@
         "discordUserId": "989976926275928144",
         "joinDate": "2025-09-16",
         "trophies": 0,
-        "thoriumContributed": 3500,
+        "thoriumContributed": 4500,
         "notes": "BERZ mentor account",
         "birthday": {
           "month": 7,
@@ -198,7 +198,7 @@
         "onTrack": true,
         "lowContributor": false,
         "thoriumCarryOver": 0,
-        "inGameThorium": 0,
+        "inGameThorium": 1000,
         "thoriumAdjustment": 3500
       },
       {
@@ -1035,7 +1035,13 @@
       "detail": "Saved the clan list"
     },
     {
-      "at": "2027-01-02T01:14:17.364Z",
+      "at": "2027-01-02T01:25:05.320Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2027-01-02T01:25:05.593Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Published by [BERZ] BERZERKER"
