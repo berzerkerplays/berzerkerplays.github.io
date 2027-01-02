@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2027-01-02T01:29:18.174Z",
+  "updatedAt": "2027-01-02T01:30:04.612Z",
   "season": {
     "seasonStart": "2027-01-01",
     "seasonEnd": "2027-02-02",
@@ -143,7 +143,8 @@
     ".king11.": "948318431294414958",
     "infinity9069": "931098482666770472",
     "seyam8003": "1350774538375401493",
-    "grovelling": "702265320483717140"
+    "grovelling": "702265320483717140",
+    "revivedplayswr": "1588722204470681620"
   },
   "rosters": {
     "champions": [
@@ -741,12 +742,12 @@
           "Alex the Top Gamer"
         ],
         "pilotId": "IT7LV3",
-        "discordName": "santiivr._81521",
-        "discordUserId": "1452703646306275340",
+        "discordName": "revivedplayswr",
+        "discordUserId": "1588722204470681620",
         "joinDate": "2026-11-09",
         "trophies": 58,
         "thoriumContributed": 0,
-        "notes": "-500 from Last Season, Clear",
+        "notes": "",
         "thoriumAdjustment": 1000,
         "inGameThorium": -1000,
         "birthday": {
@@ -756,7 +757,22 @@
         "status": "Active",
         "rank": "Member",
         "consecutiveGreenSeasons": 0,
-        "thoriumCarryOver": 0
+        "thoriumCarryOver": 0,
+        "order": 30,
+        "daysInClan": 54,
+        "tenureBadge": "⭐",
+        "seasonDays": 1,
+        "thoriumSeasonDays": 31,
+        "thoriumShare": 4500,
+        "thoriumGoal": 4500,
+        "thoriumProrated": false,
+        "thoriumOwed": 4500,
+        "rowTrophyTarget": 58,
+        "rowThoriumTarget": 150,
+        "trophyTone": "yellow",
+        "thoriumTone": "red",
+        "onTrack": false,
+        "lowContributor": true
       },
       {
         "id": "aytugs",
@@ -1047,7 +1063,13 @@
       "detail": "Saved the clan list"
     },
     {
-      "at": "2027-01-02T01:29:18.174Z",
+      "at": "2027-01-02T01:30:04.048Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2027-01-02T01:30:04.612Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Published by [BERZ] BERZERKER"
