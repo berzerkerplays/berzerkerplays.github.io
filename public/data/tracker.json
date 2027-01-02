@@ -4,7 +4,7 @@
   "game": "War Robots",
   "siteUrl": "https://berzerkerplays.github.io/",
   "webshopUrl": "https://wr.my.games/BERZERKERPLAYSWR",
-  "updatedAt": "2027-01-02T01:32:03.969Z",
+  "updatedAt": "2027-01-02T01:33:30.712Z",
   "season": {
     "seasonStart": "2027-01-01",
     "seasonEnd": "2027-02-02",
@@ -1107,7 +1107,13 @@
       "detail": "Saved the clan list"
     },
     {
-      "at": "2027-01-02T01:32:03.969Z",
+      "at": "2027-01-02T01:33:30.313Z",
+      "updatedBy": "[BERZ] BERZERKER",
+      "action": "publish",
+      "detail": "Saved the clan list"
+    },
+    {
+      "at": "2027-01-02T01:33:30.712Z",
       "updatedBy": "[BERZ] BERZERKER",
       "action": "publish",
       "detail": "Published by [BERZ] BERZERKER"
