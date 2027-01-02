@@ -1,0 +1,947 @@
+{
+  "seasonId": "2026-11",
+  "seasonStart": "2026-11-30",
+  "archivedAt": "2027-01-02T01:10:40.969Z",
+  "topTrophies": [
+    {
+      "id": "epsilon",
+      "name": "EPSILON",
+      "pilotId": "RCFGFE",
+      "trophies": 19272,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "valcor-2-0",
+      "name": "VALCOR 2.0",
+      "pilotId": "3D9JAX",
+      "trophies": 12636,
+      "thoriumContributed": 5000,
+      "thoriumOwed": 0,
+      "rank": "Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "darkbot",
+      "name": "DarkBot",
+      "pilotId": "87QAO3",
+      "trophies": 11232,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    }
+  ],
+  "topThorium": [
+    {
+      "id": "d-k-m-tt",
+      "name": "DΛГK ◎ MΛTTΞГ",
+      "pilotId": "GYA0X2",
+      "trophies": 3084,
+      "thoriumContributed": 12000,
+      "thoriumOwed": 0,
+      "rank": "Senior Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "pilotId": "WZG9L8",
+      "trophies": 730,
+      "thoriumContributed": 9100,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "lonely-reaper",
+      "name": "Lonely Reaper",
+      "pilotId": "P6DIKZ",
+      "trophies": 5110,
+      "thoriumContributed": 9000,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    }
+  ],
+  "topGivers": [
+    {
+      "id": "d-k-m-tt",
+      "name": "DΛГK ◎ MΛTTΞГ",
+      "pilotId": "GYA0X2",
+      "trophies": 3084,
+      "thoriumContributed": 12000,
+      "thoriumOwed": 0,
+      "rank": "Senior Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "pilotId": "WZG9L8",
+      "trophies": 730,
+      "thoriumContributed": 9100,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "lonely-reaper",
+      "name": "Lonely Reaper",
+      "pilotId": "P6DIKZ",
+      "trophies": 5110,
+      "thoriumContributed": 9000,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "trash",
+      "name": "TRASH",
+      "pilotId": "SXDUCE",
+      "trophies": 11162,
+      "thoriumContributed": 7900,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "berzerkerplaysbr",
+      "name": "berzerkerplaysbr",
+      "pilotId": "1PNBLE",
+      "trophies": 3270,
+      "thoriumContributed": 7000,
+      "thoriumOwed": 0,
+      "rank": "Main",
+      "completedThoriumGoal": true
+    }
+  ],
+  "mvps": [
+    {
+      "id": "d-k-m-tt",
+      "name": "DΛГK ◎ MΛTTΞГ",
+      "pilotId": "GYA0X2",
+      "trophies": 3084,
+      "thoriumContributed": 12000,
+      "thoriumOwed": 0,
+      "rank": "Senior Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "pilotId": "WZG9L8",
+      "trophies": 730,
+      "thoriumContributed": 9100,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "lonely-reaper",
+      "name": "Lonely Reaper",
+      "pilotId": "P6DIKZ",
+      "trophies": 5110,
+      "thoriumContributed": 9000,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "trash",
+      "name": "TRASH",
+      "pilotId": "SXDUCE",
+      "trophies": 11162,
+      "thoriumContributed": 7900,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "berzerkerplaysbr",
+      "name": "berzerkerplaysbr",
+      "pilotId": "1PNBLE",
+      "trophies": 3270,
+      "thoriumContributed": 7000,
+      "thoriumOwed": 0,
+      "rank": "Main",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "kichi",
+      "name": "Kichi",
+      "pilotId": "7OL5BC",
+      "trophies": 4654,
+      "thoriumContributed": 5200,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "valcor-2-0",
+      "name": "VALCOR 2.0",
+      "pilotId": "3D9JAX",
+      "trophies": 12636,
+      "thoriumContributed": 5000,
+      "thoriumOwed": 0,
+      "rank": "Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "legolover",
+      "name": "LegoLover",
+      "pilotId": "9ME9XP",
+      "trophies": 2220,
+      "thoriumContributed": 4600,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "epsilon",
+      "name": "EPSILON",
+      "pilotId": "RCFGFE",
+      "trophies": 19272,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "facility-op",
+      "name": "Facility OP",
+      "pilotId": "NUK78T",
+      "trophies": 2850,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "that-squirrel",
+      "name": "That Squirrel",
+      "pilotId": "AYFW9E",
+      "trophies": 2326,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "fenex",
+      "name": "FENEX",
+      "pilotId": "P3S0R1",
+      "trophies": 1892,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "darkbot",
+      "name": "DarkBot",
+      "pilotId": "87QAO3",
+      "trophies": 11232,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    }
+  ],
+  "completedThoriumGoal": [
+    {
+      "id": "d-k-m-tt",
+      "name": "DΛГK ◎ MΛTTΞГ",
+      "pilotId": "GYA0X2",
+      "trophies": 3084,
+      "thoriumContributed": 12000,
+      "thoriumOwed": 0,
+      "rank": "Senior Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "pilotId": "WZG9L8",
+      "trophies": 730,
+      "thoriumContributed": 9100,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "lonely-reaper",
+      "name": "Lonely Reaper",
+      "pilotId": "P6DIKZ",
+      "trophies": 5110,
+      "thoriumContributed": 9000,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "trash",
+      "name": "TRASH",
+      "pilotId": "SXDUCE",
+      "trophies": 11162,
+      "thoriumContributed": 7900,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "berzerkerplaysbr",
+      "name": "berzerkerplaysbr",
+      "pilotId": "1PNBLE",
+      "trophies": 3270,
+      "thoriumContributed": 7000,
+      "thoriumOwed": 0,
+      "rank": "Main",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "ytfallenk1ng",
+      "name": "ytfallenk1ng",
+      "pilotId": "D4IFFZ",
+      "trophies": 754,
+      "thoriumContributed": 5800,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "pilot-69l183",
+      "name": "Pilot 69L183",
+      "pilotId": "69L183",
+      "trophies": 34,
+      "thoriumContributed": 5550,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "flawless-radiant",
+      "name": "Flawless Radiant",
+      "pilotId": "SILPY7",
+      "trophies": 1792,
+      "thoriumContributed": 5500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "kichi",
+      "name": "Kichi",
+      "pilotId": "7OL5BC",
+      "trophies": 4654,
+      "thoriumContributed": 5200,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "doge_jab",
+      "name": "Doge_Jab",
+      "pilotId": "1JHFDZ",
+      "trophies": 1554,
+      "thoriumContributed": 5200,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "valcor-2-0",
+      "name": "VALCOR 2.0",
+      "pilotId": "3D9JAX",
+      "trophies": 12636,
+      "thoriumContributed": 5000,
+      "thoriumOwed": 0,
+      "rank": "Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "unkn0wn_us3r",
+      "name": "Unkn0wn_Us3r",
+      "pilotId": "FUWKEE",
+      "trophies": 96,
+      "thoriumContributed": 4700,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "legolover",
+      "name": "LegoLover",
+      "pilotId": "9ME9XP",
+      "trophies": 2220,
+      "thoriumContributed": 4600,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "epsilon",
+      "name": "EPSILON",
+      "pilotId": "RCFGFE",
+      "trophies": 19272,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "facility-op",
+      "name": "Facility OP",
+      "pilotId": "NUK78T",
+      "trophies": 2850,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "that-squirrel",
+      "name": "That Squirrel",
+      "pilotId": "AYFW9E",
+      "trophies": 2326,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "fenex",
+      "name": "FENEX",
+      "pilotId": "P3S0R1",
+      "trophies": 1892,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "revived",
+      "name": "Revived",
+      "pilotId": "IT7LV3",
+      "trophies": 1038,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "skullcrusher",
+      "name": "SKULLCRUSHER",
+      "pilotId": "2GXOB1",
+      "trophies": 912,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "mr-macaroni",
+      "name": "Mr.MACARONI",
+      "pilotId": "J93GNX",
+      "trophies": 752,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "mordingi",
+      "name": "Mordingi",
+      "pilotId": "LOLIR4",
+      "trophies": 146,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "some1",
+      "name": "Some1",
+      "pilotId": "1NGTUJ",
+      "trophies": 140,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "k-o-m-a",
+      "name": "[K-o-m-a]",
+      "pilotId": "KZ7A3V",
+      "trophies": 40,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "aspectros",
+      "name": "Aspectros",
+      "pilotId": "DJYVR2",
+      "trophies": 4,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "berzerkerplaysyt",
+      "name": "berzerkerplaysyt",
+      "pilotId": "G348XD",
+      "trophies": 0,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Clan leader",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "destroyer2373",
+      "name": "Destroyer2373",
+      "pilotId": "N0MK4H",
+      "trophies": 202,
+      "thoriumContributed": 4400,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "aytugs",
+      "name": "Aytugs",
+      "pilotId": "MG3WH6",
+      "trophies": 348,
+      "thoriumContributed": 3550,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "darkbot",
+      "name": "DarkBot",
+      "pilotId": "87QAO3",
+      "trophies": 11232,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "infinity9069",
+      "name": "infinity9069",
+      "pilotId": "DIP91T",
+      "trophies": 1022,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "rudeltaktik",
+      "name": "Rudeltaktik",
+      "pilotId": "E2ZDUY",
+      "trophies": 748,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "i-will-conquire",
+      "name": "I Will Conquire",
+      "pilotId": "60OO57",
+      "trophies": 402,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "kobeymew",
+      "name": "kobeymew",
+      "pilotId": "ITMLJE",
+      "trophies": 1702,
+      "thoriumContributed": 2900,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "dim-ok",
+      "name": "ΩIM OK:<",
+      "pilotId": "VDUYZ1",
+      "trophies": 66,
+      "thoriumContributed": 800,
+      "thoriumOwed": 0,
+      "rank": "Rookie",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "luna",
+      "name": "Luna!",
+      "pilotId": "EO0SUS",
+      "trophies": 338,
+      "thoriumContributed": 650,
+      "thoriumOwed": 0,
+      "rank": "Rookie",
+      "completedThoriumGoal": true
+    }
+  ],
+  "standings": [
+    {
+      "id": "d-k-m-tt",
+      "name": "DΛГK ◎ MΛTTΞГ",
+      "pilotId": "GYA0X2",
+      "trophies": 3084,
+      "thoriumContributed": 12000,
+      "thoriumOwed": 0,
+      "rank": "Senior Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "pilotId": "WZG9L8",
+      "trophies": 730,
+      "thoriumContributed": 9100,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "lonely-reaper",
+      "name": "Lonely Reaper",
+      "pilotId": "P6DIKZ",
+      "trophies": 5110,
+      "thoriumContributed": 9000,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "trash",
+      "name": "TRASH",
+      "pilotId": "SXDUCE",
+      "trophies": 11162,
+      "thoriumContributed": 7900,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "berzerkerplaysbr",
+      "name": "berzerkerplaysbr",
+      "pilotId": "1PNBLE",
+      "trophies": 3270,
+      "thoriumContributed": 7000,
+      "thoriumOwed": 0,
+      "rank": "Main",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "ytfallenk1ng",
+      "name": "ytfallenk1ng",
+      "pilotId": "D4IFFZ",
+      "trophies": 754,
+      "thoriumContributed": 5800,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "pilot-69l183",
+      "name": "Pilot 69L183",
+      "pilotId": "69L183",
+      "trophies": 34,
+      "thoriumContributed": 5550,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "flawless-radiant",
+      "name": "Flawless Radiant",
+      "pilotId": "SILPY7",
+      "trophies": 1792,
+      "thoriumContributed": 5500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "kichi",
+      "name": "Kichi",
+      "pilotId": "7OL5BC",
+      "trophies": 4654,
+      "thoriumContributed": 5200,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "doge_jab",
+      "name": "Doge_Jab",
+      "pilotId": "1JHFDZ",
+      "trophies": 1554,
+      "thoriumContributed": 5200,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "valcor-2-0",
+      "name": "VALCOR 2.0",
+      "pilotId": "3D9JAX",
+      "trophies": 12636,
+      "thoriumContributed": 5000,
+      "thoriumOwed": 0,
+      "rank": "Officer",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "unkn0wn_us3r",
+      "name": "Unkn0wn_Us3r",
+      "pilotId": "FUWKEE",
+      "trophies": 96,
+      "thoriumContributed": 4700,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "legolover",
+      "name": "LegoLover",
+      "pilotId": "9ME9XP",
+      "trophies": 2220,
+      "thoriumContributed": 4600,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "epsilon",
+      "name": "EPSILON",
+      "pilotId": "RCFGFE",
+      "trophies": 19272,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "facility-op",
+      "name": "Facility OP",
+      "pilotId": "NUK78T",
+      "trophies": 2850,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "that-squirrel",
+      "name": "That Squirrel",
+      "pilotId": "AYFW9E",
+      "trophies": 2326,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "fenex",
+      "name": "FENEX",
+      "pilotId": "P3S0R1",
+      "trophies": 1892,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "revived",
+      "name": "Revived",
+      "pilotId": "IT7LV3",
+      "trophies": 1038,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "skullcrusher",
+      "name": "SKULLCRUSHER",
+      "pilotId": "2GXOB1",
+      "trophies": 912,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "mr-macaroni",
+      "name": "Mr.MACARONI",
+      "pilotId": "J93GNX",
+      "trophies": 752,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "mordingi",
+      "name": "Mordingi",
+      "pilotId": "LOLIR4",
+      "trophies": 146,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "some1",
+      "name": "Some1",
+      "pilotId": "1NGTUJ",
+      "trophies": 140,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "k-o-m-a",
+      "name": "[K-o-m-a]",
+      "pilotId": "KZ7A3V",
+      "trophies": 40,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "aspectros",
+      "name": "Aspectros",
+      "pilotId": "DJYVR2",
+      "trophies": 4,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "berzerkerplaysyt",
+      "name": "berzerkerplaysyt",
+      "pilotId": "G348XD",
+      "trophies": 0,
+      "thoriumContributed": 4500,
+      "thoriumOwed": 0,
+      "rank": "Clan leader",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "destroyer2373",
+      "name": "Destroyer2373",
+      "pilotId": "N0MK4H",
+      "trophies": 202,
+      "thoriumContributed": 4400,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "aytugs",
+      "name": "Aytugs",
+      "pilotId": "MG3WH6",
+      "trophies": 348,
+      "thoriumContributed": 3550,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "darkbot",
+      "name": "DarkBot",
+      "pilotId": "87QAO3",
+      "trophies": 11232,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "infinity9069",
+      "name": "infinity9069",
+      "pilotId": "DIP91T",
+      "trophies": 1022,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "rudeltaktik",
+      "name": "Rudeltaktik",
+      "pilotId": "E2ZDUY",
+      "trophies": 748,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "i-will-conquire",
+      "name": "I Will Conquire",
+      "pilotId": "60OO57",
+      "trophies": 402,
+      "thoriumContributed": 3500,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "kobeymew",
+      "name": "kobeymew",
+      "pilotId": "ITMLJE",
+      "trophies": 1702,
+      "thoriumContributed": 2900,
+      "thoriumOwed": 0,
+      "rank": "Member",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "dim-ok",
+      "name": "ΩIM OK:<",
+      "pilotId": "VDUYZ1",
+      "trophies": 66,
+      "thoriumContributed": 800,
+      "thoriumOwed": 0,
+      "rank": "Rookie",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "luna",
+      "name": "Luna!",
+      "pilotId": "EO0SUS",
+      "trophies": 338,
+      "thoriumContributed": 650,
+      "thoriumOwed": 0,
+      "rank": "Rookie",
+      "completedThoriumGoal": true
+    },
+    {
+      "id": "theking11",
+      "name": "THEKING11",
+      "pilotId": "1OFFON",
+      "trophies": 420,
+      "thoriumContributed": 0,
+      "thoriumOwed": 3500,
+      "rank": "Member",
+      "completedThoriumGoal": false
+    }
+  ]
+}
